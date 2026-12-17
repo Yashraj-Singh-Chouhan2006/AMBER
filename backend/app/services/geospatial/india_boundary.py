@@ -1,0 +1,76 @@
+"""Verified India geographic boundary polygon filter using GeoPandas and Shapely.
+
+Coordinate Reference System:
+    OGC:CRS84 / EPSG:4326 (WGS 84 geographic longitude/latitude).
+Boundary Source:
+    Natural Earth 1:10m Admin 0 Countries (ne_10m_admin_0_countries.geojson),
+    selecting the feature(s) where ADMIN == "India" or ISO_A3 == "IND".
+"""
+
+from functools import lru_cache
+import logging
+from pathlib import Path
+
+import geopandas as gpd
+from shapely.geometry import Point
+from shapely.geometry.base import BaseGeometry
+from shapely.ops import unary_union
+from shapely.prepared import PreparedGeometry, prep
+
+from app.core.config import get_settings
+
+logger = logging.getLogger("amber.services.geospatial.india_boundary")
+
+
+class IndiaBoundaryFilter:
+    """Boundary-inclusive point-in-polygon filter for India (EPSG:4326)."""
+
+    def __init__(self, boundary_path: Path) -> None:
+        if not boundary_path.exists():
+            raise FileNotFoundError(
+                f"Verified India boundary dataset not found at: {boundary_path}"
+            )
+
+        gdf = gpd.read_file(boundary_path)
+        if gdf.crs is None:
+            gdf = gdf.set_crs("EPSG:4326")
+        else:
+            gdf = gdf.to_crs("EPSG:4326")
+
+        india_rows = gdf[
+            (gdf.get("ADMIN") == "India")
+            | (gdf.get("ISO_A3") == "IND")
+            | (gdf.get("ADM0_A3") == "IND")
+        ]
+        if india_rows.empty:
+            raise ValueError(
+                f"No India polygon feature found in boundary file: {boundary_path}"
+            )
+
+        self._geometry: BaseGeometry = unary_union(india_rows.geometry.tolist())
+        self._prepared: PreparedGeometry = prep(self._geometry)
+        self.boundary_path = boundary_path
+        self.crs = "EPSG:4326"
+        logger.info("Loaded verified India boundary polygon from %s", boundary_path.name)
+
+    def is_within_boundary(self, latitude: float, longitude: float) -> bool:
+        """Return True if (latitude, longitude) lies inside or on the India boundary.
+
+        Uses Shapely ``covers`` so points exactly on the boundary are included.
+        """
+        if not (-90.0 <= latitude <= 90.0 and -180.0 <= longitude <= 180.0):
+            return False
+        point = Point(longitude, latitude)
+        return bool(self._prepared.covers(point))
+
+
+@lru_cache(maxsize=4)
+def get_india_boundary_filter(boundary_path_str: str | None = None) -> IndiaBoundaryFilter:
+    """Load and cache the IndiaBoundaryFilter for the configured GeoJSON path."""
+    settings = get_settings()
+    resolved = (
+        Path(boundary_path_str).resolve()
+        if boundary_path_str
+        else settings.resolve_path(settings.india_boundary_path)
+    )
+    return IndiaBoundaryFilter(resolved)
