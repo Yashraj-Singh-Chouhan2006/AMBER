@@ -1,0 +1,80 @@
+{
+  "device_name": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "total_vram_mb": 4095.5,
+  "torch_version": "2.11.0+cu128",
+  "cuda_version": "12.8",
+  "benchmarks": [
+    {
+      "model": "yolo11n.pt",
+      "batch_size": 1,
+      "imgsz": 640,
+      "precision": "fp16_amp",
+      "status": "ok",
+      "peak_allocated_mb": 171.5,
+      "peak_reserved_mb": 224.0
+    },
+    {
+      "model": "yolo11n.pt",
+      "batch_size": 2,
+      "imgsz": 640,
+      "precision": "fp16_amp",
+      "status": "ok",
+      "peak_allocated_mb": 323.4,
+      "peak_reserved_mb": 342.0
+    },
+    {
+      "model": "yolo11n.pt",
+      "batch_size": 4,
+      "imgsz": 640,
+      "precision": "fp16_amp",
+      "status": "ok",
+      "peak_allocated_mb": 567.2,
+      "peak_reserved_mb": 630.0
+    },
+    {
+      "model": "yolo11n.pt",
+      "batch_size": 8,
+      "imgsz": 640,
+      "precision": "fp16_amp",
+      "status": "ok",
+      "peak_allocated_mb": 1058.7,
+      "peak_reserved_mb": 1192.0
+    },
+    {
+      "model": "yolo11s.pt",
+      "batch_size": 1,
+      "imgsz": 640,
+      "precision": "fp16_amp",
+      "status": "ok",
+      "peak_allocated_mb": 338.0,
+      "peak_reserved_mb": 344.0
+    },
+    {
+      "model": "yolo11s.pt",
+      "batch_size": 2,
+      "imgsz": 640,
+      "precision": "fp16_amp",
+      "status": "ok",
+      "peak_allocated_mb": 555.4,
+      "peak_reserved_mb": 606.0
+    },
+    {
+      "model": "yolo11s.pt",
+      "batch_size": 4,
+      "imgsz": 640,
+      "precision": "fp16_amp",
+      "status": "ok",
+      "peak_allocated_mb": 999.2,
+      "peak_reserved_mb": 1130.0
+    },
+    {
+      "model": "yolo11s.pt",
+      "batch_size": 8,
+      "imgsz": 640,
+      "precision": "fp16_amp",
+      "status": "ok",
+      "peak_allocated_mb": 1870.8,
+      "peak_reserved_mb": 2068.0
+    }
+  ]
+}

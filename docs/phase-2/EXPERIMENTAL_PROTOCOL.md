@@ -7,7 +7,7 @@
 ## 1. Leak-Free Dataset Splitting (`D-Fire` + `FASDD_CV`)
 
 1. **No random frame splitting.**
-2. Build a unified deduplicated manifest (`SHA-256` -> `pHash`/`dHash` -> visual embedding similarity `>= 0.92` + source/video prefix grouping) assigning a `duplicate_group_id` to every scene cluster.
+2. Build a unified deduplicated manifest (`SHA-256` -> provisional `pHash`/`dHash` & visual embedding similarity calibrated via manual inspection of candidate duplicate/non-duplicate pairs) **while independently grouping source/video IDs and `PublicDataset` prefixes** into `duplicate_group_id`.
 3. Split `duplicate_group_id` clusters into **Train (70%) / Validation (15%) / Internal Test (15%)** using `StratifiedGroupKFold` stratified by image class composition (`fire_only`, `smoke_only`, `fire_and_smoke`, `negative`).
 4. Preserve original dataset provenance (`source_dataset`, `original_filename`, `original_annotations`, `duplicate_group_id`, `split`) in an immutable manifest file.
 

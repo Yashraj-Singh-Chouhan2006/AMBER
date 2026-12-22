@@ -8,6 +8,7 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+.venv-cv/
 venv/
 .pytest_cache/
 
@@ -16,6 +17,7 @@ venv/
 *.sqlite
 *.sqlite3
 *.log
+runs/
 
 # Raw datasets & large geospatial files
 data/raw/*

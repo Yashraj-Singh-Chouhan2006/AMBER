@@ -1,0 +1,201 @@
+pair_index,image_a,image_b,phash_dist,dhash_dist,cosine_sim,t20_merged,t201_strict_dup_merged,inspection_method,visual_classification,notes
+1,AoF06726.jpg,AoF02139.jpg,10,18,0.8824,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+2,AoF06726.jpg,AoF03320.jpg,6,16,0.8737,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+3,AoF06726.jpg,AoF03321.jpg,6,16,0.8738,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+4,AoF06726.jpg,AoF03322.jpg,6,17,0.8661,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+5,AoF06726.jpg,AoF03323.jpg,6,17,0.873,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+6,AoF06728.jpg,WEB10176.jpg,10,9,0.7769,False,False,visual_contact_sheet_100pct,same_source_diff_day,Part1 #6: Both Camera0001 sunset (18.Sep.2019 vs 31.Aug.2019)
+7,AoF06728.jpg,AoF00028.jpg,10,8,0.9377,False,False,visual_contact_sheet_100pct,same_source_diff_time,Part1 #7: Camera0001 same day (17:57:29 vs 17:20:49)
+8,AoF06732.jpg,AoF00051.jpg,6,3,0.9209,True,False,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+9,AoF06733.jpg,AoF06734.jpg,2,0,0.9746,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+10,AoF06733.jpg,AoF00081.jpg,2,2,0.9775,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+11,AoF06733.jpg,AoF00082.jpg,2,2,0.9771,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+12,AoF06733.jpg,AoF00083.jpg,0,0,0.9835,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+13,AoF06734.jpg,AoF00081.jpg,4,2,0.9605,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+14,AoF06734.jpg,AoF00082.jpg,4,2,0.9567,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+15,AoF06734.jpg,AoF00083.jpg,2,0,0.9844,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+16,AoF06735.jpg,AoF07675.jpg,4,7,0.963,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+17,AoF06735.jpg,AoF07687.jpg,8,12,0.9643,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+18,AoF06735.jpg,AoF07688.jpg,2,5,0.9771,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+19,AoF06735.jpg,AoF07692.jpg,4,9,0.968,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+20,AoF06735.jpg,AoF07693.jpg,6,4,0.9668,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+21,AoF06735.jpg,AoF07700.jpg,8,9,0.9494,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+22,AoF06735.jpg,AoF07707.jpg,6,11,0.9588,True,False,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+23,AoF06735.jpg,AoF07711.jpg,8,14,0.9184,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+24,AoF06735.jpg,AoF08259.jpg,4,7,0.9838,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+25,AoF06735.jpg,AoF08274.jpg,4,7,0.9755,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+26,AoF06735.jpg,AoF00084.jpg,0,1,0.9961,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+27,AoF06735.jpg,AoF00085.jpg,2,2,0.9957,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+28,AoF06735.jpg,AoF03809.jpg,8,6,0.9658,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+29,AoF06735.jpg,AoF03810.jpg,8,9,0.9665,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+30,AoF06735.jpg,AoF03811.jpg,6,6,0.966,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+31,AoF06735.jpg,AoF03831.jpg,6,7,0.9566,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+32,AoF06735.jpg,AoF03832.jpg,6,7,0.9569,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+33,AoF06735.jpg,AoF03833.jpg,6,8,0.9571,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+34,AoF06735.jpg,AoF03837.jpg,8,12,0.9638,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+35,AoF06735.jpg,AoF03838.jpg,8,12,0.9636,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+36,AoF06735.jpg,AoF03839.jpg,8,12,0.9634,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+37,AoF06735.jpg,AoF03857.jpg,4,5,0.9689,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+38,AoF06735.jpg,AoF03858.jpg,4,6,0.9746,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+39,AoF06735.jpg,AoF03859.jpg,4,5,0.9691,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+40,AoF06735.jpg,AoF03870.jpg,4,6,0.9781,True,False,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+41,AoF06735.jpg,AoF03876.jpg,6,6,0.9526,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+42,AoF06735.jpg,AoF03877.jpg,4,3,0.9496,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+43,AoF06735.jpg,AoF03878.jpg,4,3,0.9648,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+44,AoF06735.jpg,AoF03880.jpg,8,12,0.9603,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+45,AoF06735.jpg,AoF03881.jpg,4,5,0.9769,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+46,AoF06735.jpg,AoF03882.jpg,4,6,0.9764,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+47,AoF06735.jpg,AoF03889.jpg,4,8,0.9686,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+48,AoF06735.jpg,AoF03890.jpg,4,7,0.9654,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+49,AoF06735.jpg,AoF03891.jpg,6,4,0.9636,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+50,AoF06735.jpg,AoF03892.jpg,6,4,0.9675,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+51,AoF06735.jpg,AoF03899.jpg,4,2,0.9745,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+52,AoF06735.jpg,AoF03929.jpg,8,11,0.9399,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+53,AoF06735.jpg,AoF03930.jpg,8,9,0.9497,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+54,AoF06735.jpg,AoF03942.jpg,4,11,0.9563,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+55,AoF06735.jpg,AoF03943.jpg,6,11,0.9565,True,False,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+56,AoF06735.jpg,AoF03965.jpg,4,9,0.9623,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+57,AoF06735.jpg,AoF03968.jpg,8,14,0.9377,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+58,AoF06735.jpg,AoF03969.jpg,6,14,0.9533,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+59,AoF06735.jpg,AoF06222.jpg,2,7,0.9825,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+60,AoF06735.jpg,AoF06230.jpg,2,7,0.9813,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+61,AoF06735.jpg,AoF06231.jpg,2,7,0.9806,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+62,AoF06735.jpg,AoF06232.jpg,2,8,0.9843,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+63,AoF06735.jpg,AoF06242.jpg,2,7,0.9855,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+64,AoF06735.jpg,AoF06243.jpg,4,7,0.9848,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+65,AoF06735.jpg,AoF06255.jpg,4,8,0.9726,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+66,AoF06735.jpg,AoF06256.jpg,4,7,0.9723,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+67,AoF06735.jpg,AoF06257.jpg,4,7,0.9691,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+68,AoF06735.jpg,AoF06276.jpg,4,7,0.9732,True,False,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+69,AoF06735.jpg,AoF06277.jpg,4,6,0.9703,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+70,AoF06735.jpg,AoF06278.jpg,4,6,0.967,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+71,AoF06735.jpg,AoF06306.jpg,4,5,0.9768,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+72,AoF06735.jpg,AoF06316.jpg,4,8,0.9714,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+73,AoF06735.jpg,AoF06317.jpg,4,7,0.9689,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+74,AoF06735.jpg,AoF06322.jpg,4,7,0.9732,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+75,AoF06735.jpg,AoF06323.jpg,4,4,0.9745,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+76,AoF06735.jpg,AoF06383.jpg,4,4,0.9739,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+77,AoF06735.jpg,AoF03871.jpg,4,6,0.9782,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+78,AoF06735.jpg,AoF03872.jpg,4,6,0.9773,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+79,AoF06735.jpg,AoF06307.jpg,4,3,0.9747,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+80,AoF06735.jpg,AoF06328.jpg,4,7,0.9786,True,False,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+81,AoF06736.jpg,AoF07705.jpg,10,9,0.926,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+82,AoF06736.jpg,AoF08238.jpg,10,14,0.908,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+83,AoF06736.jpg,AoF08271.jpg,10,13,0.9059,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+84,AoF06736.jpg,AoF08275.jpg,10,11,0.941,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+85,AoF06736.jpg,AoF08321.jpg,6,11,0.9257,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+86,AoF06736.jpg,AoF03333.jpg,8,16,0.844,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+87,AoF06736.jpg,AoF03939.jpg,10,13,0.9223,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+88,AoF06736.jpg,AoF03964.jpg,8,12,0.9381,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+89,AoF06736.jpg,AoF06130.jpg,10,17,0.9223,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+90,AoF06736.jpg,AoF06131.jpg,10,16,0.9167,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+91,AoF06736.jpg,AoF06134.jpg,10,16,0.9094,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+92,AoF06736.jpg,AoF06139.jpg,10,15,0.9102,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+93,AoF06736.jpg,AoF06140.jpg,10,15,0.9087,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+94,AoF06736.jpg,AoF06141.jpg,10,15,0.9088,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+95,AoF06736.jpg,AoF06142.jpg,10,12,0.9258,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+96,AoF06736.jpg,AoF06143.jpg,10,11,0.9165,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+97,AoF06736.jpg,AoF06144.jpg,10,12,0.9164,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+98,AoF06736.jpg,AoF06293.jpg,8,13,0.9133,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+99,AoF06736.jpg,AoF06294.jpg,8,13,0.909,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+100,AoF06736.jpg,AoF06480.jpg,6,12,0.9263,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+101,AoF06736.jpg,AoF06514.jpg,8,14,0.9226,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+102,AoF06736.jpg,AoF06515.jpg,8,13,0.9172,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+103,AoF06736.jpg,AoF06516.jpg,10,13,0.921,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+104,AoF06736.jpg,AoF00097.jpg,2,1,0.9967,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+105,AoF06736.jpg,AoF06132.jpg,10,16,0.9249,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+106,AoF06736.jpg,AoF06133.jpg,10,15,0.9122,False,False,visual_contact_sheet_100pct,same_source_diff_day,Camera0002 fixed-camera mountain/night frames from different dates/times
+107,AoF06736.jpg,AoF06479.jpg,6,11,0.9347,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+108,AoF06737.jpg,AoF07689.jpg,4,3,0.9901,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+109,AoF06737.jpg,AoF07690.jpg,4,1,0.9897,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+110,AoF06737.jpg,AoF03823.jpg,2,3,0.9857,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+111,AoF06737.jpg,AoF03824.jpg,2,1,0.9905,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+112,AoF06737.jpg,AoF03825.jpg,2,2,0.9871,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+113,AoF06737.jpg,AoF03842.jpg,2,2,0.9897,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+114,AoF06737.jpg,AoF03883.jpg,4,3,0.9868,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+115,AoF06737.jpg,AoF03921.jpg,4,4,0.9939,True,True,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+116,AoF06737.jpg,AoF00098.jpg,2,3,0.9959,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+117,AoF06737.jpg,AoF00099.jpg,0,1,0.9963,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+118,AoF06738.jpg,AoF06741.jpg,2,1,0.976,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+119,AoF06738.jpg,AoF06749.jpg,2,3,0.9336,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+120,AoF06738.jpg,AoF07611.jpg,4,6,0.9197,False,False,visual_contact_sheet_100pct,same_source_diff_day,Part2 #18-24: Camera0002 night (29.Jun.2020 vs 13.Feb.2020); pHash=4 FP caught by cosine~0.79
+121,AoF06738.jpg,AoF07616.jpg,4,7,0.9543,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+122,AoF06738.jpg,AoF07631.jpg,4,6,0.788,False,False,visual_contact_sheet_100pct,same_source_diff_day,Part2 #18-24: Camera0002 night (29.Jun.2020 vs 13.Feb.2020); pHash=4 FP caught by cosine~0.79
+123,AoF06738.jpg,AoF07632.jpg,4,5,0.7842,False,False,visual_contact_sheet_100pct,same_source_diff_day,Part2 #18-24: Camera0002 night (29.Jun.2020 vs 13.Feb.2020); pHash=4 FP caught by cosine~0.79
+124,AoF06738.jpg,AoF07633.jpg,4,6,0.7994,False,False,visual_contact_sheet_100pct,same_source_diff_day,Part2 #18-24: Camera0002 night (29.Jun.2020 vs 13.Feb.2020); pHash=4 FP caught by cosine~0.79
+125,AoF06738.jpg,AoF07650.jpg,2,2,0.9711,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+126,AoF06738.jpg,AoF07660.jpg,2,1,0.9831,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+127,AoF06738.jpg,AoF07876.jpg,4,3,0.9691,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+128,AoF06738.jpg,AoF07877.jpg,4,3,0.9631,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+129,AoF06738.jpg,AoF00087.jpg,2,1,0.9651,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+130,AoF06738.jpg,AoF00088.jpg,2,1,0.9675,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+131,AoF06738.jpg,AoF00100.jpg,0,0,0.9938,True,True,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+132,AoF06738.jpg,AoF00102.jpg,0,2,0.974,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+133,AoF06738.jpg,AoF00108.jpg,2,1,0.9912,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+134,AoF06738.jpg,AoF00110.jpg,2,0,0.9757,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+135,AoF06738.jpg,AoF00130.jpg,2,2,0.9515,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+136,AoF06738.jpg,AoF00131.jpg,2,2,0.9447,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+137,AoF06738.jpg,AoF03504.jpg,4,6,0.9399,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+138,AoF06738.jpg,AoF03513.jpg,4,5,0.9282,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+139,AoF06738.jpg,AoF03524.jpg,4,6,0.9231,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+140,AoF06738.jpg,AoF03534.jpg,4,6,0.9256,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+141,AoF06738.jpg,AoF03552.jpg,4,5,0.9465,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+142,AoF06738.jpg,AoF03630.jpg,4,5,0.7829,False,False,visual_contact_sheet_100pct,same_source_diff_day,Part2 #18-24: Camera0002 night (29.Jun.2020 vs 13.Feb.2020); pHash=4 FP caught by cosine~0.79
+143,AoF06738.jpg,AoF03632.jpg,4,5,0.8005,False,False,visual_contact_sheet_100pct,same_source_diff_day,Part2 #18-24: Camera0002 night (29.Jun.2020 vs 13.Feb.2020); pHash=4 FP caught by cosine~0.79
+144,AoF06738.jpg,AoF03705.jpg,2,1,0.9858,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+145,AoF06738.jpg,AoF03708.jpg,2,5,0.9501,True,False,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+146,AoF06738.jpg,AoF03725.jpg,2,2,0.9589,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+147,AoF06738.jpg,AoF03740.jpg,6,2,0.9722,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+148,AoF06738.jpg,AoF03767.jpg,2,2,0.9816,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+149,AoF06738.jpg,AoF03768.jpg,4,4,0.9786,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+150,AoF06738.jpg,AoF03851.jpg,4,1,0.9727,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+151,AoF06738.jpg,AoF03853.jpg,4,1,0.9643,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+152,AoF06738.jpg,AoF04005.jpg,4,0,0.9885,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+153,AoF06738.jpg,AoF04006.jpg,4,1,0.9748,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+154,AoF06738.jpg,AoF04607.jpg,4,2,0.9607,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+155,AoF06738.jpg,AoF04608.jpg,4,3,0.9734,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+156,AoF06738.jpg,AoF04609.jpg,4,3,0.9691,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+157,AoF06738.jpg,AoF04610.jpg,4,3,0.9651,True,True,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+158,AoF06738.jpg,AoF04611.jpg,4,3,0.9646,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+159,AoF06738.jpg,AoF04613.jpg,4,3,0.9582,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+160,AoF06738.jpg,AoF04614.jpg,4,2,0.9828,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+161,AoF06738.jpg,AoF04615.jpg,4,2,0.9733,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+162,AoF06738.jpg,AoF04616.jpg,4,3,0.9688,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+163,AoF06738.jpg,AoF04617.jpg,4,3,0.9739,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+164,AoF06738.jpg,AoF04618.jpg,4,2,0.9695,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+165,AoF06738.jpg,AoF04620.jpg,4,2,0.9663,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+166,AoF06738.jpg,AoF04622.jpg,4,3,0.9695,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+167,AoF06738.jpg,AoF04623.jpg,4,3,0.9546,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+168,AoF06738.jpg,AoF04624.jpg,4,3,0.9685,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+169,AoF06738.jpg,WEB01938.jpg,6,1,0.9608,True,False,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+170,AoF06738.jpg,WEB01939.jpg,4,6,0.9558,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+171,AoF06738.jpg,WEB01940.jpg,4,6,0.9541,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+172,AoF06738.jpg,WEB01941.jpg,4,5,0.9464,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+173,AoF06738.jpg,WEB01942.jpg,4,5,0.9456,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+174,AoF06738.jpg,WEB01943.jpg,6,1,0.962,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+175,AoF06738.jpg,WEB01944.jpg,6,2,0.9596,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+176,AoF06738.jpg,AoF00086.jpg,2,1,0.9651,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+177,AoF06738.jpg,AoF03629.jpg,4,6,0.8009,False,False,visual_contact_sheet_100pct,same_source_diff_day,Part2 #18-24: Camera0002 night (29.Jun.2020 vs 13.Feb.2020); pHash=4 FP caught by cosine~0.79
+178,AoF06738.jpg,AoF03631.jpg,4,6,0.8003,False,False,visual_contact_sheet_100pct,same_source_diff_day,Part2 #18-24: Camera0002 night (29.Jun.2020 vs 13.Feb.2020); pHash=4 FP caught by cosine~0.79
+179,AoF06738.jpg,AoF03852.jpg,4,1,0.973,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+180,AoF06738.jpg,AoF04004.jpg,4,0,0.9832,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+181,AoF06738.jpg,AoF04497.jpg,10,12,0.8289,False,False,visual_contact_sheet_100pct,visually_similar_different_scene,Part2 #25: Camera0002 night vs 15.Sep.2019 different camera/angle
+182,AoF06738.jpg,AoF04612.jpg,4,3,0.9644,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+183,AoF06738.jpg,AoF04619.jpg,4,2,0.9796,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+184,AoF06738.jpg,AoF04621.jpg,4,3,0.9611,True,True,visual_contact_sheet_sampled_12_of_149,same_source_diff_time_or_day,Inspected on dedup_merged_sample.jpg: fixed Camera0001/0002 frames at different timestamps/days (including WEB01938)
+185,AoF06739.jpg,AoF00103.jpg,2,1,0.9974,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+186,AoF06739.jpg,AoF00104.jpg,0,0,0.9969,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+187,AoF06739.jpg,AoF03971.jpg,2,2,0.993,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+188,AoF06739.jpg,AoF03972.jpg,2,3,0.9938,True,True,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+189,AoF06740.jpg,AoF06932.jpg,6,4,0.9568,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+190,AoF06740.jpg,AoF06933.jpg,6,4,0.9573,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+191,AoF06740.jpg,AoF06934.jpg,6,4,0.9573,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+192,AoF06740.jpg,AoF06991.jpg,4,5,0.9542,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+193,AoF06740.jpg,AoF06992.jpg,4,5,0.9523,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+194,AoF06740.jpg,AoF07665.jpg,4,7,0.9803,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+195,AoF06740.jpg,AoF08035.jpg,6,6,0.9511,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+196,AoF06740.jpg,AoF08044.jpg,6,5,0.9533,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+197,AoF06740.jpg,AoF08046.jpg,6,6,0.9493,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+198,AoF06740.jpg,AoF08048.jpg,6,6,0.9469,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+199,AoF06740.jpg,AoF08074.jpg,4,5,0.9317,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair
+200,AoF06740.jpg,AoF08075.jpg,4,6,0.9337,True,False,not_individually_inspected,uninspected_merged_candidate,Not individually rendered; AoF fixed-camera / WEB pair

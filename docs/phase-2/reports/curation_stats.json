@@ -1,0 +1,28 @@
+{
+  "total_images": 21527,
+  "excluded_count": 1361,
+  "exclusion_reasons": {
+    "invalid_annotation:line_3_bbox_out_of_bounds": 4,
+    "invalid_annotation:line_2_bbox_out_of_bounds": 11,
+    "third_party_PublicDataset_unverified_provider_terms": 1336,
+    "invalid_annotation:line_5_bbox_out_of_bounds": 4,
+    "invalid_annotation:line_1_bbox_out_of_bounds": 4,
+    "invalid_annotation:line_7_bbox_out_of_bounds": 1,
+    "invalid_annotation:line_8_bbox_out_of_bounds": 1
+  },
+  "eligible_count": 20166,
+  "unique_duplicate_groups_all": 11750,
+  "unique_duplicate_groups_eligible": 10798,
+  "splits": {
+    "train": 16243,
+    "excluded": 1361,
+    "val": 1972,
+    "test": 1951
+  },
+  "categories_eligible": {
+    "negative": 9672,
+    "smoke_only": 4957,
+    "fire_and_smoke": 4494,
+    "fire_only": 1043
+  }
+}

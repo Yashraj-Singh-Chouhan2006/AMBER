@@ -1,0 +1,22 @@
+{
+  "total_images": 300,
+  "excluded_count": 19,
+  "exclusion_reasons": {
+    "third_party_PublicDataset_unverified_provider_terms": 19
+  },
+  "eligible_count": 281,
+  "unique_duplicate_groups_all": 281,
+  "unique_duplicate_groups_eligible": 262,
+  "splits": {
+    "test": 42,
+    "val": 42,
+    "train": 197,
+    "excluded": 19
+  },
+  "categories_eligible": {
+    "negative": 138,
+    "fire_and_smoke": 61,
+    "fire_only": 9,
+    "smoke_only": 73
+  }
+}

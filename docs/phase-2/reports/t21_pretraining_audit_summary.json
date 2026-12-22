@@ -1,0 +1,46 @@
+{
+  "repair_audit": {
+    "total_originally_excluded_oob": 25,
+    "decisions": {
+      "exclude_zero_area": 17,
+      "repair_clip_to_unit_bounds": 8
+    },
+    "raw_files_confirmed_untouched": 25
+  },
+  "membership_and_yolo_audit": {
+    "total_manifest_rows": 21527,
+    "membership_changes": {
+      "unchanged_active_corpus": 20166,
+      "reclassified_zero_area_still_excluded": 17,
+      "unchanged_excluded_public_dataset": 1336,
+      "restored_via_unit_clip_repair": 8
+    },
+    "yolo_active_images_verified": 20174,
+    "hardlinks_inode_verified": 20174,
+    "yolo_labels_byte_identical": 20174,
+    "unexpected_files_check": {
+      "train": {
+        "extra_images": 0,
+        "missing_images": 0,
+        "extra_labels": 0,
+        "missing_labels": 0
+      },
+      "val": {
+        "extra_images": 0,
+        "missing_images": 0,
+        "extra_labels": 0,
+        "missing_labels": 0
+      },
+      "test": {
+        "extra_images": 0,
+        "missing_images": 0,
+        "extra_labels": 0,
+        "missing_labels": 0
+      }
+    },
+    "cross_split_sha256_violations": 0,
+    "cross_split_duplicate_group_violations": 0,
+    "cross_split_source_group_violations": 0
+  },
+  "data_yaml": "path: c:/Users/yasha/OneDrive/Documents/IIST/SEM V/Minor/Datasets/processed/phase2/yolo_dataset\ntrain: train/images\nval: val/images\ntest: test/images\nnc: 2\nnames:\n  0: smoke\n  1: fire"
+}
