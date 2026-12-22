@@ -23,19 +23,28 @@ export function Sidebar({
     { id: 'monitoring', label: 'Incident Monitoring', icon: MapPin },
   ];
 
+  const isHealthy = health?.status === 'ok';
+
   return (
-    <aside className="flex w-full flex-col border-b border-slate-800 bg-slate-900/90 lg:w-64 lg:shrink-0 lg:border-r lg:border-b-0">
-      <div className="flex items-center gap-3 border-b border-slate-800 px-5 py-4">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/30">
-          <Flame className="h-5 w-5" />
+    <aside className="flex w-full flex-col border-b border-[#253241] bg-[#101720] lg:w-60 lg:shrink-0 lg:border-r lg:border-b-0">
+      <div className="flex items-center gap-3 border-b border-[#253241] px-4 py-3.5">
+        <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#2C200B] text-[#E7A93B] ring-1 ring-[#E7A93B]/35">
+          <Flame className="h-4 w-4" />
         </div>
         <div>
-          <div className="text-sm font-semibold tracking-wide text-slate-100">AMBER</div>
-          <div className="text-xs text-slate-400">Fire Intelligence v0.1</div>
+          <div className="flex items-center gap-2">
+            <span className="font-display text-sm font-bold tracking-wider text-[#EDF2F7]">
+              AMBER
+            </span>
+            <span className="rounded bg-[#17212D] px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#8998A9] ring-1 ring-[#253241]">
+              IN-OPS
+            </span>
+          </div>
+          <div className="text-[11px] text-[#8998A9]">Fire Intelligence</div>
         </div>
       </div>
 
-      <nav className="flex flex-row gap-1 p-3 lg:flex-1 lg:flex-col">
+      <nav className="flex flex-row gap-1 p-2.5 lg:flex-1 lg:flex-col">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activePage === item.id;
@@ -44,10 +53,10 @@ export function Sidebar({
               key={item.id}
               type="button"
               onClick={() => onNavigate(item.id)}
-              className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
+              className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-[13px] font-medium transition-colors ${
                 isActive
-                  ? 'bg-slate-800 text-amber-400'
-                  : 'text-slate-300 hover:bg-slate-800/60 hover:text-slate-100'
+                  ? 'border border-[#E7A93B]/30 bg-[#17212D] text-[#E7A93B]'
+                  : 'border border-transparent text-[#8998A9] hover:bg-[#141C26] hover:text-[#EDF2F7]'
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" />
@@ -57,30 +66,34 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="hidden border-t border-slate-800 p-4 text-xs lg:block">
-        <div className="mb-2 flex items-center justify-between text-slate-400">
-          <span>API Status</span>
-          <span
-            className={`inline-flex items-center gap-1.5 font-medium ${
-              health?.status === 'ok' ? 'text-emerald-400' : 'text-rose-400'
-            }`}
-          >
+      <div className="hidden border-t border-[#253241] p-3.5 text-xs lg:block">
+        <div className="mb-2.5 rounded-md border border-[#253241] bg-[#141C26] p-2.5">
+          <div className="flex items-center justify-between">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+              API Link
+            </span>
             <span
-              className={`h-2 w-2 rounded-full ${
-                health?.status === 'ok' ? 'bg-emerald-400' : 'bg-rose-400'
+              className={`inline-flex items-center gap-1.5 text-[11px] font-medium ${
+                isHealthy ? 'text-[#45C99A]' : 'text-[#EF6262]'
               }`}
-            />
-            {health?.status === 'ok' ? 'Connected' : 'Offline'}
-          </span>
-        </div>
-        <div className="mb-3 text-[11px] text-slate-500">
-          DB: {health?.database ?? 'Unavailable'}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isHealthy ? 'bg-[#45C99A]' : 'bg-[#EF6262]'
+                }`}
+              />
+              {isHealthy ? 'Connected' : 'Offline'}
+            </span>
+          </div>
+          <div className="mt-1 font-mono text-[10px] text-[#8998A9]">
+            DB: {health?.database ?? 'Unavailable'}
+          </div>
         </div>
         <button
           type="button"
           onClick={onRefresh}
           disabled={loading}
-          className="flex w-full items-center justify-center gap-2 rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-700 disabled:opacity-50"
+          className="flex w-full items-center justify-center gap-2 rounded-md border border-[#334457] bg-[#17212D] px-3 py-1.5 text-xs font-medium text-[#EDF2F7] transition-colors hover:border-[#E7A93B]/50 hover:text-[#E7A93B] disabled:opacity-50"
         >
           <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Sync Telemetry</span>

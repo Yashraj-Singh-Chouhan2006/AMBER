@@ -6,65 +6,70 @@ interface SummaryCardsProps {
 }
 
 export function SummaryCards({ summary }: SummaryCardsProps) {
+  const highCritical = summary
+    ? (summary.severity_breakdown.high ?? 0) + (summary.severity_breakdown.critical ?? 0)
+    : 0;
+
   const cards = [
     {
       label: 'Active Incidents',
-      value: summary ? String(summary.active_incidents) : '—',
+      value: summary ? summary.active_incidents.toLocaleString() : '—',
       subtext: summary
-        ? `${summary.total_incidents} total (${summary.simulated_incidents} simulated)`
+        ? `${summary.total_incidents.toLocaleString()} total · ${summary.simulated_incidents} simulated`
         : 'Data unavailable',
       icon: AlertTriangle,
-      accent: 'text-amber-400',
+      iconColor: 'text-[#E7A93B]',
     },
     {
-      label: 'Detection Events',
-      value: summary ? String(summary.total_detections) : '—',
+      label: 'Detection Activity',
+      value: summary ? summary.total_detections.toLocaleString() : '—',
       subtext: summary
-        ? `FIRMS: ${summary.source_breakdown.firms_viirs ?? 0} · CV: ${summary.source_breakdown.cv_camera ?? 0} · IoT: ${summary.source_breakdown.iot_sensor ?? 0}`
+        ? `VIIRS ${(summary.source_breakdown.firms_viirs ?? 0).toLocaleString()} · CV ${summary.source_breakdown.cv_camera ?? 0} · IoT ${summary.source_breakdown.iot_sensor ?? 0}`
         : 'Data unavailable',
       icon: Radio,
-      accent: 'text-sky-400',
+      iconColor: 'text-[#65A8E8]',
     },
     {
       label: 'Pending Alerts',
-      value: summary ? String(summary.pending_alerts) : '—',
-      subtext: summary ? `${summary.total_alerts} total alert records` : 'Data unavailable',
+      value: summary ? summary.pending_alerts.toLocaleString() : '—',
+      subtext: summary
+        ? `${summary.total_alerts.toLocaleString()} total · Operator review`
+        : 'Data unavailable',
       icon: Bell,
-      accent: 'text-orange-400',
+      iconColor: 'text-[#E7A93B]',
     },
     {
       label: 'High / Critical',
-      value: summary
-        ? String(
-            (summary.severity_breakdown.high ?? 0) +
-              (summary.severity_breakdown.critical ?? 0)
-          )
-        : '—',
+      value: summary ? highCritical.toLocaleString() : '—',
       subtext: summary
-        ? `Critical: ${summary.severity_breakdown.critical ?? 0} · High: ${summary.severity_breakdown.high ?? 0}`
+        ? `${summary.severity_breakdown.critical ?? 0} Crit · ${summary.severity_breakdown.high ?? 0} High`
         : 'Data unavailable',
       icon: Activity,
-      accent: 'text-rose-400',
+      iconColor: 'text-[#EF6262]',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <div
             key={card.label}
-            className="rounded-lg border border-slate-800 bg-slate-900/80 p-4"
+            className="rounded-md border border-[#253241] bg-[#141C26] p-4 transition-colors hover:border-[#334457]"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-[#8998A9]">
                 {card.label}
               </span>
-              <Icon className={`h-4 w-4 ${card.accent}`} />
+              <Icon className={`h-3.5 w-3.5 ${card.iconColor}`} />
             </div>
-            <div className="mt-2 text-2xl font-semibold text-slate-100">{card.value}</div>
-            <div className="mt-1 text-xs text-slate-400">{card.subtext}</div>
+            <div className="mt-2 font-display text-2xl font-bold tracking-tight text-[#EDF2F7] tabular-nums">
+              {card.value}
+            </div>
+            <div className="mt-1 font-mono text-[11px] text-[#8998A9] tabular-nums">
+              {card.subtext}
+            </div>
           </div>
         );
       })}

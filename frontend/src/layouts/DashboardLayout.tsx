@@ -21,8 +21,10 @@ export function DashboardLayout({
   error,
   children,
 }: DashboardLayoutProps) {
+  const isHealthy = health?.status === 'ok';
+
   return (
-    <div className="flex min-h-screen flex-col bg-slate-950 text-slate-100 lg:flex-row">
+    <div className="flex min-h-screen flex-col bg-[#090D13] text-[#EDF2F7] lg:flex-row">
       <Sidebar
         activePage={activePage}
         onNavigate={onNavigate}
@@ -31,30 +33,46 @@ export function DashboardLayout({
         loading={loading}
       />
       <main className="flex-1 overflow-y-auto">
-        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-slate-950/90 px-6 py-3.5">
-          <div>
-            <h1 className="text-base font-semibold text-slate-100">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#253241] bg-[#090D13]/95 px-6 py-3">
+          <div className="flex flex-wrap items-baseline gap-3">
+            <h1 className="font-display text-base font-semibold tracking-tight text-[#EDF2F7]">
               {activePage === 'overview'
-                ? 'Operational Overview'
+                ? 'Overview'
                 : 'Incident Monitoring & Geospatial Map'}
             </h1>
-            <p className="text-xs text-slate-400">
-              Multi-Source Fire Detection & Early Warning Platform · India Focus
-            </p>
+            <span className="text-xs text-[#8998A9]">
+              India Wildfire & Thermal Intelligence
+            </span>
           </div>
-          <div className="rounded border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-[11px] font-medium text-amber-300">
-            Phase 1 · Satellite Intelligence
+          <div className="flex items-center gap-2.5">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[11px] ${
+                isHealthy
+                  ? 'border-[#45C99A]/30 bg-[#0B2920] text-[#45C99A]'
+                  : 'border-[#EF6262]/30 bg-[#331216] text-[#EF6262]'
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isHealthy ? 'bg-[#45C99A]' : 'bg-[#EF6262]'
+                }`}
+              />
+              DB: {isHealthy ? 'healthy' : 'offline'}
+            </span>
+            <div className="rounded border border-[#E7A93B]/30 bg-[#2C200B] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#F7D794]">
+              Phase 1 · Satellite Intelligence
+            </div>
           </div>
         </header>
 
-        <div className="space-y-6 p-6">
+        <div className="space-y-4 p-5">
           {error && (
-            <div className="flex items-center justify-between rounded-lg border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-xs text-rose-200">
+            <div className="flex items-center justify-between rounded-md border border-[#EF6262]/40 bg-[#331216] px-4 py-2.5 text-xs text-[#FBCACA]">
               <span>Backend connection error: {error}</span>
               <button
                 type="button"
                 onClick={onRefresh}
-                className="rounded border border-rose-400/40 px-2.5 py-1 font-medium hover:bg-rose-500/20"
+                className="rounded border border-[#EF6262]/40 px-2.5 py-1 font-medium hover:bg-[#EF6262]/20"
               >
                 Retry
               </button>
