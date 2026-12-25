@@ -231,3 +231,42 @@ class SatelliteObservationRevision(Base):
     __table_args__ = (
         UniqueConstraint("observation_id", "revision_number", name="uq_sat_obs_rev_num"),
     )
+
+
+class CameraDetection(Base):
+    """Camera-based computer-vision detection kept separate from FIRMS observations."""
+
+    __tablename__ = "camera_detections"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    detection_event_id: Mapped[Optional[str]] = mapped_column(
+        String(36),
+        ForeignKey("detection_events.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    source_type: Mapped[str] = mapped_column(String(40), nullable=False, default="cv_camera")
+    camera_id: Mapped[Optional[str]] = mapped_column(String(120), nullable=True, index=True)
+    latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    captured_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    processed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
+    )
+    model_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    model_version: Mapped[str] = mapped_column(String(60), nullable=False)
+    runtime_backend: Mapped[str] = mapped_column(String(60), nullable=False, default="onnxruntime_cpu")
+    predicted_class: Mapped[str] = mapped_column(String(30), nullable=False, index=True)
+    raw_confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    detections_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    image_width: Mapped[int] = mapped_column(Integer, nullable=False)
+    image_height: Mapped[int] = mapped_column(Integer, nullable=False)
+    image_reference: Mapped[str] = mapped_column(String(255), nullable=False)
+    inference_duration_ms: Mapped[float] = mapped_column(Float, nullable=False)
+    source_metadata: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    processing_status: Mapped[str] = mapped_column(String(40), nullable=False, default="received")
+    is_simulated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    __table_args__ = (
+        Index("ix_camera_detections_coords", "latitude", "longitude"),
+    )

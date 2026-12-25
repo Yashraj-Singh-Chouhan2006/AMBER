@@ -16,14 +16,17 @@ from PIL import Image, UnidentifiedImageError
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
-from app.core.exceptions import AMBERException
+from app.core.exceptions import AMBERException, ResourceNotFoundError
+from app.models.domain import CameraDetection
 from app.schemas.cv import (
     UNCALIBRATED_CONFIDENCE_NOTE,
     CVDetectionBox,
+    CVHealthResponse,
     CVModelInfo,
 )
 from app.schemas.detection import DetectionEventCreate
 from app.services.computer_vision import BaseFireDetector, VisionDetectionResult
+from app.services.computer_vision.base import CVBoundingBoxResult, CVInferenceOutput
 from app.services.intelligence import create_detection_event
 
 logger = logging.getLogger("amber.cv")
@@ -32,6 +35,7 @@ ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv"}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_VIDEO_BYTES = 50 * 1024 * 1024
+CV_INFERENCE_TIMEOUT_SEC = 10.0
 
 
 class ModelNotLoadedError(AMBERException):
@@ -316,6 +320,52 @@ class ONNXFireDetector(BaseFireDetector):
             results, _ = self.detect_pil(im.convert("RGB"))
             return results
 
+    @property
+    def model_name(self) -> str:
+        return self.config.info.model_name
+
+    @property
+    def model_version(self) -> str:
+        return self.config.info.model_version
+
+    def is_available(self) -> bool:
+        return self.config.onnx_path.is_file()
+
+    def runtime_info(self) -> dict[str, Any]:
+        return {
+            "backend": "onnxruntime_cpu",
+            "input_size": self.config.info.input_size,
+            "checkpoint": self.config.onnx_path.name,
+        }
+
+    def detect_image(self, image: Image.Image) -> CVInferenceOutput:
+        """Model-independent BaseFireDetector inference entrypoint."""
+        results, latency_ms = self.detect_pil(image)
+        w, h = image.size
+        boxes = [
+            CVBoundingBoxResult(
+                label=r.label,
+                confidence=round(r.confidence, 4),
+                bbox_xyxy=tuple(round(v, 2) for v in r.bbox_xyxy),  # type: ignore[arg-type]
+                bbox_norm=(
+                    round(r.bbox_xyxy[0] / max(1, w), 4),
+                    round(r.bbox_xyxy[1] / max(1, h), 4),
+                    round(r.bbox_xyxy[2] / max(1, w), 4),
+                    round(r.bbox_xyxy[3] / max(1, h), 4),
+                ),
+            )
+            for r in results
+        ]
+        return CVInferenceOutput(
+            model_name=self.config.info.model_name,
+            model_version=self.config.info.model_version,
+            runtime_backend="onnxruntime_cpu",
+            detections=boxes,
+            inference_duration_ms=latency_ms,
+            image_width=w,
+            image_height=h,
+        )
+
 
 def results_to_boxes(
     results: list[VisionDetectionResult],
@@ -435,3 +485,108 @@ def sample_video_frames(
             return sampled
         finally:
             cap.release()
+
+
+def persist_camera_detection(
+    db: Session,
+    *,
+    camera_id: Optional[str],
+    latitude: Optional[float],
+    longitude: Optional[float],
+    captured_at: Optional[datetime],
+    model_name: str,
+    model_version: str,
+    runtime_backend: str,
+    boxes: list[CVDetectionBox],
+    image_width: int,
+    image_height: int,
+    image_reference: str,
+    inference_duration_ms: float,
+    source_metadata: dict[str, Any],
+    is_simulated: bool,
+    detection_event_id: Optional[str] = None,
+) -> CameraDetection:
+    """Persist a camera-based detection in camera_detections (separate from FIRMS)."""
+    top_box = max(boxes, key=lambda b: b.confidence, default=None)
+    record = CameraDetection(
+        detection_event_id=detection_event_id,
+        source_type="cv_camera",
+        camera_id=camera_id,
+        latitude=latitude,
+        longitude=longitude,
+        captured_at=captured_at,
+        processed_at=datetime.now(timezone.utc),
+        model_name=model_name,
+        model_version=model_version,
+        runtime_backend=runtime_backend,
+        predicted_class=top_box.label if top_box else "none",
+        raw_confidence=top_box.confidence if top_box else 0.0,
+        detections_json=[b.model_dump() for b in boxes],
+        image_width=image_width,
+        image_height=image_height,
+        image_reference=image_reference[:255],
+        inference_duration_ms=inference_duration_ms,
+        source_metadata={
+            **source_metadata,
+            "confidence_note": UNCALIBRATED_CONFIDENCE_NOTE,
+        },
+        processing_status="received",
+        is_simulated=is_simulated,
+    )
+    db.add(record)
+    db.commit()
+    db.refresh(record)
+    return record
+
+
+def list_camera_detections(
+    db: Session,
+    *,
+    camera_id: Optional[str] = None,
+    predicted_class: Optional[str] = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> list[CameraDetection]:
+    """List persisted camera detections ordered by processed_at descending."""
+    q = db.query(CameraDetection)
+    if camera_id:
+        q = q.filter(CameraDetection.camera_id == camera_id)
+    if predicted_class:
+        q = q.filter(CameraDetection.predicted_class == predicted_class)
+    return (
+        q.order_by(CameraDetection.processed_at.desc())
+        .offset(offset)
+        .limit(limit)
+        .all()
+    )
+
+
+def get_camera_detection(db: Session, detection_id: str) -> CameraDetection:
+    """Retrieve a single CameraDetection by ID or raise 404."""
+    record = db.get(CameraDetection, detection_id)
+    if record is None:
+        raise ResourceNotFoundError("CameraDetection", detection_id)
+    return record
+
+
+def get_cv_health(settings: Optional[Settings] = None) -> CVHealthResponse:
+    """Return CV subsystem readiness without loading weights into memory."""
+    import importlib.util
+
+    ort_available = importlib.util.find_spec("onnxruntime") is not None
+    models = list_configured_models(settings)
+    loaded = sum(1 for m in models if m.checkpoint_present)
+    ready = ort_available and loaded > 0
+    return CVHealthResponse(
+        status="ready" if ready else "awaiting_model",
+        onnxruntime_available=ort_available,
+        configured_models_count=len(models),
+        loaded_models_count=loaded,
+        inference_timeout_sec=CV_INFERENCE_TIMEOUT_SEC,
+        max_upload_bytes=MAX_IMAGE_BYTES,
+        note=(
+            "ONNX model checkpoint ready for inference."
+            if ready
+            else "No trained ONNX checkpoint loaded yet; inference endpoints return 503 MODEL_NOT_LOADED."
+        ),
+    )

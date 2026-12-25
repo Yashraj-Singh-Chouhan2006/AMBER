@@ -1,8 +1,10 @@
 """Pydantic schemas for Computer Vision inference and model registry."""
 
-from typing import Literal, Optional
+from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.schemas.common import UtcDateTime
 
 
 UNCALIBRATED_CONFIDENCE_NOTE = (
@@ -46,6 +48,70 @@ class CVImageInferenceResponse(BaseModel):
     persisted_detection_event_id: Optional[str] = None
 
 
+class CVDetectResponse(BaseModel):
+    """Structured Task A1 detection response for POST /api/v1/cv/detect."""
+
+    detection_id: Optional[str] = None
+    source_type: Literal["cv_camera"] = "cv_camera"
+    model_name: str
+    model_version: str
+    runtime_backend: str
+    predicted_class: Literal["fire", "smoke", "none"]
+    raw_confidence: float = Field(ge=0.0, le=1.0)
+    detections: list[CVDetectionBox]
+    image_width: int
+    image_height: int
+    inference_duration_ms: float
+    processed_at: UtcDateTime
+    captured_at: Optional[UtcDateTime] = None
+    camera_id: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    processing_status: str = "received"
+    confidence_note: str = UNCALIBRATED_CONFIDENCE_NOTE
+    persisted_detection_event_id: Optional[str] = None
+
+
+class CameraDetectionRead(BaseModel):
+    """Serialized CameraDetection record for GET /api/v1/cv/detections."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    detection_event_id: Optional[str] = None
+    source_type: str
+    camera_id: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    captured_at: Optional[UtcDateTime] = None
+    processed_at: UtcDateTime
+    model_name: str
+    model_version: str
+    runtime_backend: str
+    predicted_class: str
+    raw_confidence: float
+    detections_json: list[dict[str, Any]]
+    image_width: int
+    image_height: int
+    image_reference: str
+    inference_duration_ms: float
+    source_metadata: dict[str, Any]
+    processing_status: str
+    is_simulated: bool
+
+
+class CVHealthResponse(BaseModel):
+    """Readiness status for the CV subsystem."""
+
+    status: Literal["ready", "awaiting_model"]
+    onnxruntime_available: bool
+    configured_models_count: int
+    loaded_models_count: int
+    inference_timeout_sec: float
+    max_upload_bytes: int
+    note: str
+
+
 class CVVideoFrameDetections(BaseModel):
     """Detections for one sampled video frame."""
 
@@ -65,3 +131,67 @@ class CVVideoInferenceResponse(BaseModel):
     frames: list[CVVideoFrameDetections]
     confidence_note: str = UNCALIBRATED_CONFIDENCE_NOTE
     persisted_detection_event_id: Optional[str] = None
+
+
+class CVDetectResponse(BaseModel):
+    """Structured Task A1 detection response for POST /api/v1/cv/detect."""
+
+    detection_id: Optional[str] = None
+    source_type: Literal["cv_camera"] = "cv_camera"
+    model_name: str
+    model_version: str
+    runtime_backend: str
+    predicted_class: Literal["fire", "smoke", "none"]
+    raw_confidence: float = Field(ge=0.0, le=1.0)
+    detections: list[CVDetectionBox]
+    image_width: int
+    image_height: int
+    inference_duration_ms: float
+    processed_at: UtcDateTime
+    captured_at: Optional[UtcDateTime] = None
+    camera_id: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    processing_status: str = "received"
+    confidence_note: str = UNCALIBRATED_CONFIDENCE_NOTE
+    persisted_detection_event_id: Optional[str] = None
+
+
+class CameraDetectionRead(BaseModel):
+    """Serialized CameraDetection record for GET /api/v1/cv/detections."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    detection_event_id: Optional[str] = None
+    source_type: str
+    camera_id: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    captured_at: Optional[UtcDateTime] = None
+    processed_at: UtcDateTime
+    model_name: str
+    model_version: str
+    runtime_backend: str
+    predicted_class: str
+    raw_confidence: float
+    detections_json: list[dict[str, Any]]
+    image_width: int
+    image_height: int
+    image_reference: str
+    inference_duration_ms: float
+    source_metadata: dict[str, Any]
+    processing_status: str
+    is_simulated: bool
+
+
+class CVHealthResponse(BaseModel):
+    """Readiness status for the CV subsystem."""
+
+    status: Literal["ready", "awaiting_model"]
+    onnxruntime_available: bool
+    configured_models_count: int
+    loaded_models_count: int
+    inference_timeout_sec: float
+    max_upload_bytes: int
+    note: str

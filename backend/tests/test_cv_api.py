@@ -1,4 +1,4 @@
-"""Tests for Phase 2 CV endpoints, 503 missing-model guard, and DetectionEvent persistence."""
+"""Task A1 tests for CV inference architecture, validation, and evidence persistence."""
 
 import io
 from pathlib import Path
@@ -10,7 +10,8 @@ from app.api.v1 import cv as cv_api
 from app.main import app
 from app.schemas.cv import CVModelInfo, UNCALIBRATED_CONFIDENCE_NOTE
 from app.services.computer_vision import VisionDetectionResult
-from app.services.computer_vision.onnx_detector import LoadedModelConfig
+from app.services.computer_vision.base import CVBoundingBoxResult, CVInferenceOutput
+from app.services.computer_vision.onnx_detector import LoadedModelConfig, MAX_IMAGE_BYTES
 
 
 def _make_png_bytes(width: int = 128, height: int = 96) -> bytes:
@@ -20,7 +21,7 @@ def _make_png_bytes(width: int = 128, height: int = 96) -> bytes:
 
 
 class _FakeDetector:
-    """In-memory test double implementing detect_pil without fake production behavior."""
+    """Controlled test double implementing BaseFireDetector + detect_pil without fake weights."""
 
     def __init__(self) -> None:
         self.config = LoadedModelConfig(
@@ -34,6 +35,44 @@ class _FakeDetector:
                 checkpoint_present=True,
             ),
             onnx_path=Path("fake.onnx"),
+        )
+
+    @property
+    def model_name(self) -> str:
+        return "yolo11n-test"
+
+    @property
+    def model_version(self) -> str:
+        return "1.0.0-test"
+
+    def is_available(self) -> bool:
+        return True
+
+    def runtime_info(self) -> dict:
+        return {"backend": "test_double", "input_size": 640}
+
+    def detect_image(self, image: Image.Image) -> CVInferenceOutput:
+        w, h = image.size
+        return CVInferenceOutput(
+            model_name=self.model_name,
+            model_version=self.model_version,
+            runtime_backend="test_double",
+            detections=[
+                CVBoundingBoxResult(
+                    label="fire",
+                    confidence=0.81,
+                    bbox_xyxy=(12.0, 14.0, 64.0, 68.0),
+                    bbox_norm=(
+                        round(12.0 / w, 4),
+                        round(14.0 / h, 4),
+                        round(64.0 / w, 4),
+                        round(68.0 / h, 4),
+                    ),
+                )
+            ],
+            inference_duration_ms=11.4,
+            image_width=w,
+            image_height=h,
         )
 
     def detect_pil(self, _img: Image.Image) -> tuple[list[VisionDetectionResult], float]:
@@ -50,45 +89,99 @@ class _FakeDetector:
         )
 
 
-def test_cv_models_endpoint_returns_list(client: TestClient) -> None:
-    resp = client.get("/api/v1/cv/models")
-    assert resp.status_code == 200
-    assert isinstance(resp.json(), list)
+def test_detector_interface_contract() -> None:
+    det = _FakeDetector()
+    assert det.is_available() is True
+    assert det.runtime_info()["backend"] == "test_double"
+    out = det.detect_image(Image.new("RGB", (100, 100)))
+    assert out.model_name == "yolo11n-test"
+    assert out.detections[0].bbox_norm == (0.12, 0.14, 0.64, 0.68)
 
 
-def test_cv_detect_image_returns_503_when_no_model_loaded(client: TestClient) -> None:
+def test_cv_health_and_models_without_checkpoints(client: TestClient) -> None:
+    health = client.get("/api/v1/cv/health")
+    assert health.status_code == 200
+    body = health.json()
+    assert body["status"] == "awaiting_model"
+    assert body["loaded_models_count"] == 0
+    assert body["max_upload_bytes"] == MAX_IMAGE_BYTES
+
+    models = client.get("/api/v1/cv/models")
+    assert models.status_code == 200
+    assert isinstance(models.json(), list)
+
+
+def test_cv_detect_returns_503_when_no_model_loaded(client: TestClient) -> None:
     resp = client.post(
-        "/api/v1/cv/detect/image",
+        "/api/v1/cv/detect",
         files={"file": ("frame.png", _make_png_bytes(), "image/png")},
     )
     assert resp.status_code == 503
-    body = resp.json()
-    assert body["error"]["code"] == "MODEL_NOT_LOADED"
+    assert resp.json()["error"]["code"] == "MODEL_NOT_LOADED"
 
 
-def test_cv_detect_image_rejects_invalid_extension(client: TestClient) -> None:
+def test_cv_detect_rejects_invalid_and_oversized_media(client: TestClient) -> None:
     app.dependency_overrides[cv_api.get_cv_detector] = lambda: _FakeDetector()
     try:
-        resp = client.post(
-            "/api/v1/cv/detect/image",
+        bad_ext = client.post(
+            "/api/v1/cv/detect",
             files={"file": ("notes.txt", b"not-an-image", "text/plain")},
         )
+        assert bad_ext.status_code == 400
+        assert bad_ext.json()["error"]["code"] == "INVALID_MEDIA"
+
+        corrupt = client.post(
+            "/api/v1/cv/detect",
+            files={"file": ("corrupt.jpg", b"not-a-jpeg", "image/jpeg")},
+        )
+        assert corrupt.status_code == 400
+        assert corrupt.json()["error"]["code"] == "INVALID_MEDIA"
+
+        oversized = client.post(
+            "/api/v1/cv/detect",
+            files={"file": ("huge.png", b"x" * (MAX_IMAGE_BYTES + 1), "image/png")},
+        )
+        assert oversized.status_code == 400
+        assert oversized.json()["error"]["code"] == "INVALID_MEDIA"
     finally:
         app.dependency_overrides.pop(cv_api.get_cv_detector, None)
-    assert resp.status_code == 400
-    assert resp.json()["error"]["code"] == "INVALID_MEDIA"
 
 
-def test_cv_detect_image_persists_cv_camera_event_without_auto_incident(client: TestClient) -> None:
+def test_cv_detect_rejects_invalid_coords_and_timestamp(client: TestClient) -> None:
+    app.dependency_overrides[cv_api.get_cv_detector] = lambda: _FakeDetector()
+    try:
+        bad_lat = client.post(
+            "/api/v1/cv/detect",
+            files={"file": ("frame.png", _make_png_bytes(), "image/png")},
+            data={"latitude": "99.5", "longitude": "88.0"},
+        )
+        assert bad_lat.status_code == 422
+
+        bad_ts = client.post(
+            "/api/v1/cv/detect",
+            files={"file": ("frame.png", _make_png_bytes(), "image/png")},
+            data={"captured_at": "not-a-timestamp"},
+        )
+        assert bad_ts.status_code == 422
+        assert bad_ts.json()["error"]["code"] == "INVALID_TIMESTAMP"
+    finally:
+        app.dependency_overrides.pop(cv_api.get_cv_detector, None)
+
+
+def test_cv_detect_persists_camera_detection_and_lists_without_auto_incident(
+    client: TestClient,
+) -> None:
     app.dependency_overrides[cv_api.get_cv_detector] = lambda: _FakeDetector()
     try:
         resp = client.post(
-            "/api/v1/cv/detect/image",
-            files={"file": ("tower.png", _make_png_bytes(), "image/png")},
+            "/api/v1/cv/detect",
+            files={"file": ("tower.png", _make_png_bytes(200, 100), "image/png")},
             data={
+                "camera_id": "cam-test-01",
                 "latitude": "22.5726",
                 "longitude": "88.3639",
-                "camera_id": "cam-test-01",
+                "captured_at": "2026-12-25T10:00:00Z",
+                "source_metadata": '{"tower":"north"}',
                 "persist": "true",
                 "is_simulated": "true",
             },
@@ -98,20 +191,30 @@ def test_cv_detect_image_persists_cv_camera_event_without_auto_incident(client: 
 
     assert resp.status_code == 200
     payload = resp.json()
+    assert payload["source_type"] == "cv_camera"
     assert payload["model_name"] == "yolo11n-test"
+    assert payload["predicted_class"] == "fire"
+    assert payload["raw_confidence"] == 0.81
+    assert payload["image_width"] == 200
+    assert payload["image_height"] == 100
     assert payload["confidence_note"] == UNCALIBRATED_CONFIDENCE_NOTE
-    assert len(payload["detections"]) == 1
-    assert payload["detections"][0]["label"] == "fire"
-    event_id = payload["persisted_detection_event_id"]
-    assert event_id
+    cam_det_id = payload["detection_id"]
+    assert cam_det_id
+    assert payload["persisted_detection_event_id"]
 
-    # Verify DetectionEvent was persisted with source_type='cv_camera'
-    det_resp = client.get("/api/v1/detections?source_type=cv_camera")
-    assert det_resp.status_code == 200
-    events = det_resp.json()
-    assert len(events) == 1
-    assert events[0]["id"] == event_id
-    assert events[0]["metadata"]["confidence_note"] == UNCALIBRATED_CONFIDENCE_NOTE
+    # Retrieve from /api/v1/cv/detections and /api/v1/cv/detections/{id}
+    listed = client.get("/api/v1/cv/detections?camera_id=cam-test-01")
+    assert listed.status_code == 200
+    assert len(listed.json()) == 1
+    assert listed.json()[0]["id"] == cam_det_id
+
+    fetched = client.get(f"/api/v1/cv/detections/{cam_det_id}")
+    assert fetched.status_code == 200
+    assert fetched.json()["camera_id"] == "cam-test-01"
+    assert fetched.json()["source_metadata"]["tower"] == "north"
+
+    missing = client.get("/api/v1/cv/detections/nonexistent-id")
+    assert missing.status_code == 404
 
     # Verify NO automatic Incident or Alert was created
     assert client.get("/api/v1/incidents").json() == []
