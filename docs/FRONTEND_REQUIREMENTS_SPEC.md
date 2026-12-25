@@ -48,4 +48,3 @@ Use this specification if building or redesigning the AMBER frontend in any 3rd-
 | `GET /api/v1/satellite/observations/{id}` | — | `SatelliteObservationDetail` (includes `raw_record` and `revisions[]`) |
 | `GET /api/v1/satellite/files` | — | `string[]` |
 | `POST /api/v1/satellite/ingest` | `{ filename }` | `IngestionRun` |
-[text](../../../../../../../Downloads/stitch_amber_fire_intelligence_platform.zip)

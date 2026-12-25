@@ -4,6 +4,7 @@ import { useAmberDashboard } from './hooks/useAmberDashboard';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { IncidentMonitoringPage } from './pages/IncidentMonitoringPage';
 import { OverviewPage } from './pages/OverviewPage';
+import { CVDetectionPage } from './pages/CVDetectionPage';
 
 export function App() {
   const [activePage, setActivePage] = useState<NavPage>('overview');
@@ -47,7 +48,7 @@ export function App() {
           satelliteFilters={satelliteFilters}
           loading={loading}
         />
-      ) : (
+      ) : activePage === 'monitoring' ? (
         <IncidentMonitoringPage
           incidents={incidents}
           detections={detections}
@@ -60,6 +61,11 @@ export function App() {
           onChangeSatelliteFilters={setSatelliteFilters}
           onSelectObservation={selectObservation}
           onCreateIncident={createIncident}
+        />
+      ) : (
+        <CVDetectionPage
+          detections={detections}
+          onRefreshDashboard={() => void refresh()}
         />
       )}
     </DashboardLayout>

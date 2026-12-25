@@ -146,3 +146,33 @@ export interface SatelliteStats {
   confidence_breakdown: Record<string, number>;
   recent_ingestion_runs: IngestionRun[];
 }
+
+export interface CVModelInfo {
+  model_name: string;
+  model_version: string;
+  architecture: string;
+  input_size: number;
+  class_names: Record<string, string>;
+  calibrated_thresholds: Record<string, number>;
+  checkpoint_present: boolean;
+  sha256: string | null;
+  notes: string | null;
+}
+
+export interface CVDetectionBox {
+  label: 'fire' | 'smoke';
+  confidence: number;
+  bbox_xyxy: [number, number, number, number];
+  bbox_norm: [number, number, number, number];
+}
+
+export interface CVImageInferenceResponse {
+  model_name: string;
+  model_version: string;
+  inference_latency_ms: number;
+  image_width: number;
+  image_height: number;
+  detections: CVDetectionBox[];
+  confidence_note: string;
+  persisted_detection_event_id: string | null;
+}

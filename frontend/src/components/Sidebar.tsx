@@ -1,7 +1,7 @@
-import { Flame, LayoutDashboard, MapPin, RefreshCw } from 'lucide-react';
+import { Camera, Flame, LayoutDashboard, MapPin, RefreshCw } from 'lucide-react';
 import type { HealthStatus } from '../types/amber';
 
-export type NavPage = 'overview' | 'monitoring';
+export type NavPage = 'overview' | 'monitoring' | 'cv';
 
 interface SidebarProps {
   activePage: NavPage;
@@ -21,6 +21,7 @@ export function Sidebar({
   const navItems: { id: NavPage; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'monitoring', label: 'Incident Monitoring', icon: MapPin },
+    { id: 'cv', label: 'CV Detection', icon: Camera },
   ];
 
   const isHealthy = health?.status === 'ok';

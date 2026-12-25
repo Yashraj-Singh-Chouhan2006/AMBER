@@ -38,7 +38,9 @@ export function DashboardLayout({
             <h1 className="font-display text-base font-semibold tracking-tight text-[#EDF2F7]">
               {activePage === 'overview'
                 ? 'Overview'
-                : 'Incident Monitoring & Geospatial Map'}
+                : activePage === 'monitoring'
+                  ? 'Incident Monitoring & Geospatial Map'
+                  : 'Computer Vision Detection'}
             </h1>
             <span className="text-xs text-[#8998A9]">
               India Wildfire & Thermal Intelligence

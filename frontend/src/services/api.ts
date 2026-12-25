@@ -1,5 +1,7 @@
 import type {
   AlertItem,
+  CVImageInferenceResponse,
+  CVModelInfo,
   DashboardSummary,
   DetectionEvent,
   HealthStatus,
@@ -84,4 +86,24 @@ export const amberApi = {
       method: 'POST',
       body: JSON.stringify({ filename }),
     }),
+  getCvModels: () => request<CVModelInfo[]>('/cv/models'),
+  detectCvImage: async (formData: FormData): Promise<CVImageInferenceResponse> => {
+    const response = await fetch(`${API_BASE}/cv/detect/image`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) {
+      let message = `HTTP ${response.status}`;
+      try {
+        const body = await response.json();
+        if (body?.error?.message) {
+          message = body.error.message;
+        }
+      } catch {
+        // Ignore parse error
+      }
+      throw new Error(message);
+    }
+    return (await response.json()) as CVImageInferenceResponse;
+  },
 };
