@@ -24,14 +24,16 @@ from app.schemas.cv import (
 from app.services.computer_vision.onnx_detector import (
     CV_INFERENCE_TIMEOUT_SEC,
     InvalidMediaError,
+    MAX_IMAGE_BYTES,
+    MAX_VIDEO_BYTES,
     ONNXFireDetector,
+    get_cached_detector,
     get_camera_detection,
     get_cv_health,
     list_camera_detections,
     list_configured_models,
     persist_camera_detection,
     persist_cv_detection,
-    resolve_model_config,
     results_to_boxes,
     sample_video_frames,
     validate_and_decode_image,
@@ -40,10 +42,26 @@ from app.services.computer_vision.onnx_detector import (
 router = APIRouter(prefix="/cv", tags=["Computer Vision"])
 
 
+async def _read_bounded(upload: UploadFile, max_bytes: int) -> bytes:
+    """Read an UploadFile in chunks, aborting immediately if max_bytes is exceeded."""
+    chunks: list[bytes] = []
+    total = 0
+    while True:
+        chunk = await upload.read(65536)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > max_bytes:
+            raise InvalidMediaError(
+                f"Upload exceeds maximum allowed size of {max_bytes} bytes."
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def get_cv_detector(model_name: Optional[str] = Query(default=None)) -> ONNXFireDetector:
-    """Dependency resolving an active ONNXFireDetector (or raising 503 if none loaded)."""
-    config = resolve_model_config(model_name=model_name)
-    return ONNXFireDetector(config)
+    """Dependency resolving a lazily loaded ONNXFireDetector (or raising 503 if none loaded)."""
+    return get_cached_detector(model_name=model_name)
 
 
 def _parse_iso_utc(value: Optional[str]) -> Optional[datetime]:
@@ -137,7 +155,7 @@ async def detect_unified(
     parsed_captured_at = _parse_iso_utc(captured_at)
     parsed_metadata = _parse_json_metadata(source_metadata)
 
-    raw_bytes = await file.read()
+    raw_bytes = await _read_bounded(file, MAX_IMAGE_BYTES)
     img = validate_and_decode_image(raw_bytes, file.filename or "upload.jpg")
     img_sha = hashlib.sha256(raw_bytes).hexdigest()[:16]
     image_ref = f"{file.filename or 'upload.jpg'}#sha256:{img_sha}"
@@ -237,7 +255,7 @@ async def detect_image(
     db: Session = Depends(get_db),
 ) -> CVImageInferenceResponse:
     """Run fire/smoke ONNX inference on an uploaded image (503 if model weights missing)."""
-    raw_bytes = await file.read()
+    raw_bytes = await _read_bounded(file, MAX_IMAGE_BYTES)
     img = validate_and_decode_image(raw_bytes, file.filename or "upload.jpg")
 
     results, latency_ms = detector.detect_pil(img)
@@ -287,7 +305,7 @@ async def detect_video(
     db: Session = Depends(get_db),
 ) -> CVVideoInferenceResponse:
     """Sample frames from an uploaded video clip and run fire/smoke ONNX inference."""
-    raw_bytes = await file.read()
+    raw_bytes = await _read_bounded(file, MAX_VIDEO_BYTES)
     sampled = sample_video_frames(
         raw_bytes,
         file.filename or "clip.mp4",

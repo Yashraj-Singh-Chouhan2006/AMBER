@@ -32,8 +32,10 @@ from app.services.intelligence import create_detection_event
 logger = logging.getLogger("amber.cv")
 
 ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
+ALLOWED_PIL_FORMATS = {"JPEG", "PNG", "WEBP"}
 ALLOWED_VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv"}
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
+MAX_IMAGE_DIMENSION = 8192
 MAX_VIDEO_BYTES = 50 * 1024 * 1024
 CV_INFERENCE_TIMEOUT_SEC = 10.0
 
@@ -153,8 +155,36 @@ def resolve_model_config(
     )
 
 
+_DETECTOR_CACHE: dict[tuple[str, str], "ONNXFireDetector"] = {}
+
+
+def get_cached_detector(
+    model_name: Optional[str] = None,
+    settings: Optional[Settings] = None,
+) -> "ONNXFireDetector":
+    """Lazily load and cache ONNXFireDetector, verifying SHA-256 if configured."""
+    config = resolve_model_config(model_name=model_name, settings=settings)
+    cache_key = (config.info.model_name, str(config.onnx_path))
+    cached = _DETECTOR_CACHE.get(cache_key)
+    if cached is not None and cached.is_available():
+        return cached
+
+    if config.info.sha256:
+        import hashlib
+
+        h = hashlib.sha256(config.onnx_path.read_bytes()).hexdigest()
+        if h != config.info.sha256:
+            raise ModelNotLoadedError(
+                f"Checkpoint SHA-256 mismatch for '{config.onnx_path.name}'."
+            )
+
+    detector = ONNXFireDetector(config)
+    _DETECTOR_CACHE[cache_key] = detector
+    return detector
+
+
 def validate_and_decode_image(raw_bytes: bytes, filename: str) -> Image.Image:
-    """Validate uploaded image size, extension, and decode RGB PIL Image."""
+    """Validate uploaded image size, extension, actual format, dimensions, and decode RGB."""
     ext = Path(filename or "").suffix.lower()
     if ext not in ALLOWED_IMAGE_EXTENSIONS:
         raise InvalidMediaError(
@@ -163,11 +193,24 @@ def validate_and_decode_image(raw_bytes: bytes, filename: str) -> Image.Image:
     if not raw_bytes or len(raw_bytes) > MAX_IMAGE_BYTES:
         raise InvalidMediaError(f"Image size must be between 1 byte and {MAX_IMAGE_BYTES} bytes.")
     try:
-        img = Image.open(io.BytesIO(raw_bytes))
-        img.verify()
-        img = Image.open(io.BytesIO(raw_bytes)).convert("RGB")
-        return img
-    except (UnidentifiedImageError, OSError) as exc:
+        with Image.open(io.BytesIO(raw_bytes)) as probe:
+            actual_format = (probe.format or "").upper()
+            if actual_format not in ALLOWED_PIL_FORMATS:
+                raise InvalidMediaError(
+                    f"Image content format '{actual_format or 'UNKNOWN'}' is not allowed. "
+                    f"Allowed formats: {sorted(ALLOWED_PIL_FORMATS)}"
+                )
+            w, h = probe.size
+            if w <= 0 or h <= 0 or max(w, h) > MAX_IMAGE_DIMENSION:
+                raise InvalidMediaError(
+                    f"Image dimensions {w}x{h} exceed allowed limit ({MAX_IMAGE_DIMENSION}px)."
+                )
+            probe.verify()
+        with Image.open(io.BytesIO(raw_bytes)) as decoded:
+            return decoded.convert("RGB")
+    except InvalidMediaError:
+        raise
+    except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
         raise InvalidMediaError(f"Corrupt or unreadable image file: {exc}") from exc
 
 

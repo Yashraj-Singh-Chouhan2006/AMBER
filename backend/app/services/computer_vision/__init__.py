@@ -1,12 +1,17 @@
-"""Computer Vision service interface (Phase 2 implementation target)."""
+"""Computer Vision service interfaces."""
 
 from dataclasses import dataclass
-from typing import Protocol
+
+from app.services.computer_vision.base import (
+    BaseFireDetector,
+    CVBoundingBoxResult,
+    CVInferenceOutput,
+)
 
 
 @dataclass(frozen=True)
 class VisionDetectionResult:
-    """Standardized fire/smoke inference output independent of model architecture."""
+    """Legacy per-detection result retained for backward compatibility."""
 
     label: str
     confidence: float
@@ -14,9 +19,9 @@ class VisionDetectionResult:
     model_name: str
 
 
-class BaseFireDetector(Protocol):
-    """Abstraction allowing Ultralytics YOLO or PyTorch models to be swapped."""
-
-    def detect(self, image_path: str) -> list[VisionDetectionResult]:
-        """Run fire/smoke inference on a single image or frame."""
-        ...
+__all__ = [
+    "BaseFireDetector",
+    "CVBoundingBoxResult",
+    "CVInferenceOutput",
+    "VisionDetectionResult",
+]
