@@ -1,0 +1,19 @@
+{
+  "model_name": "yolo11s-fire-v1",
+  "model_version": "1.0.0",
+  "architecture": "yolo11s-onnx",
+  "checkpoint_file": "yolo11s-fire-v1.onnx",
+  "opset": 17,
+  "input_size": 640,
+  "class_names": {
+    "0": "smoke",
+    "1": "fire"
+  },
+  "calibrated_thresholds": {
+    "smoke": 0.30,
+    "fire": 0.30
+  },
+  "training_dataset": "D-Fire (t21_frozen_v1)",
+  "sha256": "f0ed7a8b080704a5e5fa99f5c6569446a6ce9a195f83520bd9a242a43ac4b7fd",
+  "notes": "T2.2 validated ONNX checkpoint (D-Fire test mAP@50=0.7332, FIRESENSE clip recall=0.9583, FPR=0.3600). Outputs are uncalibrated raw scores."
+}

@@ -98,7 +98,12 @@ def test_detector_interface_contract() -> None:
     assert out.detections[0].bbox_norm == (0.12, 0.14, 0.64, 0.68)
 
 
-def test_cv_health_and_models_without_checkpoints(client: TestClient) -> None:
+def test_cv_health_and_models_without_checkpoints(client: TestClient, monkeypatch, tmp_path: Path) -> None:
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "model_checkpoints_dir", str(tmp_path))
+
     health = client.get("/api/v1/cv/health")
     assert health.status_code == 200
     body = health.json()
@@ -111,7 +116,12 @@ def test_cv_health_and_models_without_checkpoints(client: TestClient) -> None:
     assert isinstance(models.json(), list)
 
 
-def test_cv_detect_returns_503_when_no_model_loaded(client: TestClient) -> None:
+def test_cv_detect_returns_503_when_no_model_loaded(client: TestClient, monkeypatch, tmp_path: Path) -> None:
+    from app.core.config import get_settings
+
+    settings = get_settings()
+    monkeypatch.setattr(settings, "model_checkpoints_dir", str(tmp_path))
+
     resp = client.post(
         "/api/v1/cv/detect",
         files={"file": ("frame.png", _make_png_bytes(), "image/png")},
@@ -143,6 +153,15 @@ def test_cv_detect_rejects_invalid_and_oversized_media(client: TestClient) -> No
         )
         assert oversized.status_code == 400
         assert oversized.json()["error"]["code"] == "INVALID_MEDIA"
+
+        gif_buf = io.BytesIO()
+        Image.new("RGB", (32, 32), (10, 20, 30)).save(gif_buf, format="GIF")
+        spoofed_gif = client.post(
+            "/api/v1/cv/detect",
+            files={"file": ("spoofed.png", gif_buf.getvalue(), "image/png")},
+        )
+        assert spoofed_gif.status_code == 400
+        assert spoofed_gif.json()["error"]["code"] == "INVALID_MEDIA"
     finally:
         app.dependency_overrides.pop(cv_api.get_cv_detector, None)
 
@@ -217,5 +236,56 @@ def test_cv_detect_persists_camera_detection_and_lists_without_auto_incident(
     assert missing.status_code == 404
 
     # Verify NO automatic Incident or Alert was created
+    assert client.get("/api/v1/incidents").json() == []
+    assert client.get("/api/v1/alerts").json() == []
+
+
+def test_real_yolo11s_onnx_inference_and_persistence(client: TestClient) -> None:
+    """Run real inference using the deployed yolo11s-fire-v1.onnx checkpoint."""
+    health = client.get("/api/v1/cv/health").json()
+    assert health["status"] == "ready"
+    assert health["loaded_models_count"] >= 1
+
+    models = client.get("/api/v1/cv/models").json()
+    yolo11s_cfg = next((m for m in models if m["model_name"] == "yolo11s-fire-v1"), None)
+    assert yolo11s_cfg is not None
+    assert yolo11s_cfg["checkpoint_present"] is True
+    assert yolo11s_cfg["calibrated_thresholds"] == {"smoke": 0.3, "fire": 0.3}
+    assert yolo11s_cfg["sha256"] == "f0ed7a8b080704a5e5fa99f5c6569446a6ce9a195f83520bd9a242a43ac4b7fd"
+
+    sample_img = Path(__file__).resolve().parents[3] / "Datasets" / "processed" / "phase2" / "yolo_dataset" / "test" / "images" / "WEB10770.jpg"
+    assert sample_img.is_file(), f"Missing real test image: {sample_img}"
+
+    resp = client.post(
+        "/api/v1/cv/detect",
+        files={"file": ("WEB10770.jpg", sample_img.read_bytes(), "image/jpeg")},
+        data={
+            "camera_id": "real-onnx-verify",
+            "latitude": "21.1161",
+            "longitude": "72.6331",
+            "captured_at": "2026-12-26T16:30:00Z",
+            "persist": "true",
+            "is_simulated": "false",
+        },
+    )
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["model_name"] == "yolo11s-fire-v1"
+    assert body["model_version"] == "1.0.0"
+    assert body["runtime_backend"] == "onnxruntime_cpu"
+    assert body["predicted_class"] in ("fire", "smoke")
+    assert len(body["detections"]) >= 1
+    assert body["inference_duration_ms"] > 0.0
+    assert body["confidence_note"] == UNCALIBRATED_CONFIDENCE_NOTE
+    for det in body["detections"]:
+        assert 0.30 <= det["confidence"] <= 1.0
+        assert all(0.0 <= c <= 1.0 for c in det["bbox_norm"])
+
+    # Verify CameraDetection persistence and no automatic Incident/Alert
+    det_id = body["detection_id"]
+    assert det_id is not None
+    fetched = client.get(f"/api/v1/cv/detections/{det_id}")
+    assert fetched.status_code == 200
+    assert fetched.json()["model_name"] == "yolo11s-fire-v1"
     assert client.get("/api/v1/incidents").json() == []
     assert client.get("/api/v1/alerts").json() == []

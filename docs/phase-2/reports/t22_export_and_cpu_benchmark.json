@@ -1,0 +1,89 @@
+{
+  "machine": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+    "cpu_count_logical": 16,
+    "onnxruntime_version": "1.32.0",
+    "providers": [
+      "CPUExecutionProvider"
+    ]
+  },
+  "models": {
+    "yolo11n": {
+      "model": "yolo11n",
+      "onnx_path": "c:\\Users\\yasha\\OneDrive\\Documents\\IIST\\SEM V\\Minor\\Datasets\\processed\\phase2\\t22_validation\\yolo11n.onnx",
+      "onnx_size_mb": 10.17,
+      "onnx_sha256": "ca66ccbda391f3061afc7c8079b6eae78b21cd11fe00fdc00bd92bab9f92a104",
+      "export_config": {
+        "opset": 17,
+        "imgsz": 640,
+        "simplify": true,
+        "dynamic": false
+      },
+      "consistency_20_val_images": {
+        "exact_detection_count_matches": 20,
+        "matched_boxes": 0,
+        "mean_box_iou": null,
+        "max_score_diff": null,
+        "mean_score_diff": null
+      },
+      "cpu_benchmark_100_images": {
+        "warmup_runs": 10,
+        "timed_runs": 100,
+        "ort_only_ms": {
+          "mean": 81.4,
+          "p50": 71.82,
+          "p95": 111.23,
+          "p99": 224.17
+        },
+        "e2e_ms": {
+          "mean": 99.3,
+          "p50": 89.34,
+          "p95": 134.54,
+          "p99": 258.97
+        },
+        "e2e_throughput_fps": 10.07,
+        "rss_before_mb": 838.3,
+        "peak_rss_mb": 916.7
+      }
+    },
+    "yolo11s": {
+      "model": "yolo11s",
+      "onnx_path": "c:\\Users\\yasha\\OneDrive\\Documents\\IIST\\SEM V\\Minor\\Datasets\\processed\\phase2\\t22_validation\\yolo11s.onnx",
+      "onnx_size_mb": 36.17,
+      "onnx_sha256": "f0ed7a8b080704a5e5fa99f5c6569446a6ce9a195f83520bd9a242a43ac4b7fd",
+      "export_config": {
+        "opset": 17,
+        "imgsz": 640,
+        "simplify": true,
+        "dynamic": false
+      },
+      "consistency_20_val_images": {
+        "exact_detection_count_matches": 20,
+        "matched_boxes": 0,
+        "mean_box_iou": null,
+        "max_score_diff": null,
+        "mean_score_diff": null
+      },
+      "cpu_benchmark_100_images": {
+        "warmup_runs": 10,
+        "timed_runs": 100,
+        "ort_only_ms": {
+          "mean": 155.77,
+          "p50": 154.84,
+          "p95": 165.94,
+          "p99": 179.75
+        },
+        "e2e_ms": {
+          "mean": 170.68,
+          "p50": 169.86,
+          "p95": 182.79,
+          "p99": 201.84
+        },
+        "e2e_throughput_fps": 5.86,
+        "rss_before_mb": 1220.3,
+        "peak_rss_mb": 1298.3
+      }
+    }
+  }
+}
