@@ -48,3 +48,8 @@ Use this specification if building or redesigning the AMBER frontend in any 3rd-
 | `GET /api/v1/satellite/observations/{id}` | — | `SatelliteObservationDetail` (includes `raw_record` and `revisions[]`) |
 | `GET /api/v1/satellite/files` | — | `string[]` |
 | `POST /api/v1/satellite/ingest` | `{ filename }` | `IngestionRun` |
+| `GET /api/v1/cv/health` | — | `CVHealthStatus` (`ready` / `awaiting_model`) |
+| `GET /api/v1/cv/models` | — | `CVModelInfo[]` |
+| `POST /api/v1/cv/detect` | Multipart `file`, optional `camera_id`, `latitude`, `longitude`, `captured_at`, `persist`, `is_simulated` | `CVDetectResponse` (candidate detections + `UNCALIBRATED_CONFIDENCE_NOTE`) |
+| `GET /api/v1/cv/detections` | `?camera_id=&predicted_class=&limit=&offset=` | `CameraDetectionRecord[]` |
+| `GET /api/v1/cv/detections/{id}` | — | `CameraDetectionRecord` |

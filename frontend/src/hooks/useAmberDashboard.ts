@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { amberApi } from '../services/api';
 import type {
   AlertItem,
+  CameraDetectionRecord,
   DashboardSummary,
   DetectionEvent,
   HealthStatus,
@@ -25,6 +26,7 @@ export interface AmberDashboardState {
   summary: DashboardSummary | null;
   incidents: Incident[];
   detections: DetectionEvent[];
+  cameraDetections: CameraDetectionRecord[];
   alerts: AlertItem[];
   satelliteObservations: SatelliteObservation[];
   satelliteStats: SatelliteStats | null;
@@ -45,6 +47,7 @@ export function useAmberDashboard(): AmberDashboardState {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [detections, setDetections] = useState<DetectionEvent[]>([]);
+  const [cameraDetections, setCameraDetections] = useState<CameraDetectionRecord[]>([]);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [satelliteObservations, setSatelliteObservations] = useState<SatelliteObservation[]>([]);
   const [satelliteStats, setSatelliteStats] = useState<SatelliteStats | null>(null);
@@ -69,6 +72,7 @@ export function useAmberDashboard(): AmberDashboardState {
         summaryRes,
         incidentsRes,
         detectionsRes,
+        camDetectionsRes,
         alertsRes,
         satObsRes,
         satStatsRes,
@@ -77,6 +81,7 @@ export function useAmberDashboard(): AmberDashboardState {
         amberApi.getDashboardSummary(),
         amberApi.getIncidents(),
         amberApi.getDetections(),
+        amberApi.getCvDetections({ limit: 100 }).catch(() => [] as CameraDetectionRecord[]),
         amberApi.getAlerts(),
         amberApi.getSatelliteObservations({
           within_india: satelliteFilters.withinIndia,
@@ -91,6 +96,7 @@ export function useAmberDashboard(): AmberDashboardState {
       setSummary(summaryRes);
       setIncidents(incidentsRes);
       setDetections(detectionsRes);
+      setCameraDetections(camDetectionsRes);
       setAlerts(alertsRes);
       setSatelliteObservations(satObsRes);
       setSatelliteStats(satStatsRes);
@@ -138,6 +144,7 @@ export function useAmberDashboard(): AmberDashboardState {
     summary,
     incidents,
     detections,
+    cameraDetections,
     alerts,
     satelliteObservations,
     satelliteStats,

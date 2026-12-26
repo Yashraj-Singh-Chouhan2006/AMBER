@@ -1,11 +1,17 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
-import type { DetectionEvent, Incident, SatelliteObservation } from '../types/amber';
+import type {
+  CameraDetectionRecord,
+  DetectionEvent,
+  Incident,
+  SatelliteObservation,
+} from '../types/amber';
 import { formatLabel, formatUtcTimestamp, severityColorHex } from '../utils/formatting';
 
 interface IncidentMapProps {
   incidents: Incident[];
   detections?: DetectionEvent[];
+  cameraDetections?: CameraDetectionRecord[];
   satelliteObservations?: SatelliteObservation[];
   onSelectObservation?: (id: string) => void;
   heightClass?: string;
@@ -23,6 +29,7 @@ function satelliteMarkerColor(obs: SatelliteObservation): string {
 export function IncidentMap({
   incidents,
   detections = [],
+  cameraDetections = [],
   satelliteObservations = [],
   onSelectObservation,
   heightClass = 'h-[420px]',
@@ -122,6 +129,30 @@ export function IncidentMap({
         marker.addTo(group);
       });
 
+    // Camera CV candidate detections (only when valid coordinates exist)
+    cameraDetections
+      .filter((cam) => cam.latitude !== null && cam.longitude !== null)
+      .forEach((cam) => {
+        const marker = L.circleMarker([cam.latitude as number, cam.longitude as number], {
+          radius: 7,
+          color: '#22d3ee',
+          weight: 2,
+          fillColor: '#06b6d4',
+          fillOpacity: 0.75,
+        });
+        marker.bindPopup(
+          `<div style="min-width:220px;font-size:12px;">
+            <div style="font-weight:600;color:#22d3ee;margin-bottom:4px;">Candidate CV Detection (${cam.predicted_class.toUpperCase()})</div>
+            <div>Camera: <span style="font-family:monospace;">${cam.camera_id ?? 'unspecified'}</span></div>
+            <div>Raw Score: <strong>${(cam.raw_confidence * 100).toFixed(1)}%</strong> (uncalibrated)</div>
+            <div>Model: ${cam.model_name} v${cam.model_version}</div>
+            <div>Status: ${cam.processing_status} · Candidate only (unconfirmed)</div>
+            <div style="color:#94a3b8;margin-top:4px;">${formatUtcTimestamp(cam.processed_at)}</div>
+          </div>`
+        );
+        marker.addTo(group);
+      });
+
     // Incidents (clearly labelled simulated vs observed)
     incidents.forEach((incident) => {
       const color = severityColorHex(incident.severity);
@@ -145,7 +176,7 @@ export function IncidentMap({
       );
       marker.addTo(group);
     });
-  }, [incidents, detections, satelliteObservations, onSelectObservation]);
+  }, [incidents, detections, cameraDetections, satelliteObservations, onSelectObservation]);
 
   return (
     <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
@@ -159,6 +190,9 @@ export function IncidentMap({
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-full bg-slate-500" /> Actual VIIRS (Outside India)
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rounded-full border border-cyan-300 bg-cyan-500/80" /> Candidate CV (Camera)
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="h-2.5 w-2.5 rounded-full border border-dashed border-red-400 bg-red-500/30" />{' '}

@@ -6,6 +6,7 @@ import { SatelliteLimitNotice } from '../components/SatelliteLimitNotice';
 import { SatelliteObservationInspector } from '../components/SatelliteObservationInspector';
 import type { SatelliteFilterState } from '../hooks/useAmberDashboard';
 import type {
+  CameraDetectionRecord,
   DetectionEvent,
   Incident,
   IncidentCreatePayload,
@@ -17,6 +18,7 @@ import type {
 interface IncidentMonitoringPageProps {
   incidents: Incident[];
   detections: DetectionEvent[];
+  cameraDetections?: CameraDetectionRecord[];
   satelliteObservations: SatelliteObservation[];
   satelliteStats: SatelliteStats | null;
   selectedObservation: SatelliteObservationDetail | null;
@@ -31,6 +33,7 @@ interface IncidentMonitoringPageProps {
 export function IncidentMonitoringPage({
   incidents,
   detections,
+  cameraDetections = [],
   satelliteObservations,
   satelliteStats,
   selectedObservation,
@@ -160,6 +163,7 @@ export function IncidentMonitoringPage({
           <IncidentMap
             incidents={filteredIncidents}
             detections={detections}
+            cameraDetections={cameraDetections}
             satelliteObservations={showSatelliteLayer ? satelliteObservations : []}
             onSelectObservation={(id) => void onSelectObservation(id)}
             heightClass="h-[480px]"

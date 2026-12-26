@@ -13,6 +13,7 @@ export function App() {
     summary,
     incidents,
     detections,
+    cameraDetections,
     alerts,
     satelliteObservations,
     satelliteStats,
@@ -42,6 +43,7 @@ export function App() {
           summary={summary}
           incidents={incidents}
           detections={detections}
+          cameraDetections={cameraDetections}
           alerts={alerts}
           satelliteObservations={satelliteObservations}
           satelliteStats={satelliteStats}
@@ -52,6 +54,7 @@ export function App() {
         <IncidentMonitoringPage
           incidents={incidents}
           detections={detections}
+          cameraDetections={cameraDetections}
           satelliteObservations={satelliteObservations}
           satelliteStats={satelliteStats}
           selectedObservation={selectedObservation}
@@ -64,7 +67,7 @@ export function App() {
         />
       ) : (
         <CVDetectionPage
-          detections={detections}
+          cameraDetections={cameraDetections}
           onRefreshDashboard={() => void refresh()}
         />
       )}
