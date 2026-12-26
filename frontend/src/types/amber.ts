@@ -176,3 +176,59 @@ export interface CVImageInferenceResponse {
   confidence_note: string;
   persisted_detection_event_id: string | null;
 }
+
+export interface CVDetectResponse {
+  detection_id: string | null;
+  source_type: 'cv_camera';
+  model_name: string;
+  model_version: string;
+  runtime_backend: string;
+  predicted_class: 'fire' | 'smoke' | 'none';
+  raw_confidence: number;
+  detections: CVDetectionBox[];
+  image_width: number;
+  image_height: number;
+  inference_duration_ms: number;
+  processed_at: string;
+  captured_at: string | null;
+  camera_id: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  processing_status: string;
+  confidence_note: string;
+  persisted_detection_event_id: string | null;
+}
+
+export interface CameraDetectionRecord {
+  id: string;
+  detection_event_id: string | null;
+  source_type: string;
+  camera_id: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  captured_at: string | null;
+  processed_at: string;
+  model_name: string;
+  model_version: string;
+  runtime_backend: string;
+  predicted_class: 'fire' | 'smoke' | 'none' | string;
+  raw_confidence: number;
+  detections_json: CVDetectionBox[];
+  image_width: number;
+  image_height: number;
+  image_reference: string;
+  inference_duration_ms: number;
+  source_metadata: Record<string, unknown>;
+  processing_status: string;
+  is_simulated: boolean;
+}
+
+export interface CVHealthStatus {
+  status: 'ready' | 'awaiting_model' | string;
+  onnxruntime_available: boolean;
+  configured_models_count: number;
+  loaded_models_count: number;
+  inference_timeout_sec: number;
+  max_upload_bytes: number;
+  note: string;
+}

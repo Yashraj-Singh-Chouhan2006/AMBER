@@ -7,6 +7,7 @@ import { SummaryCards } from '../components/SummaryCards';
 import type { SatelliteFilterState } from '../hooks/useAmberDashboard';
 import type {
   AlertItem,
+  CameraDetectionRecord,
   DashboardSummary,
   DetectionEvent,
   Incident,
@@ -18,6 +19,7 @@ interface OverviewPageProps {
   summary: DashboardSummary | null;
   incidents: Incident[];
   detections: DetectionEvent[];
+  cameraDetections?: CameraDetectionRecord[];
   alerts: AlertItem[];
   satelliteObservations: SatelliteObservation[];
   satelliteStats: SatelliteStats | null;
@@ -29,6 +31,7 @@ export function OverviewPage({
   summary,
   incidents,
   detections,
+  cameraDetections = [],
   alerts,
   satelliteObservations,
   satelliteStats,
@@ -129,6 +132,7 @@ export function OverviewPage({
           <IncidentMap
             incidents={incidents}
             detections={detections}
+            cameraDetections={cameraDetections}
             satelliteObservations={satelliteObservations}
             heightClass="h-[430px]"
           />
