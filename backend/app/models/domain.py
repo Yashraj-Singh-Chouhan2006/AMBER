@@ -270,3 +270,46 @@ class CameraDetection(Base):
     __table_args__ = (
         Index("ix_camera_detections_coords", "latitude", "longitude"),
     )
+
+
+class EvidenceCorrelation(Base):
+    """Provisional spatial-temporal association between SatelliteObservation and CameraDetection."""
+
+    __tablename__ = "evidence_correlations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    satellite_observation_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("satellite_observations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    camera_detection_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("camera_detections.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    distance_km: Mapped[float] = mapped_column(Float, nullable=False)
+    time_delta_minutes: Mapped[float] = mapped_column(Float, nullable=False)
+    spatial_radius_km: Mapped[float] = mapped_column(Float, nullable=False)
+    temporal_window_minutes: Mapped[float] = mapped_column(Float, nullable=False)
+    association_score: Mapped[float] = mapped_column(Float, nullable=False)
+    evidence_summary: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    correlation_status: Mapped[str] = mapped_column(
+        String(40), nullable=False, default="candidate_association", index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
+    )
+
+    satellite_observation: Mapped[SatelliteObservation] = relationship("SatelliteObservation")
+    camera_detection: Mapped[CameraDetection] = relationship("CameraDetection")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "satellite_observation_id",
+            "camera_detection_id",
+            name="uq_sat_cam_correlation",
+        ),
+    )

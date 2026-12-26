@@ -5,6 +5,7 @@ import { DashboardLayout } from './layouts/DashboardLayout';
 import { IncidentMonitoringPage } from './pages/IncidentMonitoringPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { CVDetectionPage } from './pages/CVDetectionPage';
+import { CorrelationPage } from './pages/CorrelationPage';
 
 export function App() {
   const [activePage, setActivePage] = useState<NavPage>('overview');
@@ -65,11 +66,13 @@ export function App() {
           onSelectObservation={selectObservation}
           onCreateIncident={createIncident}
         />
-      ) : (
+      ) : activePage === 'cv' ? (
         <CVDetectionPage
           cameraDetections={cameraDetections}
           onRefreshDashboard={() => void refresh()}
         />
+      ) : (
+        <CorrelationPage />
       )}
     </DashboardLayout>
   );

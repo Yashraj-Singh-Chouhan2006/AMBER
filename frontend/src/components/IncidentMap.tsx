@@ -8,11 +8,20 @@ import type {
 } from '../types/amber';
 import { formatLabel, formatUtcTimestamp, severityColorHex } from '../utils/formatting';
 
+export interface CorrelationLinkLine {
+  satLat: number;
+  satLon: number;
+  camLat: number;
+  camLon: number;
+  distanceKm: number;
+}
+
 interface IncidentMapProps {
   incidents: Incident[];
   detections?: DetectionEvent[];
   cameraDetections?: CameraDetectionRecord[];
   satelliteObservations?: SatelliteObservation[];
+  correlationLines?: CorrelationLinkLine[];
   onSelectObservation?: (id: string) => void;
   heightClass?: string;
 }
@@ -31,6 +40,7 @@ export function IncidentMap({
   detections = [],
   cameraDetections = [],
   satelliteObservations = [],
+  correlationLines = [],
   onSelectObservation,
   heightClass = 'h-[420px]',
 }: IncidentMapProps) {
@@ -153,6 +163,30 @@ export function IncidentMap({
         marker.addTo(group);
       });
 
+    // Correlation links connecting associated satellite and camera coordinates
+    correlationLines.forEach((line) => {
+      const poly = L.polyline(
+        [
+          [line.satLat, line.satLon],
+          [line.camLat, line.camLon],
+        ],
+        {
+          color: '#38bdf8',
+          weight: 2,
+          dashArray: '5 5',
+          opacity: 0.85,
+        }
+      );
+      poly.bindPopup(
+        `<div style="font-size:12px;">
+          <div><strong>Provisional Evidence Association</strong></div>
+          <div>Separation: ${line.distanceKm.toFixed(2)} km</div>
+          <div style="color:#94a3b8;">Not a confirmed wildfire</div>
+        </div>`
+      );
+      poly.addTo(group);
+    });
+
     // Incidents (clearly labelled simulated vs observed)
     incidents.forEach((incident) => {
       const color = severityColorHex(incident.severity);
@@ -176,7 +210,7 @@ export function IncidentMap({
       );
       marker.addTo(group);
     });
-  }, [incidents, detections, cameraDetections, satelliteObservations, onSelectObservation]);
+  }, [incidents, detections, cameraDetections, satelliteObservations, correlationLines, onSelectObservation]);
 
   return (
     <div className="overflow-hidden rounded-lg border border-slate-800 bg-slate-900">
