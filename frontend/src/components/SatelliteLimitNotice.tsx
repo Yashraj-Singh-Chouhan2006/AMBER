@@ -25,31 +25,35 @@ export function SatelliteLimitNotice({
     scopeLabel = 'outside India';
   }
 
-  const hasSubFilters = Boolean(filters.date || filters.confidence);
+  const effectiveLimit = filters.limit ?? SATELLITE_DISPLAY_LIMIT;
+  const hasSubFilters = Boolean(
+    filters.date || filters.confidence || filters.minFrp || filters.minLat !== undefined,
+  );
   const isTruncated =
-    displayedCount >= SATELLITE_DISPLAY_LIMIT &&
-    (hasSubFilters || matchingTotal > displayedCount);
+    displayedCount >= effectiveLimit && (hasSubFilters || matchingTotal > displayedCount);
 
   return (
     <div
       data-testid="satellite-limit-notice"
-      className={`flex flex-wrap items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-xs ${
+      className={`flex flex-wrap items-center justify-between gap-2 rounded border px-4 py-2 text-xs ${
         isTruncated
-          ? 'border-amber-500/40 bg-amber-500/10 text-amber-200'
-          : 'border-slate-800 bg-slate-900/60 text-slate-300'
+          ? 'border-[#E7A93B]/40 bg-[#2C200B] text-[#F7D794]'
+          : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
       }`}
     >
       <div className="flex items-center gap-2">
-        <Info className="h-4 w-4 shrink-0 text-amber-400" />
+        <Info className="h-3.5 w-3.5 shrink-0 text-[#E7A93B]" />
         <span>
-          Displaying <strong>{displayedCount}</strong> of{' '}
-          <strong>{hasSubFilters ? `${matchingTotal} (${scopeLabel} total)` : matchingTotal}</strong>{' '}
-          satellite observations ({scopeLabel}, max {SATELLITE_DISPLAY_LIMIT} per map view).
+          Displaying <strong className="font-mono text-[#EDF2F7]">{displayedCount}</strong> of{' '}
+          <strong className="font-mono text-[#EDF2F7]">
+            {hasSubFilters ? `${matchingTotal} (${scopeLabel} total)` : matchingTotal}
+          </strong>{' '}
+          satellite observations ({scopeLabel}, max {effectiveLimit} per map view).
         </span>
       </div>
       {isTruncated && (
-        <span className="font-medium text-amber-300">
-          Results truncated at {SATELLITE_DISPLAY_LIMIT} records — narrow by date or confidence to
+        <span className="font-mono text-[11px] font-medium text-[#E7A93B]">
+          Results truncated at {effectiveLimit} records — narrow by date, confidence, or FRP to
           inspect remaining observations.
         </span>
       )}

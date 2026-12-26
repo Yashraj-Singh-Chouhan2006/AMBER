@@ -26,7 +26,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Dark theme adjustments for Leaflet controls and popups */
+/* Dark theme adjustments for Leaflet controls, tooltips, and popups */
 .leaflet-container {
   background: #0B1017;
   font-family: inherit;
@@ -44,7 +44,7 @@
 }
 
 .leaflet-control-attribution {
-  background: rgba(16, 23, 32, 0.85) !important;
+  background: rgba(16, 23, 32, 0.88) !important;
   color: #8998A9 !important;
   font-size: 10px !important;
 }
@@ -59,4 +59,27 @@
   color: #EDF2F7;
   border: 1px solid #334457;
   box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.65);
+}
+
+.amber-tooltip {
+  background: #101720 !important;
+  color: #EDF2F7 !important;
+  border: 1px solid #334457 !important;
+  border-radius: 4px !important;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55) !important;
+}
+
+.amber-tooltip::before {
+  border-top-color: #334457 !important;
+}
+
+.amber-cluster-icon {
+  background: transparent;
+  border: none;
+}
+
+.amber-osm-dark-tile {
+  filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(75%);
 }

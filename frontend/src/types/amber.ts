@@ -65,6 +65,12 @@ export interface AlertItem {
   created_at: string;
 }
 
+export interface AlertCreatePayload {
+  incident_id: string;
+  alert_level: AlertLevel;
+  message: string;
+}
+
 export interface DashboardSummary {
   total_incidents: number;
   active_incidents: number;
@@ -145,4 +151,24 @@ export interface SatelliteStats {
   max_frp_mw: number | null;
   confidence_breakdown: Record<string, number>;
   recent_ingestion_runs: IngestionRun[];
+}
+
+export interface SatelliteIngestPayload {
+  filename: string;
+  create_detection_events?: boolean;
+  detection_india_only?: boolean;
+}
+
+export interface SatelliteObservationQuery {
+  within_india?: boolean;
+  start_date?: string;
+  end_date?: string;
+  confidence?: string;
+  min_frp?: number;
+  min_lat?: number;
+  max_lat?: number;
+  min_lon?: number;
+  max_lon?: number;
+  limit?: number;
+  offset?: number;
 }
