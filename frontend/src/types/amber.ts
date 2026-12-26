@@ -232,3 +232,69 @@ export interface CVHealthStatus {
   max_upload_bytes: number;
   note: string;
 }
+
+export interface CorrelationTimelineItem {
+  timestamp: string;
+  timestamp_source: string;
+  source_type: 'firms_viirs' | 'cv_camera';
+  source_id: string;
+  summary: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface EvidenceCorrelation {
+  id: string;
+  satellite_observation_id: string;
+  camera_detection_id: string;
+  distance_km: number;
+  time_delta_minutes: number;
+  spatial_radius_km: number;
+  temporal_window_minutes: number;
+  association_score: number;
+  evidence_summary: {
+    safety_note?: string;
+    satellite?: {
+      id: string;
+      satellite: string;
+      latitude: number;
+      longitude: number;
+      frp: number;
+      raw_confidence: string;
+      acquired_at: string;
+      within_india: boolean;
+      source_file: string;
+    };
+    camera?: {
+      id: string;
+      camera_id: string | null;
+      latitude: number;
+      longitude: number;
+      predicted_class: string;
+      raw_confidence: number;
+      timestamp_used: string;
+      timestamp_source: string;
+      model_name: string;
+      model_version: string;
+      is_simulated: boolean;
+    };
+  };
+  correlation_status: string;
+  created_at: string;
+  safety_note: string;
+}
+
+export interface EvidenceCorrelationDetail extends EvidenceCorrelation {
+  timeline: CorrelationTimelineItem[];
+}
+
+export interface CorrelationRunResponse {
+  spatial_radius_km: number;
+  temporal_window_minutes: number;
+  camera_candidates_evaluated: number;
+  skipped_missing_coordinates: number;
+  new_associations: number;
+  existing_associations: number;
+  safety_note: string;
+  correlations: EvidenceCorrelation[];
+}

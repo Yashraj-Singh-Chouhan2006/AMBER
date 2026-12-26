@@ -1,12 +1,15 @@
 import type {
   AlertItem,
   CameraDetectionRecord,
+  CorrelationRunResponse,
   CVDetectResponse,
   CVHealthStatus,
   CVImageInferenceResponse,
   CVModelInfo,
   DashboardSummary,
   DetectionEvent,
+  EvidenceCorrelation,
+  EvidenceCorrelationDetail,
   HealthStatus,
   Incident,
   IncidentCreatePayload,
@@ -107,6 +110,38 @@ export const amberApi = {
   },
   getCvDetectionById: (id: string) =>
     request<CameraDetectionRecord>(`/cv/detections/${id}`),
+  runCorrelation: (payload: {
+    spatial_radius_km: number;
+    temporal_window_minutes: number;
+    india_only: boolean;
+    camera_id?: string;
+  }) =>
+    request<CorrelationRunResponse>('/correlation/run', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getCorrelations: (params?: {
+    start_date?: string;
+    end_date?: string;
+    source?: string;
+    camera_id?: string;
+    limit?: number;
+  }) => {
+    const query = new URLSearchParams();
+    if (params?.start_date) query.set('start_date', params.start_date);
+    if (params?.end_date) query.set('end_date', params.end_date);
+    if (params?.source) query.set('source', params.source);
+    if (params?.camera_id) query.set('camera_id', params.camera_id);
+    if (params?.limit !== undefined) query.set('limit', String(params.limit));
+    const qs = query.toString();
+    return request<EvidenceCorrelation[]>(`/correlation${qs ? `?${qs}` : ''}`);
+  },
+  getCorrelationDetail: (id: string) =>
+    request<EvidenceCorrelationDetail>(`/correlation/${id}`),
+  getObservationCorrelations: (id: string, source?: 'satellite' | 'camera') =>
+    request<EvidenceCorrelation[]>(
+      `/correlation/observation/${id}${source ? `?source=${source}` : ''}`
+    ),
   detectCv: async (formData: FormData): Promise<CVDetectResponse> => {
     const response = await fetch(`${API_BASE}/cv/detect`, {
       method: 'POST',
