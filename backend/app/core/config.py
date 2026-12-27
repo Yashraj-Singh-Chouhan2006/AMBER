@@ -26,7 +26,7 @@ class Settings(BaseSettings):
 
     # NASA FIRMS live API configuration (MAP_KEY loaded strictly from environment/.env)
     firms_map_key: Optional[str] = Field(default=None, repr=False)
-    firms_api_base_url: str = "https://firms2.modaps.eosdis.nasa.gov/api/area/csv"
+    firms_api_base_url: str = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
     firms_api_source: str = "VIIRS_NOAA21_NRT"
     firms_india_bbox: str = "68.0,6.0,97.5,37.5"
     firms_api_timeout_seconds: float = 30.0

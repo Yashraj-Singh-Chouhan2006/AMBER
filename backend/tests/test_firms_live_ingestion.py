@@ -26,7 +26,7 @@ EMPTY_FIRMS_CSV = (
 def _mock_settings(map_key: str | None = "test-secret-key-123") -> Settings:
     return Settings(
         firms_map_key=map_key,
-        firms_api_base_url="https://firms2.modaps.eosdis.nasa.gov/api/area/csv",
+        firms_api_base_url="https://firms.modaps.eosdis.nasa.gov/api/area/csv",
         firms_api_source="VIIRS_NOAA21_NRT",
         firms_india_bbox="68.0,6.0,97.5,37.5",
         firms_api_timeout_seconds=10.0,
