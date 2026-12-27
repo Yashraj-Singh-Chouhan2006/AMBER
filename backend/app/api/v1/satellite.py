@@ -5,8 +5,11 @@ from typing import Optional
 from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.database.session import get_db
 from app.schemas.satellite import (
+    FirmsLiveIngestRequest,
+    FirmsLiveIngestResponse,
     IngestionRunRead,
     SatelliteIngestRequest,
     SatelliteObservationDetailRead,
@@ -17,6 +20,7 @@ from app.services.satellite.ingestion_service import (
     get_satellite_observation_or_404,
     get_satellite_stats,
     ingest_firms_dataset,
+    ingest_firms_live,
     list_allowlisted_dataset_files,
     list_satellite_observations,
 )
@@ -42,6 +46,38 @@ def ingest_satellite_file(
         detection_india_only=payload.detection_india_only,
     )
     return IngestionRunRead.model_validate(run)
+
+
+@router.post("/ingest/firms", response_model=FirmsLiveIngestResponse, status_code=status.HTTP_201_CREATED)
+def ingest_live_firms(
+    payload: FirmsLiveIngestRequest = FirmsLiveIngestRequest(),
+    db: Session = Depends(get_db),
+) -> FirmsLiveIngestResponse:
+    """Fetch and ingest live NOAA-21 VIIRS observations from NASA FIRMS API."""
+    settings = get_settings()
+    run = ingest_firms_live(
+        db=db,
+        day_range=payload.day_range,
+        date=payload.date,
+        create_detection_events=payload.create_detection_events,
+        detection_india_only=payload.detection_india_only,
+    )
+    return FirmsLiveIngestResponse(
+        source=settings.firms_api_source,
+        requested_day_range=payload.day_range,
+        requested_date=payload.date,
+        downloaded_count=run.total_rows,
+        ingested_count=max(0, run.valid_rows - run.duplicate_rows),
+        duplicate_count=run.duplicate_rows,
+        updated_count=run.updated_rows,
+        rejected_count=run.malformed_rows,
+        india_count=run.india_rows,
+        outside_india_count=run.outside_india_rows,
+        created_detections=run.created_detections,
+        ingestion_run_id=run.id,
+        status=run.status,
+        ingested_at=run.completed_at or run.started_at,
+    )
 
 
 @router.get("/observations", response_model=list[SatelliteObservationRead])

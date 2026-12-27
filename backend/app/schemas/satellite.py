@@ -13,6 +13,30 @@ class SatelliteIngestRequest(BaseModel):
     detection_india_only: bool = True
 
 
+class FirmsLiveIngestRequest(BaseModel):
+    day_range: int = Field(default=1, ge=1, le=5)
+    date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    create_detection_events: bool = True
+    detection_india_only: bool = True
+
+
+class FirmsLiveIngestResponse(BaseModel):
+    source: str
+    requested_day_range: int
+    requested_date: Optional[str] = None
+    downloaded_count: int
+    ingested_count: int
+    duplicate_count: int
+    updated_count: int
+    rejected_count: int
+    india_count: int
+    outside_india_count: int
+    created_detections: int
+    ingestion_run_id: str
+    status: str
+    ingested_at: UtcDateTime
+
+
 class IngestionRunRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

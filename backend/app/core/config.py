@@ -2,8 +2,9 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +23,13 @@ class Settings(BaseSettings):
     processed_data_dir: str = "./data/processed"
     india_boundary_path: str = "../Datasets/WorldCover_India/ne_10m_admin_0_countries.geojson"
     model_checkpoints_dir: str = "./models/checkpoints"
+
+    # NASA FIRMS live API configuration (MAP_KEY loaded strictly from environment/.env)
+    firms_map_key: Optional[str] = Field(default=None, repr=False)
+    firms_api_base_url: str = "https://firms.modaps.eosdis.nasa.gov/api/area/csv"
+    firms_api_source: str = "VIIRS_NOAA21_NRT"
+    firms_india_bbox: str = "68.0,6.0,97.5,37.5"
+    firms_api_timeout_seconds: float = 30.0
 
     model_config = SettingsConfigDict(
         env_file=str(Path(__file__).resolve().parents[3] / ".env"),

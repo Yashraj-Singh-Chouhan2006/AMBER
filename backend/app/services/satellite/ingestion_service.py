@@ -3,8 +3,9 @@
 from datetime import datetime, timedelta, timezone
 import logging
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
+import httpx
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -23,9 +24,11 @@ from app.services.geospatial.india_boundary import (
     IndiaBoundaryFilter,
     get_india_boundary_filter,
 )
+from app.services.satellite.firms_client import fetch_firms_area_csv
 from app.services.satellite.firms_ingestor import (
     HEURISTIC_CONFIDENCE_MAP,
     FirmsParseResult,
+    parse_firms_csv_text,
     parse_firms_file,
 )
 
@@ -87,22 +90,22 @@ def resolve_allowlisted_dataset_file(filename: str) -> Path:
     return candidate
 
 
-def ingest_firms_dataset(
+def _ingest_firms_source(
     db: Session,
-    filename: str,
+    source_name: str,
+    parse_fn: Callable[[IndiaBoundaryFilter], FirmsParseResult],
     create_detection_events: bool = True,
     detection_india_only: bool = True,
     boundary_filter: Optional[IndiaBoundaryFilter] = None,
 ) -> IngestionRun:
-    """Ingest an allowlisted FIRMS file idempotently with full provenance and audit."""
-    file_path = resolve_allowlisted_dataset_file(filename)
+    """Ingest a parsed FIRMS source idempotently with full provenance, revisions, and audit."""
     active_boundary = boundary_filter or get_india_boundary_filter()
 
     run_id = new_uuid()
     started_at = utc_now()
     run = IngestionRun(
         id=run_id,
-        source_file=file_path.name,
+        source_file=source_name,
         started_at=started_at,
         status="running",
     )
@@ -111,7 +114,7 @@ def ingest_firms_dataset(
 
     parsed: Optional[FirmsParseResult] = None
     try:
-        parsed = parse_firms_file(file_path, active_boundary)
+        parsed = parse_fn(active_boundary)
         seen_hashes_in_file: set[str] = set()
 
         existing_map: dict[str, SatelliteObservation] = {}
@@ -342,7 +345,7 @@ def ingest_firms_dataset(
         return run
     except Exception as exc:
         db.rollback()
-        logger.exception("Satellite ingestion failed for %s: %s", filename, exc)
+        logger.exception("Satellite ingestion failed for %s: %s", source_name, exc)
         # Persist failed IngestionRun in a separate session so audit history survives rollback
         error_entries = [
             {"row_number": rej.row_number, "reason": rej.reason}
@@ -352,7 +355,7 @@ def ingest_firms_dataset(
         with Session(bind=db.get_bind()) as audit_db:
             failed_run = IngestionRun(
                 id=run_id,
-                source_file=file_path.name,
+                source_file=source_name,
                 started_at=started_at,
                 completed_at=utc_now(),
                 status="failed",
@@ -369,6 +372,65 @@ def ingest_firms_dataset(
             audit_db.add(failed_run)
             audit_db.commit()
         raise
+
+
+def ingest_firms_dataset(
+    db: Session,
+    filename: str,
+    create_detection_events: bool = True,
+    detection_india_only: bool = True,
+    boundary_filter: Optional[IndiaBoundaryFilter] = None,
+) -> IngestionRun:
+    """Ingest an allowlisted FIRMS file idempotently with full provenance and audit."""
+    file_path = resolve_allowlisted_dataset_file(filename)
+    return _ingest_firms_source(
+        db=db,
+        source_name=file_path.name,
+        parse_fn=lambda boundary: parse_firms_file(file_path, boundary),
+        create_detection_events=create_detection_events,
+        detection_india_only=detection_india_only,
+        boundary_filter=boundary_filter,
+    )
+
+
+def ingest_firms_live(
+    db: Session,
+    day_range: int = 1,
+    date: Optional[str] = None,
+    create_detection_events: bool = True,
+    detection_india_only: bool = True,
+    boundary_filter: Optional[IndiaBoundaryFilter] = None,
+    http_client: Optional[httpx.Client] = None,
+) -> IngestionRun:
+    """Fetch live NOAA-21 VIIRS observations from NASA FIRMS API and ingest idempotently."""
+    settings = get_settings()
+    source_name = f"firms_api:{settings.firms_api_source}:{settings.firms_india_bbox}:days={day_range}" + (
+        f":date={date}" if date else ""
+    )
+
+    def _fetch_and_parse(boundary: IndiaBoundaryFilter) -> FirmsParseResult:
+        fetched = fetch_firms_area_csv(
+            day_range=day_range,
+            date=date,
+            http_client=http_client,
+        )
+        try:
+            return parse_firms_csv_text(fetched.csv_text, fetched.source_label, boundary)
+        except ValueError as exc:
+            raise AMBERException(
+                message=f"Malformed CSV returned by NASA FIRMS API: {exc}",
+                code="FIRMS_MALFORMED_CSV",
+                status_code=502,
+            ) from exc
+
+    return _ingest_firms_source(
+        db=db,
+        source_name=source_name,
+        parse_fn=_fetch_and_parse,
+        create_detection_events=create_detection_events,
+        detection_india_only=detection_india_only,
+        boundary_filter=boundary_filter,
+    )
 
 
 def list_satellite_observations(
