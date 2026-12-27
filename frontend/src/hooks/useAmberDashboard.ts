@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { amberApi } from '../services/api';
 import type {
   AlertItem,
+  CameraDetectionRecord,
   DashboardSummary,
   DetectionEvent,
   HealthStatus,
@@ -32,6 +33,7 @@ export interface PartialErrors {
   summary?: string;
   incidents?: string;
   detections?: string;
+  cameraDetections?: string;
   alerts?: string;
   satelliteObservations?: string;
   satelliteStats?: string;
@@ -42,6 +44,7 @@ export interface AmberDashboardState {
   summary: DashboardSummary | null;
   incidents: Incident[];
   detections: DetectionEvent[];
+  cameraDetections: CameraDetectionRecord[];
   alerts: AlertItem[];
   satelliteObservations: SatelliteObservation[];
   satelliteStats: SatelliteStats | null;
@@ -68,6 +71,7 @@ export function useAmberDashboard(): AmberDashboardState {
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [incidents, setIncidents] = useState<Incident[]>([]);
   const [detections, setDetections] = useState<DetectionEvent[]>([]);
+  const [cameraDetections, setCameraDetections] = useState<CameraDetectionRecord[]>([]);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [satelliteObservations, setSatelliteObservations] = useState<SatelliteObservation[]>([]);
   const [satelliteStats, setSatelliteStats] = useState<SatelliteStats | null>(null);
@@ -100,6 +104,7 @@ export function useAmberDashboard(): AmberDashboardState {
       amberApi.getDashboardSummary(),
       amberApi.getIncidents({ limit: 200 }),
       amberApi.getDetections({ limit: 200 }),
+      amberApi.getCvDetections({ limit: 100 }),
       amberApi.getAlerts({ limit: 100 }),
       amberApi.getSatelliteObservations({
         within_india: filters.withinIndia,
@@ -121,6 +126,7 @@ export function useAmberDashboard(): AmberDashboardState {
       summaryRes,
       incidentsRes,
       detectionsRes,
+      camDetectionsRes,
       alertsRes,
       satObsRes,
       satStatsRes,
@@ -130,6 +136,7 @@ export function useAmberDashboard(): AmberDashboardState {
     if (summaryRes.status === 'fulfilled') setSummary(summaryRes.value);
     if (incidentsRes.status === 'fulfilled') setIncidents(incidentsRes.value);
     if (detectionsRes.status === 'fulfilled') setDetections(detectionsRes.value);
+    if (camDetectionsRes.status === 'fulfilled') setCameraDetections(camDetectionsRes.value);
     if (alertsRes.status === 'fulfilled') setAlerts(alertsRes.value);
     if (satObsRes.status === 'fulfilled') setSatelliteObservations(satObsRes.value);
     if (satStatsRes.status === 'fulfilled') setSatelliteStats(satStatsRes.value);
@@ -139,6 +146,7 @@ export function useAmberDashboard(): AmberDashboardState {
       summary: settledError(summaryRes),
       incidents: settledError(incidentsRes),
       detections: settledError(detectionsRes),
+      cameraDetections: settledError(camDetectionsRes),
       alerts: settledError(alertsRes),
       satelliteObservations: settledError(satObsRes),
       satelliteStats: settledError(satStatsRes),
@@ -206,6 +214,7 @@ export function useAmberDashboard(): AmberDashboardState {
     summary,
     incidents,
     detections,
+    cameraDetections,
     alerts,
     satelliteObservations,
     satelliteStats,

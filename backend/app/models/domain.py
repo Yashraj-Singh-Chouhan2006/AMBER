@@ -231,3 +231,85 @@ class SatelliteObservationRevision(Base):
     __table_args__ = (
         UniqueConstraint("observation_id", "revision_number", name="uq_sat_obs_rev_num"),
     )
+
+
+class CameraDetection(Base):
+    """Camera-based computer-vision detection kept separate from FIRMS observations."""
+
+    __tablename__ = "camera_detections"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    detection_event_id: Mapped[Optional[str]] = mapped_column(
+        String(36),
+        ForeignKey("detection_events.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    source_type: Mapped[str] = mapped_column(String(40), nullable=False, default="cv_camera")
+    camera_id: Mapped[Optional[str]] = mapped_column(String(120), nullable=True, index=True)
+    latitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    longitude: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    captured_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    processed_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
+    )
+    model_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    model_version: Mapped[str] = mapped_column(String(60), nullable=False)
+    runtime_backend: Mapped[str] = mapped_column(String(60), nullable=False, default="onnxruntime_cpu")
+    predicted_class: Mapped[str] = mapped_column(String(30), nullable=False, index=True)
+    raw_confidence: Mapped[float] = mapped_column(Float, nullable=False)
+    detections_json: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    image_width: Mapped[int] = mapped_column(Integer, nullable=False)
+    image_height: Mapped[int] = mapped_column(Integer, nullable=False)
+    image_reference: Mapped[str] = mapped_column(String(255), nullable=False)
+    inference_duration_ms: Mapped[float] = mapped_column(Float, nullable=False)
+    source_metadata: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    processing_status: Mapped[str] = mapped_column(String(40), nullable=False, default="received")
+    is_simulated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    __table_args__ = (
+        Index("ix_camera_detections_coords", "latitude", "longitude"),
+    )
+
+
+class EvidenceCorrelation(Base):
+    """Provisional spatial-temporal association between SatelliteObservation and CameraDetection."""
+
+    __tablename__ = "evidence_correlations"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    satellite_observation_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("satellite_observations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    camera_detection_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("camera_detections.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    distance_km: Mapped[float] = mapped_column(Float, nullable=False)
+    time_delta_minutes: Mapped[float] = mapped_column(Float, nullable=False)
+    spatial_radius_km: Mapped[float] = mapped_column(Float, nullable=False)
+    temporal_window_minutes: Mapped[float] = mapped_column(Float, nullable=False)
+    association_score: Mapped[float] = mapped_column(Float, nullable=False)
+    evidence_summary: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    correlation_status: Mapped[str] = mapped_column(
+        String(40), nullable=False, default="candidate_association", index=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
+    )
+
+    satellite_observation: Mapped[SatelliteObservation] = relationship("SatelliteObservation")
+    camera_detection: Mapped[CameraDetection] = relationship("CameraDetection")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "satellite_observation_id",
+            "camera_detection_id",
+            name="uq_sat_cam_correlation",
+        ),
+    )

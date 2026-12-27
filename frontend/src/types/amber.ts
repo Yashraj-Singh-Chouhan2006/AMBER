@@ -172,3 +172,155 @@ export interface SatelliteObservationQuery {
   limit?: number;
   offset?: number;
 }
+
+export interface CVModelInfo {
+  model_name: string;
+  model_version: string;
+  architecture: string;
+  input_size: number;
+  class_names: Record<string, string>;
+  calibrated_thresholds: Record<string, number>;
+  checkpoint_present: boolean;
+  sha256: string | null;
+  notes: string | null;
+}
+
+export interface CVDetectionBox {
+  label: 'fire' | 'smoke';
+  confidence: number;
+  bbox_xyxy: [number, number, number, number];
+  bbox_norm: [number, number, number, number];
+}
+
+export interface CVImageInferenceResponse {
+  model_name: string;
+  model_version: string;
+  inference_latency_ms: number;
+  image_width: number;
+  image_height: number;
+  detections: CVDetectionBox[];
+  confidence_note: string;
+  persisted_detection_event_id: string | null;
+}
+
+export interface CVDetectResponse {
+  detection_id: string | null;
+  source_type: 'cv_camera';
+  model_name: string;
+  model_version: string;
+  runtime_backend: string;
+  predicted_class: 'fire' | 'smoke' | 'none';
+  raw_confidence: number;
+  detections: CVDetectionBox[];
+  image_width: number;
+  image_height: number;
+  inference_duration_ms: number;
+  processed_at: string;
+  captured_at: string | null;
+  camera_id: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  processing_status: string;
+  confidence_note: string;
+  persisted_detection_event_id: string | null;
+}
+
+export interface CameraDetectionRecord {
+  id: string;
+  detection_event_id: string | null;
+  source_type: string;
+  camera_id: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  captured_at: string | null;
+  processed_at: string;
+  model_name: string;
+  model_version: string;
+  runtime_backend: string;
+  predicted_class: 'fire' | 'smoke' | 'none' | string;
+  raw_confidence: number;
+  detections_json: CVDetectionBox[];
+  image_width: number;
+  image_height: number;
+  image_reference: string;
+  inference_duration_ms: number;
+  source_metadata: Record<string, unknown>;
+  processing_status: string;
+  is_simulated: boolean;
+}
+
+export interface CVHealthStatus {
+  status: 'ready' | 'awaiting_model' | string;
+  onnxruntime_available: boolean;
+  configured_models_count: number;
+  loaded_models_count: number;
+  inference_timeout_sec: number;
+  max_upload_bytes: number;
+  note: string;
+}
+
+export interface CorrelationTimelineItem {
+  timestamp: string;
+  timestamp_source: string;
+  source_type: 'firms_viirs' | 'cv_camera';
+  source_id: string;
+  summary: string;
+  latitude: number;
+  longitude: number;
+}
+
+export interface EvidenceCorrelation {
+  id: string;
+  satellite_observation_id: string;
+  camera_detection_id: string;
+  distance_km: number;
+  time_delta_minutes: number;
+  spatial_radius_km: number;
+  temporal_window_minutes: number;
+  association_score: number;
+  evidence_summary: {
+    safety_note?: string;
+    satellite?: {
+      id: string;
+      satellite: string;
+      latitude: number;
+      longitude: number;
+      frp: number;
+      raw_confidence: string;
+      acquired_at: string;
+      within_india: boolean;
+      source_file: string;
+    };
+    camera?: {
+      id: string;
+      camera_id: string | null;
+      latitude: number;
+      longitude: number;
+      predicted_class: string;
+      raw_confidence: number;
+      timestamp_used: string;
+      timestamp_source: string;
+      model_name: string;
+      model_version: string;
+      is_simulated: boolean;
+    };
+  };
+  correlation_status: string;
+  created_at: string;
+  safety_note: string;
+}
+
+export interface EvidenceCorrelationDetail extends EvidenceCorrelation {
+  timeline: CorrelationTimelineItem[];
+}
+
+export interface CorrelationRunResponse {
+  spatial_radius_km: number;
+  temporal_window_minutes: number;
+  camera_candidates_evaluated: number;
+  skipped_missing_coordinates: number;
+  new_associations: number;
+  existing_associations: number;
+  safety_note: string;
+  correlations: EvidenceCorrelation[];
+}

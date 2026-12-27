@@ -1,13 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Crosshair, Layers } from 'lucide-react';
-import type { DetectionEvent, Incident, SatelliteObservation } from '../types/amber';
+import type {
+  CameraDetectionRecord,
+  DetectionEvent,
+  Incident,
+  SatelliteObservation,
+} from '../types/amber';
 import { formatLabel, formatUtcTimestamp, severityColorHex } from '../utils/formatting';
+
+export interface CorrelationLinkLine {
+  satLat: number;
+  satLon: number;
+  camLat: number;
+  camLon: number;
+  distanceKm: number;
+}
 
 interface IncidentMapProps {
   incidents: Incident[];
   detections?: DetectionEvent[];
+  cameraDetections?: CameraDetectionRecord[];
   satelliteObservations?: SatelliteObservation[];
+  correlationLines?: CorrelationLinkLine[];
   selectedObservationId?: string | null;
   selectedIncidentId?: string | null;
   onSelectObservation?: (id: string) => void;
@@ -117,7 +132,9 @@ function clusterObservations(
 export function IncidentMap({
   incidents,
   detections = [],
+  cameraDetections = [],
   satelliteObservations = [],
+  correlationLines = [],
   selectedObservationId = null,
   selectedIncidentId = null,
   onSelectObservation,
@@ -138,6 +155,7 @@ export function IncidentMap({
     incidents: true,
     cv: true,
     iot: true,
+    correlations: true,
   });
 
   const cvDetections = useMemo(
@@ -157,6 +175,10 @@ export function IncidentMap({
           (d.is_simulated || d.source_type !== 'firms_viirs'),
       ),
     [detections],
+  );
+  const candidateCameraDetections = useMemo(
+    () => cameraDetections.filter((cam) => cam.latitude !== null && cam.longitude !== null),
+    [cameraDetections],
   );
 
   useEffect(() => {
@@ -320,7 +342,33 @@ export function IncidentMap({
       });
     }
 
-    // 2. Camera detections (CV)
+    // 2. Correlation links connecting associated satellite and camera coordinates
+    if (layers.correlations) {
+      correlationLines.forEach((line) => {
+        const poly = L.polyline(
+          [
+            [line.satLat, line.satLon],
+            [line.camLat, line.camLon],
+          ],
+          {
+            color: '#38bdf8',
+            weight: 2,
+            dashArray: '5 5',
+            opacity: 0.85,
+          },
+        );
+        poly.bindPopup(
+          `<div style="font-size:12px;">
+            <div><strong>Provisional Evidence Association</strong></div>
+            <div>Separation: ${line.distanceKm.toFixed(2)} km</div>
+            <div style="color:#94a3b8;">Not a confirmed wildfire</div>
+          </div>`,
+        );
+        poly.addTo(group);
+      });
+    }
+
+    // 3. Camera detections (CV)
     if (layers.cv) {
       cvDetections.forEach((det) => {
         const marker = L.circleMarker([det.latitude, det.longitude], {
@@ -344,9 +392,35 @@ export function IncidentMap({
         );
         marker.addTo(group);
       });
+
+      // Candidate camera detections from camera_detections (only with valid coordinates)
+      candidateCameraDetections.forEach((cam) => {
+        const marker = L.circleMarker([cam.latitude as number, cam.longitude as number], {
+          radius: 7,
+          color: '#22d3ee',
+          weight: 2,
+          fillColor: '#06b6d4',
+          fillOpacity: 0.75,
+        });
+        marker.bindTooltip(
+          `<div class="font-mono"><strong>Candidate CV</strong> · ${cam.predicted_class.toUpperCase()} · ${(cam.raw_confidence * 100).toFixed(1)}%</div>`,
+          { direction: 'top', opacity: 0.95, className: 'amber-tooltip' },
+        );
+        marker.bindPopup(
+          `<div style="min-width:220px;font-size:12px;">
+            <div style="font-weight:600;color:#22d3ee;margin-bottom:4px;">Candidate CV Detection (${cam.predicted_class.toUpperCase()})</div>
+            <div>Camera: <span style="font-family:monospace;">${cam.camera_id ?? 'unspecified'}</span></div>
+            <div>Raw Score: <strong>${(cam.raw_confidence * 100).toFixed(1)}%</strong> (uncalibrated)</div>
+            <div>Model: ${cam.model_name} v${cam.model_version}</div>
+            <div>Status: ${cam.processing_status} · Candidate only (unconfirmed)</div>
+            <div style="color:#94a3b8;margin-top:4px;">${formatUtcTimestamp(cam.processed_at)}</div>
+          </div>`,
+        );
+        marker.addTo(group);
+      });
     }
 
-    // 3. IoT Sensor detections
+    // 4. IoT Sensor detections
     if (layers.iot) {
       iotDetections.forEach((det) => {
         const marker = L.circleMarker([det.latitude, det.longitude], {
@@ -437,9 +511,11 @@ export function IncidentMap({
   }, [
     incidents,
     cvDetections,
+    candidateCameraDetections,
     iotDetections,
     otherDetections,
     satelliteObservations,
+    correlationLines,
     selectedObservationId,
     selectedIncidentId,
     onSelectObservation,
@@ -494,7 +570,7 @@ export function IncidentMap({
                 : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
             }`}
           >
-            CV ({cvDetections.length})
+            CV ({cvDetections.length + candidateCameraDetections.length})
           </button>
           <button
             type="button"
@@ -506,6 +582,17 @@ export function IncidentMap({
             }`}
           >
             IoT ({iotDetections.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setLayers((prev) => ({ ...prev, correlations: !prev.correlations }))}
+            className={`rounded border px-2 py-0.5 transition-colors ${
+              layers.correlations
+                ? 'border-[#38bdf8]/50 bg-[#0B2430] text-[#7DD3FC]'
+                : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
+            }`}
+          >
+            Correlation ({correlationLines.length})
           </button>
           <button
             type="button"
@@ -557,7 +644,14 @@ export function IncidentMap({
             Simulated Incident
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#45C99A]" /> CV Camera
+            <span className="h-2 w-2 rounded-full bg-[#45C99A]" /> CV Camera Event
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full border border-[#22d3ee] bg-[#06b6d4]/80" />{' '}
+            Candidate CV
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-px w-3 border-t border-dashed border-[#38bdf8]" /> Correlation Link
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#65A8E8]" /> IoT Sensor

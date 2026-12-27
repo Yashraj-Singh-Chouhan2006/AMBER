@@ -7,8 +7,8 @@ vi.mock('../components/IncidentMap', () => ({
   IncidentMap: () => <div data-testid="mock-incident-map" />,
 }));
 
-describe('App Navigation (All 6 Pages)', () => {
-  it('opens all 6 sidebar pages with active highlighting and matching headers', async () => {
+describe('App Navigation (All 7 Pages)', () => {
+  it('opens all 7 sidebar pages with active highlighting and matching headers', async () => {
     vi.spyOn(amberApi, 'getHealth').mockResolvedValue({
       status: 'ok',
       service: 'amber-backend',
@@ -55,6 +55,18 @@ describe('App Navigation (All 6 Pages)', () => {
       recent_ingestion_runs: [],
     });
     vi.spyOn(amberApi, 'getSatelliteFiles').mockResolvedValue([]);
+    vi.spyOn(amberApi, 'getCvDetections').mockResolvedValue([]);
+    vi.spyOn(amberApi, 'getCvHealth').mockResolvedValue({
+      status: 'ready',
+      onnxruntime_available: true,
+      configured_models_count: 1,
+      loaded_models_count: 1,
+      inference_timeout_sec: 10,
+      max_upload_bytes: 10485760,
+      note: 'Ready',
+    });
+    vi.spyOn(amberApi, 'getCvModels').mockResolvedValue([]);
+    vi.spyOn(amberApi, 'getCorrelations').mockResolvedValue([]);
 
     render(<App />);
 
@@ -108,17 +120,33 @@ describe('App Navigation (All 6 Pages)', () => {
       expect(screen.getByText('Alert Detail Inspector')).toBeInTheDocument();
     });
 
-    // 6. Computer Vision
-    fireEvent.click(screen.getByRole('button', { name: /Computer Vision/i }));
+    // 6. CV Detection (real inference + embedded event provenance)
+    fireEvent.click(screen.getByRole('button', { name: 'CV Detection' }));
     await waitFor(() => {
       expect(
-        screen.getByRole('heading', { name: 'Computer Vision Monitoring' }),
+        screen.getByRole('heading', { name: 'Computer Vision Detection' }),
       ).toBeInTheDocument();
-      expect(screen.getByTestId('computer-vision-page')).toBeInTheDocument();
+      expect(screen.getByText('Persisted Camera Detections')).toBeInTheDocument();
       expect(
-        screen.getByText(/Live Camera Stream & Bounding-Box Inference Unavailable/i),
+        screen.getByRole('button', { name: /Event Provenance & Camera Sources/i }),
       ).toBeInTheDocument();
     });
+    expect(screen.getByRole('button', { name: 'CV Detection' })).toHaveClass('text-[#E7A93B]');
+
+    // 7. Evidence Correlation
+    fireEvent.click(screen.getByRole('button', { name: 'Evidence Correlation' }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole('heading', { name: 'Satellite–Camera Evidence Correlation' }),
+      ).toBeInTheDocument();
+      expect(screen.getByText('Associated Evidence Pairs (0)')).toBeInTheDocument();
+      expect(
+        screen.getByText(/No satellite-camera correlations found/i),
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByRole('button', { name: 'Evidence Correlation' })).toHaveClass(
+      'text-[#E7A93B]',
+    );
 
     vi.restoreAllMocks();
   });

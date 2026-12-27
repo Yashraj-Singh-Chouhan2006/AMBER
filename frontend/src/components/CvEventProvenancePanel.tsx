@@ -1,15 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Camera, Eye, Info, VideoOff, X } from 'lucide-react';
-import {
-  EmptyState,
-  ErrorBanner,
-  SkeletonBlock,
-  SummaryCardsSkeleton,
-} from '../components/Primitives';
-import { StatusBadge } from '../components/StatusBadge';
+import { Camera, Eye, Info, X } from 'lucide-react';
 import { amberApi } from '../services/api';
 import type { DetectionEvent } from '../types/amber';
 import { formatUtcTimestamp } from '../utils/formatting';
+import { EmptyState, ErrorBanner, SkeletonBlock } from './Primitives';
+import { StatusBadge } from './StatusBadge';
 
 type CameraConnectionStatus = 'connected' | 'disconnected' | 'unavailable' | 'simulated';
 
@@ -53,7 +48,7 @@ function cameraStatusBadgeClass(status: CameraConnectionStatus): string {
   }
 }
 
-export function ComputerVisionPage() {
+export function CvEventProvenancePanel() {
   const [detections, setDetections] = useState<DetectionEvent[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -129,6 +124,7 @@ export function ComputerVisionPage() {
     () => filteredDetections.filter((d) => d.is_simulated).length,
     [filteredDetections],
   );
+  const observedCount = filteredDetections.length - simulatedCount;
   const avgConfidence = useMemo(() => {
     if (filteredDetections.length === 0) return null;
     const sum = filteredDetections.reduce((acc, d) => acc + d.confidence, 0);
@@ -137,11 +133,11 @@ export function ComputerVisionPage() {
 
   if (loading && detections.length === 0) {
     return (
-      <div className="space-y-4">
-        <SummaryCardsSkeleton />
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-          <SkeletonBlock className="h-64 rounded xl:col-span-2" />
-          <SkeletonBlock className="h-64 rounded" />
+      <div data-testid="cv-event-provenance-panel" className="space-y-4">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <SkeletonBlock key={idx} className="h-24 rounded" />
+          ))}
         </div>
         <SkeletonBlock className="h-64 w-full rounded" />
       </div>
@@ -149,24 +145,23 @@ export function ComputerVisionPage() {
   }
 
   return (
-    <div data-testid="computer-vision-page" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E7A93B]/30 bg-[#2C200B]/60 px-4 py-2.5 text-xs text-[#F7D794]">
+    <div data-testid="cv-event-provenance-panel" className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#253241] bg-[#101720] px-4 py-2.5 text-xs text-[#8998A9]">
         <div className="flex items-center gap-2">
           <Info className="h-4 w-4 shrink-0 text-[#E7A93B]" />
           <span>
-            <strong>Phase 2 Interface Preparation:</strong> Live camera stream ingestion and
-            real-time fire/smoke inference endpoints are awaiting backend integration. Persisted{' '}
-            <code className="font-mono">cv_camera</code> events below are loaded from{' '}
-            <code className="font-mono">GET /api/v1/detections</code>.
+            <strong className="text-[#EDF2F7]">Persisted cv_camera event provenance:</strong>{' '}
+            Loaded from <code className="font-mono">GET /api/v1/detections</code>. Frame inference
+            and candidate camera records live in the Inference &amp; Camera Detections view.
           </span>
         </div>
-        <span className="font-mono text-[10px] text-[#E7A93B]">
-          BaseFireDetector · Awaiting Phase 2 API
+        <span className="font-mono text-[10px] text-[#8998A9]">
+          source_type=cv_camera · limit=200
         </span>
       </div>
 
       {error && (
-        <ErrorBanner title="CV Telemetry Error" message={error} onRetry={handleRetry} />
+        <ErrorBanner title="CV Event Telemetry Error" message={error} onRetry={handleRetry} />
       )}
 
       {/* Summary Strip */}
@@ -179,7 +174,7 @@ export function ComputerVisionPage() {
             {filteredDetections.length}
           </div>
           <div className="mt-0.5 font-mono text-[10px] text-[#8998A9]">
-            {simulatedCount} simulated · {filteredDetections.length - simulatedCount} observed
+            {simulatedCount} simulated · {observedCount} observed
           </div>
         </div>
 
@@ -209,98 +204,66 @@ export function ComputerVisionPage() {
 
         <div className="rounded border border-[#253241] bg-[#141C26] p-3.5">
           <div className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Live Inference Stream
+            Live Stream Status
           </div>
-          <div className="mt-1.5 font-display text-lg font-bold text-[#8998A9]">
-            Unavailable
-          </div>
+          <div className="mt-1.5 font-display text-lg font-bold text-[#8998A9]">Unavailable</div>
           <div className="mt-0.5 font-mono text-[10px] text-[#8998A9]">
-            Awaiting Phase 2 backend endpoint
+            Image inference available above
           </div>
         </div>
       </div>
 
-      {/* Camera Monitoring Staging + Source Status Legend */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <div className="rounded border border-[#253241] bg-[#141C26] p-4 xl:col-span-2">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#253241] pb-2.5">
-            <div className="flex items-center gap-2">
-              <Camera className="h-4 w-4 text-[#45C99A]" />
-              <h2 className="font-display text-sm font-semibold text-[#EDF2F7]">
-                Camera Stream &amp; Inference Preview
-              </h2>
-            </div>
-            <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
-              <span className="rounded border border-[#45C99A]/35 bg-[#0B2920] px-2 py-0.5 text-[#45C99A]">
-                Connected: 0
-              </span>
-              <span className="rounded border border-[#EF6262]/35 bg-[#331216] px-2 py-0.5 text-[#EF6262]">
-                Disconnected: 0
-              </span>
-              <span className="rounded border border-[#334457] bg-[#17212D] px-2 py-0.5 text-[#8998A9]">
-                Unavailable
-              </span>
-              <span className="rounded border border-[#E7A93B]/35 bg-[#2C200B] px-2 py-0.5 text-[#F7D794]">
-                Simulated: {cameraSources.filter((c) => c.status === 'simulated').length}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex min-h-[210px] flex-col items-center justify-center rounded border border-dashed border-[#334457] bg-[#090D13] p-6 text-center">
-            <VideoOff className="mb-2.5 h-6 w-6 text-[#8998A9]" />
-            <p className="font-display text-sm font-semibold text-[#EDF2F7]">
-              Live Camera Stream &amp; Bounding-Box Inference Unavailable
-            </p>
-            <p className="mt-1 max-w-lg text-xs text-[#8998A9]">
-              Phase 2 camera ingestion and <code className="font-mono">BaseFireDetector</code>{' '}
-              inference endpoints are not yet implemented on the backend. This panel is reserved
-              for frame preview, image upload, and <code className="font-mono">bbox_xyxy</code>{' '}
-              overlays once backend inference is connected.
-            </p>
-          </div>
-        </div>
-
-        {/* Camera Source Registry */}
-        <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-          <div className="mb-3 flex items-center justify-between border-b border-[#253241] pb-2.5">
+      {/* Derived Camera Sources */}
+      <div className="rounded border border-[#253241] bg-[#141C26] p-4">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#253241] pb-2.5">
+          <div className="flex items-center gap-2">
+            <Camera className="h-4 w-4 text-[#45C99A]" />
             <h2 className="font-display text-sm font-semibold text-[#EDF2F7]">
-              Camera Sources
+              Derived Camera Sources
             </h2>
-            <span className="font-mono text-[10px] text-[#8998A9]">
-              {cameraSources.length} known
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+            <span className="rounded border border-[#45C99A]/35 bg-[#0B2920] px-2 py-0.5 text-[#45C99A]">
+              Connected: 0
+            </span>
+            <span className="rounded border border-[#EF6262]/35 bg-[#331216] px-2 py-0.5 text-[#EF6262]">
+              Disconnected: 0
+            </span>
+            <span className="rounded border border-[#334457] bg-[#17212D] px-2 py-0.5 text-[#8998A9]">
+              Unavailable
+            </span>
+            <span className="rounded border border-[#E7A93B]/35 bg-[#2C200B] px-2 py-0.5 text-[#F7D794]">
+              Simulated: {cameraSources.filter((c) => c.status === 'simulated').length}
             </span>
           </div>
-
-          {cameraSources.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#8998A9]">
-              No <code className="font-mono">cv_camera</code> sources recorded yet.
-            </div>
-          ) : (
-            <div className="space-y-2.5 text-xs">
-              {cameraSources.map((cam) => (
-                <div
-                  key={cam.id}
-                  className="rounded border border-[#253241] bg-[#101720] p-2.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono font-semibold text-[#EDF2F7]">{cam.label}</span>
-                    <span
-                      className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase ${cameraStatusBadgeClass(cam.status)}`}
-                    >
-                      {cam.status}
-                    </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-[#8998A9] tabular-nums">
-                    <span>
-                      {cam.latitude.toFixed(4)}, {cam.longitude.toFixed(4)}
-                    </span>
-                    <span>{cam.detectionCount} event(s)</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
+
+        {cameraSources.length === 0 ? (
+          <div className="py-4 text-center text-xs text-[#8998A9]">
+            No <code className="font-mono">cv_camera</code> sources recorded yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-2 xl:grid-cols-3">
+            {cameraSources.map((cam) => (
+              <div key={cam.id} className="rounded border border-[#253241] bg-[#101720] p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono font-semibold text-[#EDF2F7]">{cam.label}</span>
+                  <span
+                    className={`rounded border px-2 py-0.5 font-mono text-[10px] uppercase ${cameraStatusBadgeClass(cam.status)}`}
+                  >
+                    {cam.status}
+                  </span>
+                </div>
+                <div className="mt-1 flex items-center justify-between font-mono text-[10px] text-[#8998A9] tabular-nums">
+                  <span>
+                    {cam.latitude.toFixed(4)}, {cam.longitude.toFixed(4)}
+                  </span>
+                  <span>{cam.detectionCount} event(s)</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* CV Detections Table + Inspector */}

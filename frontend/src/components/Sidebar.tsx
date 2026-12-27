@@ -1,6 +1,7 @@
 import {
   Camera,
   Flame,
+  GitMerge,
   LayoutDashboard,
   MapPin,
   Radio,
@@ -10,7 +11,14 @@ import {
 } from 'lucide-react';
 import type { HealthStatus } from '../types/amber';
 
-export type NavPage = 'overview' | 'monitoring' | 'satellite' | 'detections' | 'alerts' | 'cv';
+export type NavPage =
+  | 'overview'
+  | 'monitoring'
+  | 'satellite'
+  | 'detections'
+  | 'alerts'
+  | 'cv'
+  | 'correlation';
 
 interface SidebarProps {
   activePage: NavPage;
@@ -33,7 +41,8 @@ export function Sidebar({
     { id: 'satellite', label: 'Satellite Intelligence', icon: Satellite },
     { id: 'detections', label: 'Detection Events', icon: Radio },
     { id: 'alerts', label: 'Alerts & Response', icon: ShieldAlert },
-    { id: 'cv', label: 'Computer Vision', icon: Camera },
+    { id: 'cv', label: 'CV Detection', icon: Camera },
+    { id: 'correlation', label: 'Evidence Correlation', icon: GitMerge },
   ];
 
   const isHealthy = health?.status === 'ok';

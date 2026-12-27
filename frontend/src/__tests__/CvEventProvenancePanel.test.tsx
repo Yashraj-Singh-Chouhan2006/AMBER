@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ComputerVisionPage } from '../pages/ComputerVisionPage';
+import { CvEventProvenancePanel } from '../components/CvEventProvenancePanel';
 import { amberApi } from '../services/api';
 
 const sampleCvDetections = [
@@ -19,20 +19,18 @@ const sampleCvDetections = [
   },
 ];
 
-describe('ComputerVisionPage', () => {
-  it('fetches cv_camera detections, distinguishes unavailable live stream vs simulated source, and inspects detection details', async () => {
+describe('CvEventProvenancePanel', () => {
+  it('fetches cv_camera detections, separates simulated sources and inspects event details', async () => {
     const spy = vi.spyOn(amberApi, 'getDetections').mockResolvedValue(sampleCvDetections);
 
-    render(<ComputerVisionPage />);
+    render(<CvEventProvenancePanel />);
 
     await waitFor(() => {
-      expect(screen.getByTestId('computer-vision-page')).toBeInTheDocument();
+      expect(screen.getByTestId('cv-event-provenance-panel')).toBeInTheDocument();
     });
 
     expect(spy).toHaveBeenCalledWith({ source_type: 'cv_camera', limit: 200 });
-    expect(
-      screen.getByText(/Live Camera Stream & Bounding-Box Inference Unavailable/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText('Live Stream Status')).toBeInTheDocument();
     expect(screen.getByText('Simulated: 1')).toBeInTheDocument();
     expect(screen.getByText('Smoke Plume')).toBeInTheDocument();
 
@@ -49,7 +47,7 @@ describe('ComputerVisionPage', () => {
       .mockRejectedValueOnce(new Error('CV telemetry unavailable'))
       .mockResolvedValueOnce([]);
 
-    render(<ComputerVisionPage />);
+    render(<CvEventProvenancePanel />);
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('CV telemetry unavailable');

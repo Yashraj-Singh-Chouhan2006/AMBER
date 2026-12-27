@@ -46,7 +46,9 @@ export function DashboardLayout({
                       ? 'Detection Events'
                       : activePage === 'alerts'
                         ? 'Alerts & Response'
-                        : 'Computer Vision Monitoring'}
+                        : activePage === 'cv'
+                          ? 'Computer Vision Detection'
+                          : 'Satellite–Camera Evidence Correlation'}
             </h1>
             <span className="text-xs text-[#8998A9]">
               India Wildfire & Thermal Intelligence

@@ -12,6 +12,7 @@ import {
   type SatelliteFilterState,
 } from '../hooks/useAmberDashboard';
 import type {
+  CameraDetectionRecord,
   DetectionEvent,
   Incident,
   IncidentCreatePayload,
@@ -23,6 +24,7 @@ import type {
 interface IncidentMonitoringPageProps {
   incidents: Incident[];
   detections: DetectionEvent[];
+  cameraDetections?: CameraDetectionRecord[];
   satelliteObservations: SatelliteObservation[];
   satelliteStats: SatelliteStats | null;
   selectedObservation: SatelliteObservationDetail | null;
@@ -51,6 +53,7 @@ const GEO_PRESETS: Record<
 export function IncidentMonitoringPage({
   incidents,
   detections,
+  cameraDetections = [],
   satelliteObservations,
   satelliteStats,
   selectedObservation,
@@ -318,6 +321,7 @@ export function IncidentMonitoringPage({
           <IncidentMap
             incidents={filteredIncidents}
             detections={detections}
+            cameraDetections={cameraDetections}
             satelliteObservations={satelliteObservations}
             selectedObservationId={selectedObservation?.id ?? null}
             selectedIncidentId={selectedIncidentId}

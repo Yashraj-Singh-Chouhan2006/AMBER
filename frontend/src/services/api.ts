@@ -1,8 +1,16 @@
 import type {
   AlertCreatePayload,
   AlertItem,
+  CameraDetectionRecord,
+  CorrelationRunResponse,
+  CVDetectResponse,
+  CVHealthStatus,
+  CVImageInferenceResponse,
+  CVModelInfo,
   DashboardSummary,
   DetectionEvent,
+  EvidenceCorrelation,
+  EvidenceCorrelationDetail,
   HealthStatus,
   Incident,
   IncidentCreatePayload,
@@ -110,4 +118,92 @@ export const amberApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  getCvHealth: () => request<CVHealthStatus>('/cv/health'),
+  getCvModels: () => request<CVModelInfo[]>('/cv/models'),
+  getCvDetections: (params?: {
+    camera_id?: string;
+    predicted_class?: string;
+    limit?: number;
+    offset?: number;
+  }) => {
+    const query = new URLSearchParams();
+    if (params?.camera_id) query.set('camera_id', params.camera_id);
+    if (params?.predicted_class) query.set('predicted_class', params.predicted_class);
+    if (params?.limit !== undefined) query.set('limit', String(params.limit));
+    if (params?.offset !== undefined) query.set('offset', String(params.offset));
+    const qs = query.toString();
+    return request<CameraDetectionRecord[]>(`/cv/detections${qs ? `?${qs}` : ''}`);
+  },
+  getCvDetectionById: (id: string) =>
+    request<CameraDetectionRecord>(`/cv/detections/${id}`),
+  runCorrelation: (payload: {
+    spatial_radius_km: number;
+    temporal_window_minutes: number;
+    india_only: boolean;
+    camera_id?: string;
+  }) =>
+    request<CorrelationRunResponse>('/correlation/run', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  getCorrelations: (params?: {
+    start_date?: string;
+    end_date?: string;
+    source?: string;
+    camera_id?: string;
+    limit?: number;
+  }) => {
+    const query = new URLSearchParams();
+    if (params?.start_date) query.set('start_date', params.start_date);
+    if (params?.end_date) query.set('end_date', params.end_date);
+    if (params?.source) query.set('source', params.source);
+    if (params?.camera_id) query.set('camera_id', params.camera_id);
+    if (params?.limit !== undefined) query.set('limit', String(params.limit));
+    const qs = query.toString();
+    return request<EvidenceCorrelation[]>(`/correlation${qs ? `?${qs}` : ''}`);
+  },
+  getCorrelationDetail: (id: string) =>
+    request<EvidenceCorrelationDetail>(`/correlation/${id}`),
+  getObservationCorrelations: (id: string, source?: 'satellite' | 'camera') =>
+    request<EvidenceCorrelation[]>(
+      `/correlation/observation/${id}${source ? `?source=${source}` : ''}`
+    ),
+  detectCv: async (formData: FormData): Promise<CVDetectResponse> => {
+    const response = await fetch(`${API_BASE}/cv/detect`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) {
+      let message = `HTTP ${response.status}`;
+      try {
+        const body = await response.json();
+        if (body?.error?.message) {
+          message = body.error.message;
+        }
+      } catch {
+        // Ignore parse error
+      }
+      throw new Error(message);
+    }
+    return (await response.json()) as CVDetectResponse;
+  },
+  detectCvImage: async (formData: FormData): Promise<CVImageInferenceResponse> => {
+    const response = await fetch(`${API_BASE}/cv/detect/image`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) {
+      let message = `HTTP ${response.status}`;
+      try {
+        const body = await response.json();
+        if (body?.error?.message) {
+          message = body.error.message;
+        }
+      } catch {
+        // Ignore parse error
+      }
+      throw new Error(message);
+    }
+    return (await response.json()) as CVImageInferenceResponse;
+  },
 };

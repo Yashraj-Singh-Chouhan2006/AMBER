@@ -3,7 +3,8 @@ import type { NavPage } from './components/Sidebar';
 import { useAmberDashboard } from './hooks/useAmberDashboard';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { AlertsResponsePage } from './pages/AlertsResponsePage';
-import { ComputerVisionPage } from './pages/ComputerVisionPage';
+import { CVDetectionPage } from './pages/CVDetectionPage';
+import { CorrelationPage } from './pages/CorrelationPage';
 import { DetectionEventsPage } from './pages/DetectionEventsPage';
 import { IncidentMonitoringPage } from './pages/IncidentMonitoringPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -16,6 +17,7 @@ export function App() {
     summary,
     incidents,
     detections,
+    cameraDetections,
     alerts,
     satelliteObservations,
     satelliteStats,
@@ -40,6 +42,7 @@ export function App() {
             summary={summary}
             incidents={incidents}
             detections={detections}
+            cameraDetections={cameraDetections}
             alerts={alerts}
             satelliteObservations={satelliteObservations}
             satelliteStats={satelliteStats}
@@ -58,6 +61,7 @@ export function App() {
           <IncidentMonitoringPage
             incidents={incidents}
             detections={detections}
+            cameraDetections={cameraDetections}
             satelliteObservations={satelliteObservations}
             satelliteStats={satelliteStats}
             selectedObservation={selectedObservation}
@@ -90,7 +94,14 @@ export function App() {
       case 'alerts':
         return <AlertsResponsePage />;
       case 'cv':
-        return <ComputerVisionPage />;
+        return (
+          <CVDetectionPage
+            cameraDetections={cameraDetections}
+            onRefreshDashboard={() => void refresh()}
+          />
+        );
+      case 'correlation':
+        return <CorrelationPage />;
     }
   }
 

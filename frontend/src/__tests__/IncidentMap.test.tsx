@@ -27,6 +27,7 @@ vi.mock('leaflet', () => {
       layerGroup: vi.fn(() => mockLayer),
       circleMarker: vi.fn(() => mockLayer),
       marker: vi.fn(() => mockLayer),
+      polyline: vi.fn(() => mockLayer),
       divIcon: vi.fn(() => ({})),
     },
   };
@@ -55,5 +56,52 @@ describe('IncidentMap controls', () => {
     expect(screen.getByRole('button', { name: /CV \(0\)/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /IoT \(0\)/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /India/i })).toBeInTheDocument();
+  });
+
+  it('renders candidate CV detections and provisional correlation links', () => {
+    render(
+      <IncidentMap
+        incidents={[]}
+        cameraDetections={[
+          {
+            id: 'cam-1',
+            detection_event_id: null,
+            source_type: 'cv_camera',
+            camera_id: 'cam-tower-01',
+            latitude: 21.1161,
+            longitude: 72.6331,
+            captured_at: null,
+            processed_at: '2026-12-26T17:00:00Z',
+            model_name: 'yolo11s-fire-v1',
+            model_version: '1.0.0',
+            runtime_backend: 'onnxruntime_cpu',
+            predicted_class: 'fire',
+            raw_confidence: 0.82,
+            detections_json: [],
+            image_width: 640,
+            image_height: 640,
+            image_reference: 'tower.jpg',
+            inference_duration_ms: 120,
+            source_metadata: {},
+            processing_status: 'received',
+            is_simulated: false,
+          },
+        ]}
+        correlationLines={[
+          {
+            satLat: 21.1161,
+            satLon: 72.6331,
+            camLat: 21.13,
+            camLon: 72.64,
+            distanceKm: 1.72,
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: /CV \(1\)/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Correlation \(1\)/i })).toBeInTheDocument();
+    expect(screen.getByText(/Candidate CV/)).toBeInTheDocument();
+    expect(screen.getByText(/Correlation Link/)).toBeInTheDocument();
   });
 });
