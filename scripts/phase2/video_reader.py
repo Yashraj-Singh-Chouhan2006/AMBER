@@ -303,6 +303,10 @@ class UncompressedAviReader:
     def isOpened(self) -> bool:
         return self._opened
 
+    def get_position_msec(self) -> float | None:
+        """Uncompressed raw AVI fallback has no per-frame decoder PTS metadata."""
+        return None
+
     def read(self) -> tuple[bool, np.ndarray | None]:
         if not self._opened or self._fp is None:
             return False, None
@@ -414,6 +418,21 @@ class OpenCVVideoReader:
 
     def isOpened(self) -> bool:
         return self._opened
+
+    def get_position_msec(self) -> float | None:
+        """Return decoder-reported timestamp in milliseconds for the last read frame, if valid."""
+        if not self._opened or self._cap is None:
+            return None
+        prop = getattr(self._cv2, "CAP_PROP_POS_MSEC", None)
+        if prop is None:
+            return None
+        try:
+            value = float(self._cap.get(prop))
+        except Exception:  # noqa: BLE001
+            return None
+        if not math.isfinite(value) or value < 0.0:
+            return None
+        return value
 
     def read(self) -> tuple[bool, np.ndarray | None]:
         return self._cap.read()
