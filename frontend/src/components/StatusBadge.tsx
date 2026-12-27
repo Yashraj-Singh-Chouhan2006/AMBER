@@ -2,34 +2,62 @@ import { formatLabel } from '../utils/formatting';
 
 interface StatusBadgeProps {
   value: string;
-  tone?: 'severity' | 'status' | 'simulated' | 'neutral';
+  tone?: 'severity' | 'status' | 'simulated' | 'source' | 'neutral';
 }
 
 export function StatusBadge({ value, tone = 'neutral' }: StatusBadgeProps) {
-  let classes = 'bg-slate-800 text-slate-300 border-slate-700';
+  let classes = 'bg-[#17212D] text-[#8998A9] border-[#253241]';
 
   if (tone === 'severity') {
-    if (value === 'critical') classes = 'bg-red-500/15 text-red-400 border-red-500/30';
-    else if (value === 'high') classes = 'bg-orange-500/15 text-orange-400 border-orange-500/30';
-    else if (value === 'medium') classes = 'bg-yellow-500/15 text-yellow-300 border-yellow-500/30';
-    else classes = 'bg-sky-500/15 text-sky-300 border-sky-500/30';
-  } else if (tone === 'status') {
-    if (value === 'verified' || value === 'approved') {
-      classes = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-    } else if (value === 'pending_approval' || value === 'pending' || value === 'monitoring') {
-      classes = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-    } else if (value === 'false_alarm' || value === 'closed') {
-      classes = 'bg-slate-800 text-slate-400 border-slate-700';
+    if (value === 'critical' || value === 'level_3_emergency') {
+      classes = 'bg-[#331216] text-[#EF6262] border-[#EF6262]/35';
+    } else if (value === 'high' || value === 'level_2_verified') {
+      classes = 'bg-[#2E1A0D] text-[#F2994A] border-[#F2994A]/35';
+    } else if (
+      value === 'medium' ||
+      value === 'confidence_high' ||
+      value === 'level_1_watch'
+    ) {
+      classes = 'bg-[#2C200B] text-[#E7A93B] border-[#E7A93B]/35';
+    } else if (value === 'confidence_nominal') {
+      classes = 'bg-[#2C200B]/70 text-[#F7D794] border-[#E7A93B]/25';
     } else {
-      classes = 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30';
+      classes = 'bg-[#0E2236] text-[#65A8E8] border-[#65A8E8]/35';
+    }
+  } else if (tone === 'status') {
+    if (value === 'verified' || value === 'approved' || value === 'inside_india') {
+      classes = 'bg-[#0B2920] text-[#45C99A] border-[#45C99A]/35';
+    } else if (
+      value === 'pending_approval' ||
+      value === 'pending' ||
+      value === 'monitoring' ||
+      value === 'open'
+    ) {
+      classes = 'bg-[#2C200B] text-[#E7A93B] border-[#E7A93B]/35';
+    } else if (value === 'false_alarm' || value === 'closed') {
+      classes = 'bg-[#17212D] text-[#8998A9] border-[#253241]';
+    } else if (value === 'contained') {
+      classes = 'bg-[#0E2236] text-[#65A8E8] border-[#65A8E8]/35';
+    } else {
+      classes = 'bg-[#17212D] text-[#EDF2F7] border-[#334457]';
     }
   } else if (tone === 'simulated') {
-    classes = 'bg-violet-500/15 text-violet-300 border-violet-500/30';
+    classes = 'bg-[#2C200B] text-[#F7D794] border-[#E7A93B]/40';
+  } else if (tone === 'source') {
+    if (value === 'firms_viirs') {
+      classes = 'bg-[#2C200B] text-[#E7A93B] border-[#E7A93B]/35';
+    } else if (value === 'cv_camera') {
+      classes = 'bg-[#0B2920] text-[#45C99A] border-[#45C99A]/35';
+    } else if (value === 'iot_sensor') {
+      classes = 'bg-[#0E2236] text-[#65A8E8] border-[#65A8E8]/35';
+    } else {
+      classes = 'bg-[#17212D] text-[#EDF2F7] border-[#334457]';
+    }
   }
 
   return (
     <span
-      className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium ${classes}`}
+      className={`inline-flex items-center rounded border px-2 py-0.5 font-mono text-[10px] font-medium tracking-wide ${classes}`}
     >
       {formatLabel(value)}
     </span>

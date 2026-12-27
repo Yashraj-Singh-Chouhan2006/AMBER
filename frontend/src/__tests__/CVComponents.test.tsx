@@ -10,6 +10,7 @@ vi.mock('../services/api', () => ({
     getCvDetections: vi.fn(),
     getCvDetectionById: vi.fn(),
     detectCv: vi.fn(),
+    getDetections: vi.fn(),
   },
 }));
 
@@ -133,5 +134,50 @@ describe('CVDetectionPage', () => {
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(/CV Backend Unavailable: Failed to fetch/i);
     });
+  });
+
+  it('embeds cv_camera event provenance in the Event Provenance tab', async () => {
+    vi.mocked(amberApi.getCvHealth).mockResolvedValue({
+      status: 'ready',
+      onnxruntime_available: true,
+      configured_models_count: 1,
+      loaded_models_count: 1,
+      inference_timeout_sec: 10,
+      max_upload_bytes: 10485760,
+      note: 'Ready',
+    });
+    vi.mocked(amberApi.getCvModels).mockResolvedValue([]);
+    vi.mocked(amberApi.getCvDetections).mockResolvedValue([]);
+    vi.mocked(amberApi.getDetections).mockResolvedValue([
+      {
+        id: 'det-cv-1',
+        source_type: 'cv_camera',
+        latitude: 21.1161,
+        longitude: 72.6331,
+        detected_at: '2026-11-07T07:05:00Z',
+        received_at: '2026-11-07T07:05:10Z',
+        confidence: 0.82,
+        evidence: { label: 'Smoke Plume', model_name: 'yolov8-fire-v1' },
+        metadata: { camera_id: 'cam-hazira-01' },
+        processing_status: 'received',
+        is_simulated: true,
+      },
+    ]);
+
+    render(<CVDetectionPage onRefreshDashboard={vi.fn()} />);
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /Event Provenance & Camera Sources/i }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('cv-event-provenance-panel')).toBeInTheDocument();
+      expect(screen.getByText('Smoke Plume')).toBeInTheDocument();
+    });
+    expect(amberApi.getDetections).toHaveBeenCalledWith({
+      source_type: 'cv_camera',
+      limit: 200,
+    });
+    expect(screen.getByText('Simulated: 1')).toBeInTheDocument();
   });
 });

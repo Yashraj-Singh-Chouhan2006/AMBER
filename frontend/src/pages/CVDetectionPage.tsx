@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { AlertTriangle, Camera, Cpu, MapPin, ShieldAlert, Upload } from 'lucide-react';
+import { CvEventProvenancePanel } from '../components/CvEventProvenancePanel';
 import { amberApi } from '../services/api';
 import type {
   CameraDetectionRecord,
@@ -25,6 +26,7 @@ export function CVDetectionPage({
   const [models, setModels] = useState<CVModelInfo[]>([]);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [statusLoading, setStatusLoading] = useState<boolean>(true);
+  const [activeView, setActiveView] = useState<'inference' | 'provenance'>('inference');
 
   const [records, setRecords] = useState<CameraDetectionRecord[]>(initialDetections);
   const [selectedRecord, setSelectedRecord] = useState<CameraDetectionRecord | null>(null);
@@ -185,6 +187,37 @@ export function CVDetectionPage({
         </span>
       </div>
 
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#253241] pb-2">
+        <button
+          type="button"
+          onClick={() => setActiveView('inference')}
+          aria-pressed={activeView === 'inference'}
+          className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+            activeView === 'inference'
+              ? 'border-[#E7A93B]/50 bg-[#2C200B] text-[#F7D794]'
+              : 'border-transparent text-[#8998A9] hover:bg-[#141C26] hover:text-[#EDF2F7]'
+          }`}
+        >
+          Inference &amp; Camera Detections
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveView('provenance')}
+          aria-pressed={activeView === 'provenance'}
+          className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-colors ${
+            activeView === 'provenance'
+              ? 'border-[#E7A93B]/50 bg-[#2C200B] text-[#F7D794]'
+              : 'border-transparent text-[#8998A9] hover:bg-[#141C26] hover:text-[#EDF2F7]'
+          }`}
+        >
+          Event Provenance &amp; Camera Sources
+        </button>
+      </div>
+
+      {activeView === 'provenance' ? (
+        <CvEventProvenancePanel />
+      ) : (
+        <>
       <div className="rounded-md border border-[#253241] bg-[#141C26] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -550,6 +583,8 @@ export function CVDetectionPage({
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

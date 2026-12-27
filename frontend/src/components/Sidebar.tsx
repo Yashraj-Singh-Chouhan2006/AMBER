@@ -1,7 +1,24 @@
-import { Camera, Flame, GitMerge, LayoutDashboard, MapPin, RefreshCw } from 'lucide-react';
+import {
+  Camera,
+  Flame,
+  GitMerge,
+  LayoutDashboard,
+  MapPin,
+  Radio,
+  RefreshCw,
+  Satellite,
+  ShieldAlert,
+} from 'lucide-react';
 import type { HealthStatus } from '../types/amber';
 
-export type NavPage = 'overview' | 'monitoring' | 'cv' | 'correlation';
+export type NavPage =
+  | 'overview'
+  | 'monitoring'
+  | 'satellite'
+  | 'detections'
+  | 'alerts'
+  | 'cv'
+  | 'correlation';
 
 interface SidebarProps {
   activePage: NavPage;
@@ -21,6 +38,9 @@ export function Sidebar({
   const navItems: { id: NavPage; label: string; icon: typeof LayoutDashboard }[] = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard },
     { id: 'monitoring', label: 'Incident Monitoring', icon: MapPin },
+    { id: 'satellite', label: 'Satellite Intelligence', icon: Satellite },
+    { id: 'detections', label: 'Detection Events', icon: Radio },
+    { id: 'alerts', label: 'Alerts & Response', icon: ShieldAlert },
     { id: 'cv', label: 'CV Detection', icon: Camera },
     { id: 'correlation', label: 'Evidence Correlation', icon: GitMerge },
   ];
@@ -46,7 +66,7 @@ export function Sidebar({
         </div>
       </div>
 
-      <nav className="flex flex-row gap-1 p-2.5 lg:flex-1 lg:flex-col">
+      <nav className="flex flex-row flex-wrap gap-1 p-2.5 lg:flex-1 lg:flex-col lg:flex-nowrap">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activePage === item.id;

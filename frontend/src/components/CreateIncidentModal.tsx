@@ -45,77 +45,93 @@ export function CreateIncidentModal({ onCreate }: CreateIncidentModalProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded-md bg-amber-500 px-3 py-1.5 text-xs font-semibold text-slate-950 hover:bg-amber-400"
+        className="inline-flex items-center gap-1.5 rounded border border-[#E7A93B]/60 bg-[#E7A93B] px-3 py-1.5 text-xs font-semibold text-[#090D13] transition-colors hover:bg-[#F7D794]"
       >
         <Plus className="h-3.5 w-3.5" />
-        Log Incident
+        <span>Log Incident</span>
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/80 p-4">
-          <div className="w-full max-w-md rounded-lg border border-slate-700 bg-slate-900 p-5 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-sm font-semibold text-slate-100">Create Incident Record</h3>
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#090D13]/85 p-4">
+          <div className="w-full max-w-md rounded border border-[#334457] bg-[#141C26] p-5 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between border-b border-[#253241] pb-3">
+              <div>
+                <h3 className="font-display text-sm font-semibold text-[#EDF2F7]">
+                  Create Incident Record
+                </h3>
+                <p className="text-[11px] text-[#8998A9]">
+                  Coordinates must use WGS 84 (EPSG:4326)
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="text-slate-400 hover:text-slate-200"
+                className="text-[#8998A9] hover:text-[#EDF2F7]"
+                aria-label="Close modal"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {formError && (
-              <div className="mb-3 rounded border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              <div className="mb-3 rounded border border-[#EF6262]/40 bg-[#331216] px-3 py-2 text-xs text-[#FBCACA]">
                 {formError}
               </div>
             )}
 
             <form onSubmit={handleSubmit} className="space-y-3 text-xs">
               <div>
-                <label className="mb-1 block text-slate-300">Title</label>
+                <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  Title
+                </label>
                 <input
                   required
                   minLength={3}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. [SIMULATED] Thermal cluster near Pithampur"
-                  className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"
+                  className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 text-[#EDF2F7] placeholder:text-[#8998A9]/60 focus:border-[#E7A93B] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-slate-300">Latitude (-90..90)</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                    Latitude (-90..90)
+                  </label>
                   <input
                     required
                     type="number"
                     step="any"
                     value={latitude}
                     onChange={(e) => setLatitude(e.target.value)}
-                    className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-slate-300">Longitude (-180..180)</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                    Longitude (-180..180)
+                  </label>
                   <input
                     required
                     type="number"
                     step="any"
                     value={longitude}
                     onChange={(e) => setLongitude(e.target.value)}
-                    className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-slate-300">Severity</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                    Severity
+                  </label>
                   <select
                     value={severity}
                     onChange={(e) => setSeverity(e.target.value as SeverityLevel)}
-                    className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -124,7 +140,9 @@ export function CreateIncidentModal({ onCreate }: CreateIncidentModalProps) {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-slate-300">Confidence (0..1)</label>
+                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                    Confidence (0..1)
+                  </label>
                   <input
                     required
                     type="number"
@@ -133,17 +151,17 @@ export function CreateIncidentModal({ onCreate }: CreateIncidentModalProps) {
                     max="1"
                     value={confidence}
                     onChange={(e) => setConfidence(e.target.value)}
-                    className="w-full rounded border border-slate-700 bg-slate-950 px-3 py-2 text-slate-100 focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-slate-300">
+              <label className="flex items-center gap-2 rounded border border-[#253241] bg-[#101720] px-3 py-2 text-[#EDF2F7]">
                 <input
                   type="checkbox"
                   checked={isSimulated}
                   onChange={(e) => setIsSimulated(e.target.checked)}
-                  className="rounded border-slate-700 bg-slate-950"
+                  className="rounded border-[#334457] bg-[#090D13] accent-[#E7A93B]"
                 />
                 <span>Mark as simulated / demonstration record</span>
               </label>
@@ -152,14 +170,14 @@ export function CreateIncidentModal({ onCreate }: CreateIncidentModalProps) {
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded border border-slate-700 px-3 py-1.5 text-slate-300 hover:bg-slate-800"
+                  className="rounded border border-[#334457] bg-[#17212D] px-3 py-1.5 text-[#EDF2F7] hover:border-[#8998A9]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded bg-amber-500 px-3 py-1.5 font-semibold text-slate-950 hover:bg-amber-400 disabled:opacity-50"
+                  className="rounded bg-[#E7A93B] px-3 py-1.5 font-semibold text-[#090D13] hover:bg-[#F7D794] disabled:opacity-50"
                 >
                   {submitting ? 'Saving...' : 'Create Incident'}
                 </button>
