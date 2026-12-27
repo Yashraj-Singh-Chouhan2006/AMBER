@@ -190,6 +190,27 @@ Ingests an allowlisted local NASA FIRMS file idempotently. Arbitrary paths and d
 **Response `201 Created` (`IngestionRunRead`):**
 Includes `total_rows`, `valid_rows`, `india_rows`, `outside_india_rows`, `duplicate_rows`, `updated_rows`, `malformed_rows`, `created_detections`, and `error_summary`.
 
+### `POST /api/v1/satellite/ingest/firms`
+Fetches live NOAA-21 VIIRS active-fire observations (`VIIRS_NOAA21_NRT`) for the India bounding box (`68.0,6.0,97.5,37.5`) from NASA's official FIRMS Area API (`https://firms.modaps.eosdis.nasa.gov/api/area/csv`) using `FIRMS_MAP_KEY` from environment configuration, normalizes single-letter confidence codes (`l`/`n`/`h` to `low`/`nominal`/`high` while preserving raw source records), and ingests via the shared idempotent pipeline.
+
+**Request Payload (`FirmsLiveIngestRequest`, optional body):**
+```json
+{
+  "day_range": 1,
+  "date": null,
+  "create_detection_events": true,
+  "detection_india_only": true
+}
+```
+- `day_range`: integer `1..5` (default `1`).
+- `date`: optional `YYYY-MM-DD` start date.
+
+**Response `201 Created` (`FirmsLiveIngestResponse`):**
+Returns `source`, `requested_day_range`, `requested_date`, `downloaded_count`, `ingested_count`, `duplicate_count`, `updated_count`, `rejected_count`, `india_count`, `outside_india_count`, `created_detections`, `ingestion_run_id`, `status`, and `ingested_at`. Never exposes `FIRMS_MAP_KEY`.
+
+**Verified Live Run (`2026-12-27`, `day_range=1`):**
+Downloaded `383` rows (`246` within India, `137` outside India), ingested `383` new observations (`0` duplicates, `0` rejected), and created `246` `DetectionEvent` records (`IngestionRun` `80d10af7-fae8-4d7b-bd8c-3c6def015afe`, `status="completed"`).
+
 ### `GET /api/v1/satellite/observations`
 List persisted satellite observations with optional filters:
 - `start_date`, `end_date` (`YYYY-MM-DD`)
