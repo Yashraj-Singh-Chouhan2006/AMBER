@@ -12,9 +12,10 @@ import csv
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
+import io
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, TextIO
 
 from app.services.geospatial.india_boundary import IndiaBoundaryFilter
 
@@ -136,6 +137,119 @@ def _parse_acq_datetime_utc(acq_date: str, acq_time: str) -> datetime:
     return dt.replace(tzinfo=timezone.utc)
 
 
+def parse_firms_csv_stream(
+    handle: TextIO,
+    source_name: str,
+    boundary_filter: IndiaBoundaryFilter,
+) -> FirmsParseResult:
+    """Parse and validate a NASA FIRMS VIIRS CSV stream with provenance and India filtering."""
+    result = FirmsParseResult(source_file=source_name)
+
+    reader = csv.DictReader(handle)
+    if not reader.fieldnames:
+        raise ValueError(f"FIRMS source '{source_name}' has no header row")
+
+    normalized_headers = {col.strip().lower(): col for col in reader.fieldnames if col}
+    missing_cols = [col for col in REQUIRED_FIRMS_COLUMNS if col not in normalized_headers]
+    if missing_cols:
+        raise ValueError(
+            f"FIRMS source '{source_name}' missing required columns: {missing_cols}"
+        )
+
+    for idx, raw_row in enumerate(reader, start=2):
+        result.total_rows += 1
+        try:
+            # Normalize header keys to lowercase for uniform extraction
+            row = {
+                k.strip().lower(): (v.strip() if isinstance(v, str) else v)
+                for k, v in raw_row.items()
+                if k is not None
+            }
+            if None in raw_row:
+                raise ValueError("Malformed CSV row with extra unmapped columns")
+
+            latitude = _parse_float(row.get("latitude", ""), "latitude")
+            longitude = _parse_float(row.get("longitude", ""), "longitude")
+            if not (-90.0 <= latitude <= 90.0):
+                raise ValueError(f"Latitude out of range [-90, 90]: {latitude}")
+            if not (-180.0 <= longitude <= 180.0):
+                raise ValueError(f"Longitude out of range [-180, 180]: {longitude}")
+
+            bright_ti4 = _parse_float(row.get("bright_ti4", ""), "bright_ti4")
+            bright_ti5 = _parse_float(row.get("bright_ti5", ""), "bright_ti5")
+            frp = _parse_float(row.get("frp", ""), "frp")
+            if frp < 0.0:
+                raise ValueError(f"Negative FRP value: {frp}")
+
+            scan = _parse_float(row.get("scan", ""), "scan")
+            track = _parse_float(row.get("track", ""), "track")
+            if scan <= 0.0 or track <= 0.0:
+                raise ValueError(f"Invalid pixel scan/track dimensions: {scan}, {track}")
+
+            raw_confidence = (row.get("confidence") or "").lower()
+            if raw_confidence not in VALID_CONFIDENCE_CATEGORIES:
+                raise ValueError(f"Invalid FIRMS confidence category: '{raw_confidence}'")
+
+            daynight = (row.get("daynight") or "").upper()
+            if daynight not in VALID_DAYNIGHT:
+                raise ValueError(f"Invalid daynight flag: '{daynight}'")
+
+            satellite = (row.get("satellite") or "").upper()
+            version = row.get("version") or ""
+            if not satellite or not version:
+                raise ValueError("Missing satellite or version identifier")
+
+            acquired_at = _parse_acq_datetime_utc(
+                row.get("acq_date", ""), row.get("acq_time", "")
+            )
+            within_india = boundary_filter.is_within_boundary(latitude, longitude)
+            obs_hash = compute_observation_hash(
+                satellite=satellite,
+                acquired_at_utc=acquired_at,
+                latitude=latitude,
+                longitude=longitude,
+            )
+
+            obs = ParsedFirmsObservation(
+                observation_hash=obs_hash,
+                satellite=satellite,
+                latitude=latitude,
+                longitude=longitude,
+                bright_ti4=bright_ti4,
+                bright_ti5=bright_ti5,
+                frp=frp,
+                raw_confidence=raw_confidence,
+                acquired_at=acquired_at,
+                daynight=daynight,
+                scan=scan,
+                track=track,
+                version=version,
+                within_india=within_india,
+                source_file=source_name,
+                raw_record=dict(raw_row),
+            )
+            result.observations.append(obs)
+            result.valid_rows += 1
+            if within_india:
+                result.india_rows += 1
+            else:
+                result.outside_india_rows += 1
+        except Exception as exc:
+            result.malformed_rows += 1
+            result.rejections.append(RowRejection(row_number=idx, reason=str(exc)))
+
+    return result
+
+
+def parse_firms_csv_text(
+    csv_text: str,
+    source_name: str,
+    boundary_filter: IndiaBoundaryFilter,
+) -> FirmsParseResult:
+    """Parse and validate a NASA FIRMS VIIRS CSV payload string."""
+    return parse_firms_csv_stream(io.StringIO(csv_text), source_name, boundary_filter)
+
+
 def parse_firms_file(
     file_path: Path,
     boundary_filter: IndiaBoundaryFilter,
@@ -144,100 +258,5 @@ def parse_firms_file(
     if not file_path.exists() or not file_path.is_file():
         raise FileNotFoundError(f"FIRMS dataset file not found: {file_path}")
 
-    result = FirmsParseResult(source_file=file_path.name)
-
     with file_path.open("r", encoding="utf-8", newline="") as handle:
-        reader = csv.DictReader(handle)
-        if not reader.fieldnames:
-            raise ValueError(f"FIRMS file '{file_path.name}' has no header row")
-
-        normalized_headers = {col.strip().lower(): col for col in reader.fieldnames if col}
-        missing_cols = [col for col in REQUIRED_FIRMS_COLUMNS if col not in normalized_headers]
-        if missing_cols:
-            raise ValueError(
-                f"FIRMS file '{file_path.name}' missing required columns: {missing_cols}"
-            )
-
-        for idx, raw_row in enumerate(reader, start=2):
-            result.total_rows += 1
-            try:
-                # Normalize header keys to lowercase for uniform extraction
-                row = {
-                    k.strip().lower(): (v.strip() if isinstance(v, str) else v)
-                    for k, v in raw_row.items()
-                    if k is not None
-                }
-                if None in raw_row:
-                    raise ValueError("Malformed CSV row with extra unmapped columns")
-
-                latitude = _parse_float(row.get("latitude", ""), "latitude")
-                longitude = _parse_float(row.get("longitude", ""), "longitude")
-                if not (-90.0 <= latitude <= 90.0):
-                    raise ValueError(f"Latitude out of range [-90, 90]: {latitude}")
-                if not (-180.0 <= longitude <= 180.0):
-                    raise ValueError(f"Longitude out of range [-180, 180]: {longitude}")
-
-                bright_ti4 = _parse_float(row.get("bright_ti4", ""), "bright_ti4")
-                bright_ti5 = _parse_float(row.get("bright_ti5", ""), "bright_ti5")
-                frp = _parse_float(row.get("frp", ""), "frp")
-                if frp < 0.0:
-                    raise ValueError(f"Negative FRP value: {frp}")
-
-                scan = _parse_float(row.get("scan", ""), "scan")
-                track = _parse_float(row.get("track", ""), "track")
-                if scan <= 0.0 or track <= 0.0:
-                    raise ValueError(f"Invalid pixel scan/track dimensions: {scan}, {track}")
-
-                raw_confidence = (row.get("confidence") or "").lower()
-                if raw_confidence not in VALID_CONFIDENCE_CATEGORIES:
-                    raise ValueError(f"Invalid FIRMS confidence category: '{raw_confidence}'")
-
-                daynight = (row.get("daynight") or "").upper()
-                if daynight not in VALID_DAYNIGHT:
-                    raise ValueError(f"Invalid daynight flag: '{daynight}'")
-
-                satellite = (row.get("satellite") or "").upper()
-                version = row.get("version") or ""
-                if not satellite or not version:
-                    raise ValueError("Missing satellite or version identifier")
-
-                acquired_at = _parse_acq_datetime_utc(
-                    row.get("acq_date", ""), row.get("acq_time", "")
-                )
-                within_india = boundary_filter.is_within_boundary(latitude, longitude)
-                obs_hash = compute_observation_hash(
-                    satellite=satellite,
-                    acquired_at_utc=acquired_at,
-                    latitude=latitude,
-                    longitude=longitude,
-                )
-
-                obs = ParsedFirmsObservation(
-                    observation_hash=obs_hash,
-                    satellite=satellite,
-                    latitude=latitude,
-                    longitude=longitude,
-                    bright_ti4=bright_ti4,
-                    bright_ti5=bright_ti5,
-                    frp=frp,
-                    raw_confidence=raw_confidence,
-                    acquired_at=acquired_at,
-                    daynight=daynight,
-                    scan=scan,
-                    track=track,
-                    version=version,
-                    within_india=within_india,
-                    source_file=file_path.name,
-                    raw_record=dict(raw_row),
-                )
-                result.observations.append(obs)
-                result.valid_rows += 1
-                if within_india:
-                    result.india_rows += 1
-                else:
-                    result.outside_india_rows += 1
-            except Exception as exc:
-                result.malformed_rows += 1
-                result.rejections.append(RowRejection(row_number=idx, reason=str(exc)))
-
-    return result
+        return parse_firms_csv_stream(handle, file_path.name, boundary_filter)
