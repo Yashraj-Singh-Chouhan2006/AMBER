@@ -208,3 +208,35 @@ def test_live_firms_rollback_on_failure_persists_failed_run(
     assert len(stats["recent_ingestion_runs"]) == 1
     assert stats["recent_ingestion_runs"][0]["status"] == "failed"
     assert stats["recent_ingestion_runs"][0]["source_file"].startswith("firms_api:VIIRS_NOAA21_NRT:")
+
+
+def test_firms_confidence_code_normalization_and_raw_preservation() -> None:
+    from app.services.geospatial.india_boundary import get_india_boundary_filter
+    from app.services.satellite.firms_ingestor import parse_firms_csv_text
+
+    csv_payload = (
+        "latitude,longitude,bright_ti4,bright_ti5,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,frp,daynight\n"
+        "22.5726,88.3639,345.2,292.1,0.4,0.4,2026-12-27,0815,N21,VIIRS,l,2.0NRT,0,14.5,D\n"
+        "22.5826,88.3739,345.2,292.1,0.4,0.4,2026-12-27,0816,N21,VIIRS, N ,2.0NRT,0,14.5,D\n"
+        "22.5926,88.3839,345.2,292.1,0.4,0.4,2026-12-27,0817,N21,VIIRS, H,2.0NRT,0,14.5,D\n"
+        "22.6026,88.3939,345.2,292.1,0.4,0.4,2026-12-27,0818,N21,VIIRS, Nominal ,2.0NRT,0,14.5,D\n"
+        "22.6126,88.4039,345.2,292.1,0.4,0.4,2026-12-27,0819,N21,VIIRS,low,2.0NRT,0,14.5,D\n"
+        "22.6226,88.4139,345.2,292.1,0.4,0.4,2026-12-27,0820,N21,VIIRS,HIGH,2.0NRT,0,14.5,D\n"
+        "22.6326,88.4239,345.2,292.1,0.4,0.4,2026-12-27,0821,N21,VIIRS,x,2.0NRT,0,14.5,D\n"
+        "22.6426,88.4339,345.2,292.1,0.4,0.4,2026-12-27,0822,N21,VIIRS,,2.0NRT,0,14.5,D\n"
+    )
+    parsed = parse_firms_csv_text(csv_payload, "firms_api_test", get_india_boundary_filter())
+
+    assert parsed.total_rows == 8
+    assert parsed.valid_rows == 6
+    assert parsed.malformed_rows == 2
+
+    normalized = [obs.raw_confidence for obs in parsed.observations]
+    assert normalized == ["low", "nominal", "high", "nominal", "low", "high"]
+
+    raw_values = [obs.raw_record["confidence"] for obs in parsed.observations]
+    assert raw_values == ["l", " N ", " H", " Nominal ", "low", "HIGH"]
+
+    assert [rej.row_number for rej in parsed.rejections] == [8, 9]
+    assert "Invalid FIRMS confidence category: 'x'" in parsed.rejections[0].reason
+    assert "Invalid FIRMS confidence category: ''" in parsed.rejections[1].reason

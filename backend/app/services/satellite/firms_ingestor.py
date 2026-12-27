@@ -36,6 +36,14 @@ REQUIRED_FIRMS_COLUMNS = (
 )
 
 VALID_CONFIDENCE_CATEGORIES = {"low", "nominal", "high"}
+CONFIDENCE_NORMALIZATION_MAP = {
+    "l": "low",
+    "low": "low",
+    "n": "nominal",
+    "nominal": "nominal",
+    "h": "high",
+    "high": "high",
+}
 VALID_DAYNIGHT = {"D", "N"}
 
 # Uncalibrated Phase 1 heuristic mapping ONLY for DetectionEvent.confidence (0..1 float).
@@ -186,9 +194,10 @@ def parse_firms_csv_stream(
             if scan <= 0.0 or track <= 0.0:
                 raise ValueError(f"Invalid pixel scan/track dimensions: {scan}, {track}")
 
-            raw_confidence = (row.get("confidence") or "").lower()
-            if raw_confidence not in VALID_CONFIDENCE_CATEGORIES:
-                raise ValueError(f"Invalid FIRMS confidence category: '{raw_confidence}'")
+            raw_confidence_input = (row.get("confidence") or "").strip().lower()
+            raw_confidence = CONFIDENCE_NORMALIZATION_MAP.get(raw_confidence_input)
+            if raw_confidence is None:
+                raise ValueError(f"Invalid FIRMS confidence category: '{raw_confidence_input}'")
 
             daynight = (row.get("daynight") or "").upper()
             if daynight not in VALID_DAYNIGHT:
