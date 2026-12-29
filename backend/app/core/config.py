@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     firms_api_source: str = "VIIRS_NOAA21_NRT"
     firms_india_bbox: str = "68.0,6.0,97.5,37.5"
     firms_api_timeout_seconds: float = 30.0
+    firms_poll_interval_minutes: int = 0
+    max_live_frame_bytes: int = 4 * 1024 * 1024
 
     model_config = SettingsConfigDict(
         env_file=str(Path(__file__).resolve().parents[3] / ".env"),

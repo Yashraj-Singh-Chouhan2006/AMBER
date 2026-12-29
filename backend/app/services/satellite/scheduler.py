@@ -1,0 +1,71 @@
+"""Optional, non-overlapping NASA FIRMS scheduled polling helper (Phase 7)."""
+
+import asyncio
+import logging
+from typing import Optional
+
+from app.core.config import get_settings
+from app.database.session import SessionLocal
+from app.services.satellite.ingestion_service import ingest_firms_live
+
+logger = logging.getLogger("amber.services.satellite.scheduler")
+
+
+class FirmsScheduler:
+    """Runs periodic NASA FIRMS ingestion without overlapping jobs or exposing MAP_KEY."""
+
+    def __init__(self) -> None:
+        self._lock = asyncio.Lock()
+        self._task: Optional[asyncio.Task[None]] = None
+        self._stop_event = asyncio.Event()
+
+    async def run_once(self) -> Optional[str]:
+        if self._lock.locked():
+            logger.info("Skipping scheduled FIRMS poll because a previous run is still active.")
+            return None
+        async with self._lock:
+            settings = get_settings()
+            if not (settings.firms_map_key or "").strip():
+                return None
+
+            def _sync_ingest() -> str:
+                with SessionLocal() as db:
+                    run = ingest_firms_live(db=db, day_range=1)
+                    return run.id
+
+            try:
+                return await asyncio.to_thread(_sync_ingest)
+            except Exception as exc:
+                logger.warning("Scheduled FIRMS ingestion failed safely: %s", type(exc).__name__)
+                return None
+
+    async def _loop(self, interval_minutes: int) -> None:
+        while not self._stop_event.is_set():
+            await self.run_once()
+            try:
+                await asyncio.wait_for(
+                    self._stop_event.wait(), timeout=max(60, interval_minutes * 60)
+                )
+            except asyncio.TimeoutError:
+                continue
+
+    def start(self, interval_minutes: int) -> None:
+        if interval_minutes <= 0 or self._task is not None:
+            return
+        self._stop_event.clear()
+        self._task = asyncio.create_task(self._loop(interval_minutes))
+        logger.info("Started FIRMS scheduler (interval=%d min)", interval_minutes)
+
+    async def stop(self) -> None:
+        if self._task is None:
+            return
+        self._stop_event.set()
+        self._task.cancel()
+        try:
+            await self._task
+        except asyncio.CancelledError:
+            pass
+        self._task = None
+
+
+firms_scheduler = FirmsScheduler()

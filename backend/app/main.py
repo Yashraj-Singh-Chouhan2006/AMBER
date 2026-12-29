@@ -12,6 +12,7 @@ from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
 from app.database.session import init_db
+from app.services.satellite.scheduler import firms_scheduler
 
 settings = get_settings()
 setup_logging(settings.log_level)
@@ -23,7 +24,9 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Initialize database schema on startup."""
     logger.info("Initializing AMBER backend (%s)", settings.environment)
     init_db()
+    firms_scheduler.start(settings.firms_poll_interval_minutes)
     yield
+    await firms_scheduler.stop()
     logger.info("Shutting down AMBER backend")
 
 

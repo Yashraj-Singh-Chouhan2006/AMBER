@@ -18,6 +18,7 @@ export type NavPage =
   | 'detections'
   | 'alerts'
   | 'cv'
+  | 'live'
   | 'correlation';
 
 interface SidebarProps {
@@ -42,6 +43,7 @@ export function Sidebar({
     { id: 'detections', label: 'Detection Events', icon: Radio },
     { id: 'alerts', label: 'Alerts & Response', icon: ShieldAlert },
     { id: 'cv', label: 'CV Detection', icon: Camera },
+    { id: 'live', label: 'Live Monitoring', icon: Radio },
     { id: 'correlation', label: 'Evidence Correlation', icon: GitMerge },
   ];
 
