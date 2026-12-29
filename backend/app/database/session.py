@@ -28,6 +28,29 @@ def init_db() -> None:
     Base.metadata.create_all(bind=engine)
     if settings.resolved_database_url.startswith("sqlite"):
         with engine.begin() as conn:
+            # Backward-compatible Phase 4 column additions for existing SQLite databases
+            _ensure_sqlite_columns(
+                conn,
+                "incidents",
+                {
+                    "description": "TEXT",
+                    "created_by": "VARCHAR(120)",
+                    "investigation_notes": "TEXT",
+                },
+            )
+            _ensure_sqlite_columns(
+                conn,
+                "alerts",
+                {
+                    "target_area": "VARCHAR(255)",
+                    "supporting_evidence": "JSON NOT NULL DEFAULT '{}'",
+                    "created_by": "VARCHAR(120)",
+                    "rejected_by": "VARCHAR(120)",
+                    "rejected_at": "DATETIME",
+                    "rejection_reason": "TEXT",
+                    "issued_at": "DATETIME",
+                },
+            )
             conn.execute(
                 text(
                     "CREATE INDEX IF NOT EXISTS ix_sat_obs_india_acq_frp "
@@ -46,6 +69,16 @@ def init_db() -> None:
                     "ON satellite_observations (raw_confidence, acquired_at DESC, frp DESC)"
                 )
             )
+
+
+def _ensure_sqlite_columns(conn, table_name: str, columns: dict[str, str]) -> None:
+    """Safely add missing nullable/defaulted columns to an existing SQLite table."""
+    existing = {
+        row[1] for row in conn.execute(text(f"PRAGMA table_info({table_name})")).fetchall()
+    }
+    for col_name, col_def in columns.items():
+        if col_name not in existing:
+            conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_def}"))
 
 
 def get_db() -> Generator[Session, None, None]:
