@@ -7,6 +7,7 @@ import { CVDetectionPage } from './pages/CVDetectionPage';
 import { CorrelationPage } from './pages/CorrelationPage';
 import { DetectionEventsPage } from './pages/DetectionEventsPage';
 import { IncidentMonitoringPage } from './pages/IncidentMonitoringPage';
+import { LiveMonitoringPage } from './pages/LiveMonitoringPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { SatelliteIntelligencePage } from './pages/SatelliteIntelligencePage';
 
@@ -100,6 +101,8 @@ export function App() {
             onRefreshDashboard={() => void refresh()}
           />
         );
+      case 'live':
+        return <LiveMonitoringPage onRefreshDashboard={() => void refresh()} />;
       case 'correlation':
         return <CorrelationPage />;
     }

@@ -112,6 +112,59 @@ class CVHealthResponse(BaseModel):
     note: str
 
 
+class LiveSessionStartRequest(BaseModel):
+    camera_id: str = Field(..., min_length=1, max_length=120)
+    camera_name: str = Field(..., min_length=1, max_length=120)
+    camera_source_type: Literal["webcam", "rtsp"] = "webcam"
+    latitude: Optional[float] = Field(default=None, ge=-90.0, le=90.0)
+    longitude: Optional[float] = Field(default=None, ge=-180.0, le=180.0)
+    sampling_fps: float = Field(default=1.0, ge=0.2, le=2.0)
+    persist_mode: Literal["detections_only", "all_frames"] = "detections_only"
+
+
+class LiveSessionRead(BaseModel):
+    session_id: str
+    camera_id: str
+    camera_name: str
+    camera_source_type: str
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    sampling_fps: float
+    persist_mode: str
+    status: str
+    started_at: UtcDateTime
+    stopped_at: Optional[UtcDateTime] = None
+    frames_processed: int
+    detections_persisted: int
+    errors_count: int
+    avg_latency_ms: float
+    last_frame_at: Optional[UtcDateTime] = None
+    last_predicted_class: str
+    last_error: Optional[str] = None
+
+
+class LiveFrameInferResponse(CVDetectResponse):
+    session_id: Optional[str] = None
+    camera_name: Optional[str] = None
+    camera_source_type: str = "webcam"
+    persisted: bool = False
+    candidate_disclaimer: str = (
+        "AI-generated detections are candidate observations and require human verification. "
+        "They do not independently establish the presence of a fire."
+    )
+
+
+class RTSPStartRequest(BaseModel):
+    stream_id: str = Field(..., min_length=1, max_length=80)
+    rtsp_url: str = Field(..., min_length=7, max_length=500)
+
+
+class RTSPStatusResponse(BaseModel):
+    opencv_available: bool
+    active_streams: list[dict[str, str]]
+    note: str
+
+
 class CVVideoFrameDetections(BaseModel):
     """Detections for one sampled video frame."""
 
@@ -194,4 +247,57 @@ class CVHealthResponse(BaseModel):
     loaded_models_count: int
     inference_timeout_sec: float
     max_upload_bytes: int
+    note: str
+
+
+class LiveSessionStartRequest(BaseModel):
+    camera_id: str = Field(..., min_length=1, max_length=120)
+    camera_name: str = Field(..., min_length=1, max_length=120)
+    camera_source_type: Literal["webcam", "rtsp"] = "webcam"
+    latitude: Optional[float] = Field(default=None, ge=-90.0, le=90.0)
+    longitude: Optional[float] = Field(default=None, ge=-180.0, le=180.0)
+    sampling_fps: float = Field(default=1.0, ge=0.2, le=2.0)
+    persist_mode: Literal["detections_only", "all_frames"] = "detections_only"
+
+
+class LiveSessionRead(BaseModel):
+    session_id: str
+    camera_id: str
+    camera_name: str
+    camera_source_type: str
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
+    sampling_fps: float
+    persist_mode: str
+    status: str
+    started_at: UtcDateTime
+    stopped_at: Optional[UtcDateTime] = None
+    frames_processed: int
+    detections_persisted: int
+    errors_count: int
+    avg_latency_ms: float
+    last_frame_at: Optional[UtcDateTime] = None
+    last_predicted_class: str
+    last_error: Optional[str] = None
+
+
+class LiveFrameInferResponse(CVDetectResponse):
+    session_id: Optional[str] = None
+    camera_name: Optional[str] = None
+    camera_source_type: str = "webcam"
+    persisted: bool = False
+    candidate_disclaimer: str = (
+        "AI-generated detections are candidate observations and require human verification. "
+        "They do not independently establish the presence of a fire."
+    )
+
+
+class RTSPStartRequest(BaseModel):
+    stream_id: str = Field(..., min_length=1, max_length=80)
+    rtsp_url: str = Field(..., min_length=7, max_length=500)
+
+
+class RTSPStatusResponse(BaseModel):
+    opencv_available: bool
+    active_streams: list[dict[str, str]]
     note: str

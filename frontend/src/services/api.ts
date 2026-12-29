@@ -21,7 +21,11 @@ import type {
   IncidentEvidenceLinkCreate,
   IncidentUpdatePayload,
   IngestionRun,
+  LiveFrameInferResponse,
+  LiveSessionRead,
+  LiveSessionStartPayload,
   OperatorAuditLog,
+  RTSPStatusResponse,
   SatelliteIngestPayload,
   SatelliteObservation,
   SatelliteObservationDetail,
@@ -250,5 +254,35 @@ export const amberApi = {
       throw new Error(message);
     }
     return (await response.json()) as CVImageInferenceResponse;
+  },
+  startLiveSession: (payload: LiveSessionStartPayload) =>
+    request<LiveSessionRead>('/cv/live/sessions/start', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  stopLiveSession: (sessionId: string) =>
+    request<LiveSessionRead>(`/cv/live/sessions/${encodeURIComponent(sessionId)}/stop`, {
+      method: 'POST',
+    }),
+  listLiveSessions: () => request<LiveSessionRead[]>('/cv/live/sessions'),
+  getRtspStatus: () => request<RTSPStatusResponse>('/cv/rtsp/status'),
+  inferLiveFrame: async (formData: FormData): Promise<LiveFrameInferResponse> => {
+    const response = await fetch(`${API_BASE}/cv/live/frame`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) {
+      let message = `HTTP ${response.status}`;
+      try {
+        const body = await response.json();
+        if (body?.error?.message) {
+          message = body.error.message;
+        }
+      } catch {
+        // Ignore parse error
+      }
+      throw new Error(message);
+    }
+    return (await response.json()) as LiveFrameInferResponse;
   },
 };

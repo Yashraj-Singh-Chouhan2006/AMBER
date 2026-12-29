@@ -404,3 +404,48 @@ export interface EvidenceInvestigateResponse {
   };
   assessment_disclaimer: string;
 }
+
+export interface LiveSessionStartPayload {
+  camera_id: string;
+  camera_name: string;
+  camera_source_type: 'webcam' | 'rtsp';
+  latitude?: number;
+  longitude?: number;
+  sampling_fps: number;
+  persist_mode: 'detections_only' | 'all_frames';
+}
+
+export interface LiveSessionRead {
+  session_id: string;
+  camera_id: string;
+  camera_name: string;
+  camera_source_type: string;
+  latitude: number | null;
+  longitude: number | null;
+  sampling_fps: number;
+  persist_mode: string;
+  status: string;
+  started_at: string;
+  stopped_at: string | null;
+  frames_processed: number;
+  detections_persisted: number;
+  errors_count: number;
+  avg_latency_ms: number;
+  last_frame_at: string | null;
+  last_predicted_class: string;
+  last_error: string | null;
+}
+
+export interface LiveFrameInferResponse extends CVDetectResponse {
+  session_id: string | null;
+  camera_name: string | null;
+  camera_source_type: string;
+  persisted: boolean;
+  candidate_disclaimer: string;
+}
+
+export interface RTSPStatusResponse {
+  opencv_available: boolean;
+  active_streams: { stream_id: string; redacted_url: string; status: string }[];
+  note: string;
+}
