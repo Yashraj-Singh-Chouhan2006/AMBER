@@ -211,7 +211,9 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
-        await videoRef.current.play();
+        void videoRef.current.play().catch(() => {
+          // autoPlay handles stream startup; ignore transient AbortError on srcObject swap
+        });
       }
 
       // Refresh labeled device list after permission is granted
@@ -463,6 +465,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
           <div className="relative aspect-video overflow-hidden rounded border border-[#253241] bg-[#090D13]">
             <video
               ref={videoRef}
+              autoPlay
               muted
               playsInline
               className={`h-full w-full object-contain ${monitoring ? 'block' : 'hidden'}`}
