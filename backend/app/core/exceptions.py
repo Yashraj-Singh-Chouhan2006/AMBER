@@ -4,6 +4,7 @@ import logging
 from typing import Any, Optional
 
 from fastapi import FastAPI, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -59,7 +60,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             content=_error_payload(
                 code="VALIDATION_ERROR",
                 message="Request payload or parameters failed validation.",
-                details=exc.errors(),
+                details=jsonable_encoder(exc.errors()),
             ),
         )
 
