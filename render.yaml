@@ -1,0 +1,40 @@
+# Render Blueprint for AMBER (FastAPI + Persistent SQLite/Model Disk + Static Frontend)
+# Note: Requires a Render account with persistent disk support (paid plan for Disk).
+services:
+  - type: web
+    name: amber-backend
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    disk:
+      name: amber-data
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: LOG_LEVEL
+        value: INFO
+      - key: DATABASE_URL
+        value: sqlite:////var/data/amber.db
+      - key: PROCESSED_DATA_DIR
+        value: /var/data/processed
+      - key: MODEL_CHECKPOINTS_DIR
+        value: /var/data/models/checkpoints
+      - key: INDIA_BOUNDARY_PATH
+        value: /var/data/ne_10m_admin_0_countries.geojson
+      - key: CORS_ORIGINS
+        sync: false
+      - key: FIRMS_MAP_KEY
+        sync: false
+
+  - type: web
+    name: amber-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false
