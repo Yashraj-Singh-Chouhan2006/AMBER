@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
   Filter,
+  Plus,
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
@@ -16,7 +17,13 @@ import {
 } from '../components/Primitives';
 import { StatusBadge } from '../components/StatusBadge';
 import { amberApi } from '../services/api';
-import type { AlertItem } from '../types/amber';
+import type {
+  AlertAuthorizeAction,
+  AlertItem,
+  AlertLevel,
+  Incident,
+  OperatorAuditLog,
+} from '../types/amber';
 import { formatLabel, formatUtcTimestamp } from '../utils/formatting';
 
 export function AlertsResponsePage() {
@@ -35,6 +42,22 @@ export function AlertsResponsePage() {
   const [deliveryFilter, setDeliveryFilter] = useState<string>('all');
 
   const [selectedAlert, setSelectedAlert] = useState<AlertItem | null>(null);
+  const [alertAudit, setAlertAudit] = useState<OperatorAuditLog[]>([]);
+  const [authOperatorId, setAuthOperatorId] = useState('');
+  const [authNotes, setAuthNotes] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  // Create provisional alert modal state
+  const [createOpen, setCreateOpen] = useState(false);
+  const [incidents, setIncidents] = useState<Incident[]>([]);
+  const [newIncidentId, setNewIncidentId] = useState('');
+  const [newLevel, setNewLevel] = useState<AlertLevel>('level_1_watch');
+  const [newTargetArea, setNewTargetArea] = useState('');
+  const [newMessage, setNewMessage] = useState('');
+  const [newOperatorId, setNewOperatorId] = useState('');
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -56,6 +79,94 @@ export function AlertsResponsePage() {
       active = false;
     };
   }, [limit, offset, fetchTick]);
+
+  useEffect(() => {
+    if (!selectedAlert) {
+      setAlertAudit([]);
+      setAuthError(null);
+      return;
+    }
+    let active = true;
+    amberApi
+      .getAlertAudit(selectedAlert.id)
+      .then((logs) => {
+        if (active) setAlertAudit(Array.isArray(logs) ? logs : []);
+      })
+      .catch(() => {
+        if (active) setAlertAudit([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [selectedAlert]);
+
+  const handleOpenCreate = async () => {
+    setCreateError(null);
+    setCreateOpen(true);
+    try {
+      const incList = await amberApi.getIncidents({ limit: 50 });
+      setIncidents(incList);
+      if (incList.length > 0 && !newIncidentId) {
+        setNewIncidentId(incList[0].id);
+      }
+    } catch {
+      // Non-blocking if incident list fails
+    }
+  };
+
+  const handleCreateAlert = async (e: FormEvent) => {
+    e.preventDefault();
+    setCreateError(null);
+    setCreating(true);
+    try {
+      await amberApi.createAlert(
+        {
+          incident_id: newIncidentId,
+          alert_level: newLevel,
+          target_area: newTargetArea.trim() || undefined,
+          message: newMessage.trim(),
+          operator_id: newOperatorId.trim() || undefined,
+        },
+        newOperatorId.trim() || undefined,
+      );
+      setNewMessage('');
+      setNewTargetArea('');
+      setCreateOpen(false);
+      setFetchTick((t) => t + 1);
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : 'Failed to create provisional alert');
+    } finally {
+      setCreating(false);
+    }
+  };
+
+  const handleAuthorize = async (action: AlertAuthorizeAction) => {
+    if (!selectedAlert) return;
+    setAuthError(null);
+    if (!authOperatorId.trim()) {
+      setAuthError('Operator ID is required for alert authorization.');
+      return;
+    }
+    setAuthBusy(true);
+    try {
+      const updated = await amberApi.authorizeAlert(
+        selectedAlert.id,
+        {
+          action,
+          operator_id: authOperatorId.trim(),
+          notes: authNotes.trim() || undefined,
+        },
+        authOperatorId.trim(),
+      );
+      setSelectedAlert(updated);
+      setAuthNotes('');
+      setFetchTick((t) => t + 1);
+    } catch (err) {
+      setAuthError(err instanceof Error ? err.message : 'Authorization failed');
+    } finally {
+      setAuthBusy(false);
+    }
+  };
 
   const handleRetry = useCallback(() => {
     setLoading(true);
@@ -120,9 +231,19 @@ export function AlertsResponsePage() {
             human/operator approval before dispatch. Alerts cannot be auto-approved.
           </span>
         </div>
-        <span className="font-mono text-[10px] text-[#E7A93B]">
-          Read-only view · Approval mutation API pending
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[10px] text-[#E7A93B]">
+            Internal authorization workflow · No external dispatch
+          </span>
+          <button
+            type="button"
+            onClick={() => void handleOpenCreate()}
+            className="inline-flex items-center gap-1 rounded bg-[#E7A93B] px-2.5 py-1 text-[11px] font-semibold text-[#090D13] hover:bg-[#F7D794]"
+          >
+            <Plus className="h-3 w-3" />
+            <span>New Provisional Alert</span>
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -464,8 +585,82 @@ export function AlertsResponsePage() {
               </dl>
 
               <div className="mt-3 rounded border border-[#E7A93B]/25 bg-[#2C200B]/60 p-2.5 text-[11px] text-[#F7D794]">
-                Human approval is mandatory before public alert dispatch. Approval/dispatch
-                mutation actions are disabled until backend approval endpoints are implemented.
+                Human approval is mandatory before public alert dispatch. This workflow records
+                internal operator authorization only; external channels are not integrated.
+              </div>
+
+              <div className="mt-3 space-y-2 border-t border-[#253241] pt-3">
+                <div className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  Operator Authorization
+                </div>
+                {authError && (
+                  <div className="rounded border border-[#EF6262]/40 bg-[#331216] px-2.5 py-1.5 text-[11px] text-[#FBCACA]">
+                    {authError}
+                  </div>
+                )}
+                <input
+                  value={authOperatorId}
+                  onChange={(e) => setAuthOperatorId(e.target.value)}
+                  placeholder="Operator ID (e.g. op-supervisor)"
+                  className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                />
+                <input
+                  value={authNotes}
+                  onChange={(e) => setAuthNotes(e.target.value)}
+                  placeholder="Authorization / rejection notes (optional)"
+                  className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                />
+                <div className="flex flex-wrap gap-2">
+                  {selectedAlert.approval_status === 'pending_approval' && (
+                    <>
+                      <button
+                        type="button"
+                        disabled={authBusy}
+                        onClick={() => void handleAuthorize('approve')}
+                        className="rounded bg-[#E7A93B] px-2.5 py-1.5 font-semibold text-[#090D13] hover:bg-[#F7D794] disabled:opacity-50"
+                      >
+                        Authorize Approval
+                      </button>
+                      <button
+                        type="button"
+                        disabled={authBusy}
+                        onClick={() => void handleAuthorize('reject')}
+                        className="rounded border border-[#EF6262]/50 bg-[#331216] px-2.5 py-1.5 font-semibold text-[#FBCACA] hover:bg-[#49191F] disabled:opacity-50"
+                      >
+                        Reject Alert
+                      </button>
+                    </>
+                  )}
+                  {selectedAlert.approval_status === 'approved' &&
+                    selectedAlert.delivery_status === 'not_sent' && (
+                      <button
+                        type="button"
+                        disabled={authBusy}
+                        onClick={() => void handleAuthorize('issue_internal')}
+                        className="rounded bg-[#2DD4BF] px-2.5 py-1.5 font-semibold text-[#090D13] hover:bg-[#5EEAD4] disabled:opacity-50"
+                      >
+                        Record Internal Issuance
+                      </button>
+                    )}
+                </div>
+
+                <div className="pt-2">
+                  <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                    Audit Trail ({alertAudit.length})
+                  </div>
+                  {alertAudit.length === 0 ? (
+                    <p className="text-[11px] text-[#8998A9]">No audit entries recorded.</p>
+                  ) : (
+                    <ul className="max-h-24 space-y-1 overflow-y-auto font-mono text-[10px] text-[#C5D1DE]">
+                      {alertAudit.map((entry) => (
+                        <li key={entry.id}>
+                          {formatLabel(entry.action)} by {entry.operator_id} ·{' '}
+                          {formatUtcTimestamp(entry.created_at)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
             </div>
           ) : (
@@ -482,6 +677,118 @@ export function AlertsResponsePage() {
           )}
         </div>
       </div>
+
+      {createOpen && (
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#090D13]/85 p-4">
+          <div className="w-full max-w-md rounded border border-[#334457] bg-[#141C26] p-5 text-xs shadow-2xl">
+            <div className="mb-3 flex items-center justify-between border-b border-[#253241] pb-2.5">
+              <h3 className="font-display text-sm font-semibold text-[#EDF2F7]">
+                Create Provisional Alert
+              </h3>
+              <button
+                type="button"
+                onClick={() => setCreateOpen(false)}
+                className="text-[#8998A9] hover:text-[#EDF2F7]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            {createError && (
+              <div className="mb-3 rounded border border-[#EF6262]/40 bg-[#331216] px-3 py-2 text-[#FBCACA]">
+                {createError}
+              </div>
+            )}
+            <form onSubmit={handleCreateAlert} className="space-y-3">
+              <label className="block">
+                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  Incident
+                </span>
+                <select
+                  required
+                  value={newIncidentId}
+                  onChange={(e) => setNewIncidentId(e.target.value)}
+                  className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                >
+                  {incidents.map((inc) => (
+                    <option key={inc.id} value={inc.id}>
+                      {inc.title} ({inc.incident_status})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="block">
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                    Alert Level
+                  </span>
+                  <select
+                    value={newLevel}
+                    onChange={(e) => setNewLevel(e.target.value as AlertLevel)}
+                    className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                  >
+                    <option value="level_0_info">Level 0 · Info</option>
+                    <option value="level_1_watch">Level 1 · Watch</option>
+                    <option value="level_2_verified">Level 2 · Verified</option>
+                    <option value="level_3_emergency">Level 3 · Emergency</option>
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                    Operator ID
+                  </span>
+                  <input
+                    value={newOperatorId}
+                    onChange={(e) => setNewOperatorId(e.target.value)}
+                    placeholder="e.g. op-sharma"
+                    className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                  />
+                </label>
+              </div>
+              <label className="block">
+                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  Target Area
+                </span>
+                <input
+                  value={newTargetArea}
+                  onChange={(e) => setNewTargetArea(e.target.value)}
+                  placeholder="e.g. Provisional 5 km radius around Pithampur"
+                  className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  Alert Message
+                </span>
+                <textarea
+                  required
+                  minLength={5}
+                  rows={3}
+                  value={newMessage}
+                  onChange={(e) => setNewMessage(e.target.value)}
+                  placeholder="Provisional advisory pending operator approval..."
+                  className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                />
+              </label>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setCreateOpen(false)}
+                  className="rounded border border-[#334457] bg-[#17212D] px-3 py-1.5 text-[#EDF2F7]"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creating || !newIncidentId}
+                  className="rounded bg-[#E7A93B] px-3 py-1.5 font-semibold text-[#090D13] disabled:opacity-50"
+                >
+                  {creating ? 'Creating...' : 'Create Provisional Alert'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

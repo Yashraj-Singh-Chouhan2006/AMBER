@@ -73,11 +73,20 @@ class Incident(Base):
     severity: Mapped[str] = mapped_column(String(30), nullable=False, default="medium", index=True)
     confidence: Mapped[float] = mapped_column(Float, nullable=False, default=0.5)
     incident_status: Mapped[str] = mapped_column(String(40), nullable=False, default="open", index=True)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    investigation_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     supporting_evidence: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
     is_simulated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
     alerts: Mapped[list["Alert"]] = relationship(
         "Alert", back_populates="incident", cascade="all, delete-orphan"
+    )
+    evidence_links: Mapped[list["IncidentEvidenceLink"]] = relationship(
+        "IncidentEvidenceLink",
+        back_populates="incident",
+        cascade="all, delete-orphan",
+        order_by="IncidentEvidenceLink.created_at.asc()",
     )
 
     __table_args__ = (
@@ -96,17 +105,71 @@ class Alert(Base):
     )
     alert_level: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
     message: Mapped[str] = mapped_column(Text, nullable=False)
+    target_area: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    supporting_evidence: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    created_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     approval_status: Mapped[str] = mapped_column(
         String(40), nullable=False, default="pending_approval", index=True
     )
     approved_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
     approved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    rejected_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    rejected_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    rejection_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    issued_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     delivery_status: Mapped[str] = mapped_column(String(40), nullable=False, default="not_sent")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=utc_now, index=True
     )
 
     incident: Mapped[Incident] = relationship("Incident", back_populates="alerts")
+
+
+class IncidentEvidenceLink(Base):
+    """Typed link associating an Incident with validated upstream evidence records."""
+
+    __tablename__ = "incident_evidence_links"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    incident_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("incidents.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    evidence_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    evidence_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    linked_by: Mapped[Optional[str]] = mapped_column(String(120), nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
+    )
+
+    incident: Mapped[Incident] = relationship("Incident", back_populates="evidence_links")
+
+    __table_args__ = (
+        UniqueConstraint(
+            "incident_id",
+            "evidence_type",
+            "evidence_id",
+            name="uq_incident_evidence_link",
+        ),
+    )
+
+
+class OperatorAuditLog(Base):
+    """Append-only operator action audit record for incidents and alerts."""
+
+    __tablename__ = "operator_audit_logs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    entity_type: Mapped[str] = mapped_column(String(30), nullable=False, index=True)
+    entity_id: Mapped[str] = mapped_column(String(36), nullable=False, index=True)
+    action: Mapped[str] = mapped_column(String(60), nullable=False, index=True)
+    operator_id: Mapped[str] = mapped_column(String(120), nullable=False, index=True)
+    previous_state: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    new_state: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=utc_now, index=True
+    )
 
 
 class IngestionRun(Base):
