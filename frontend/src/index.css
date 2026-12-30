@@ -1604,11 +1604,11 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(18, 17, 16, 0.78) 0%,
-    rgba(18, 17, 16, 0.22) 24%,
-    rgba(18, 17, 16, 0) 44%,
-    rgba(18, 17, 16, 0.12) 72%,
-    rgba(18, 17, 16, 0.68) 100%
+    rgba(18, 17, 16, 0.56) 0%,
+    rgba(18, 17, 16, 0.12) 26%,
+    rgba(18, 17, 16, 0) 48%,
+    rgba(18, 17, 16, 0.16) 76%,
+    rgba(18, 17, 16, 0.72) 100%
   );
 }
 
@@ -1624,17 +1624,74 @@
 
 .amber-word {
   position: absolute;
-  left: calc(18 * var(--s));
-  top: calc(448 * var(--s));
+  left: calc(36 * var(--s));
+  top: calc(365 * var(--s));
   font-family: var(--font-display);
-  font-variation-settings: "wdth" 125;
+  font-variation-settings: "wdth" 120;
   font-weight: 700;
-  font-size: calc(336 * var(--s));
+  font-size: calc(272 * var(--s));
   line-height: 0.95;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.025em;
   color: #EDE3DA;
+  text-shadow: 0 18px 48px rgba(18, 17, 16, 0.75);
   white-space: nowrap;
   user-select: none;
+}
+
+@keyframes amberEmberFloat {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-95px) scale(0.4);
+    opacity: 0;
+  }
+}
+
+@keyframes amberSatelliteOrbit {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-12px, 6px, 0);
+  }
+}
+
+@keyframes amberBeamSweep {
+  0%, 100% {
+    opacity: 0.24;
+    transform: rotate(-3deg);
+  }
+  50% {
+    opacity: 0.45;
+    transform: rotate(3deg);
+  }
+}
+
+.amber-ember-spark {
+  animation: amberEmberFloat 4.8s ease-out infinite;
+}
+
+.amber-satellite-rig {
+  animation: amberSatelliteOrbit 8s ease-in-out infinite;
+  transition: opacity 0.6s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.amber-stage.is-s2 .amber-satellite-rig {
+  opacity: 0;
+  transform: translateY(-24px);
+}
+
+.amber-scan-beam {
+  transform-origin: 50% 0%;
+  animation: amberBeamSweep 6s ease-in-out infinite;
 }
 
 .amber-word-letter {
@@ -1661,7 +1718,7 @@
   left: 0;
   bottom: 0;
   width: 100%;
-  height: calc(810 * var(--s) * 0.48);
+  height: calc(810 * var(--s) * 0.34);
   transition: transform 1.5s cubic-bezier(0.25, 1, 0.5, 1);
   will-change: transform;
 }

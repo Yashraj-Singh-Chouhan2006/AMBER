@@ -149,8 +149,87 @@ export function LandingPage({
       />
       <div className="amber-shade" aria-hidden="true" />
 
-      {/* Foreground giant AMBER wordmark behind split basalt ridge silhouettes */}
+      {/* Foreground giant AMBER wordmark + incoming amber fire glow + forest silhouettes */}
       <div className="amber-fg" aria-hidden="true">
+        {/* Orbital Satellite & Thermal Scan Cone at top detecting the approaching ember glow */}
+        <div
+          className="amber-satellite-rig pointer-events-none absolute right-[20%] top-[12%] z-10 hidden md:block"
+          style={{ width: '280px', height: '260px' }}
+        >
+          <svg viewBox="0 0 280 260" className="h-full w-full overflow-visible">
+            <defs>
+              <linearGradient id="amberScanCone" x1="0.5" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.48" />
+                <stop offset="45%" stopColor="#C5794B" stopOpacity="0.16" />
+                <stop offset="100%" stopColor="#C5794B" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {/* Subtle orbital trajectory arc */}
+            <path
+              d="M-60 44 Q130 12 330 62"
+              fill="none"
+              stroke="#EDE3DA"
+              strokeOpacity="0.18"
+              strokeWidth="1"
+              strokeDasharray="4 6"
+            />
+            {/* Sweeping infrared scan cone */}
+            <polygon
+              points="140,42 52,255 228,255"
+              fill="url(#amberScanCone)"
+              className="amber-scan-beam"
+            />
+            {/* Satellite body & solar arrays */}
+            <g transform="translate(140, 38) rotate(-14)">
+              {/* Left & right solar wings */}
+              <rect x="-46" y="-8" width="28" height="16" rx="1.5" fill="#1F1815" stroke="#C5794B" strokeWidth="1.2" />
+              <line x1="-37" y1="-8" x2="-37" y2="8" stroke="#5D3827" strokeWidth="0.9" />
+              <line x1="-27" y1="-8" x2="-27" y2="8" stroke="#5D3827" strokeWidth="0.9" />
+              <rect x="18" y="-8" width="28" height="16" rx="1.5" fill="#1F1815" stroke="#C5794B" strokeWidth="1.2" />
+              <line x1="27" y1="-8" x2="27" y2="8" stroke="#5D3827" strokeWidth="0.9" />
+              <line x1="37" y1="-8" x2="37" y2="8" stroke="#5D3827" strokeWidth="0.9" />
+              {/* Struts */}
+              <line x1="-18" y1="0" x2="-10" y2="0" stroke="#EDE3DA" strokeWidth="1.4" />
+              <line x1="10" y1="0" x2="18" y2="0" stroke="#EDE3DA" strokeWidth="1.4" />
+              {/* Bus */}
+              <rect x="-10" y="-10" width="20" height="20" rx="2" fill="#29201B" stroke="#EDE3DA" strokeWidth="1.3" />
+              {/* Thermal nadir sensor */}
+              <circle cx="0" cy="11" r="3.5" fill="#F59E0B" />
+              <circle cx="0" cy="11" r="7" fill="none" stroke="#F59E0B" strokeOpacity="0.55" strokeWidth="1" />
+            </g>
+          </svg>
+        </div>
+
+        {/* Incoming Wildfire Amber Glow on the Forest Horizon */}
+        <div
+          className="absolute inset-x-0 bottom-[14%] h-44 bg-[radial-gradient(ellipse_55%_65%_at_58%_92%,rgba(245,158,11,0.42)_0%,rgba(249,115,22,0.24)_38%,rgba(197,121,75,0.08)_68%,transparent_100%)] blur-2xl"
+        />
+
+        {/* Rising Ember Sparks indicating incoming fire */}
+        <div className="absolute inset-x-0 bottom-[18%] h-40">
+          {[
+            { left: '42%', delay: '0s', size: '3px' },
+            { left: '47%', delay: '1.2s', size: '4px' },
+            { left: '53%', delay: '0.5s', size: '3px' },
+            { left: '58%', delay: '2.1s', size: '5px' },
+            { left: '63%', delay: '1.6s', size: '3px' },
+            { left: '67%', delay: '0.9s', size: '4px' },
+            { left: '72%', delay: '2.7s', size: '3px' },
+            { left: '36%', delay: '2.4s', size: '3px' },
+          ].map((spark, i) => (
+            <span
+              key={i}
+              className="amber-ember-spark absolute bottom-0 rounded-full bg-[#F59E0B] shadow-[0_0_10px_#F97316]"
+              style={{
+                left: spark.left,
+                width: spark.size,
+                height: spark.size,
+                animationDelay: spark.delay,
+              }}
+            />
+          ))}
+        </div>
+
         <div className="amber-word">
           {HERO_LETTERS.map((letter, idx) => (
             <span
@@ -163,54 +242,70 @@ export function LandingPage({
           ))}
         </div>
 
-        {/* Left & Right foreground basalt ridges */}
+        {/* Left & Right foreground forest ridge + conifer tree silhouettes */}
         <svg
           className="amber-mound amber-mound-l"
-          viewBox="0 0 1440 390"
+          viewBox="0 0 1440 280"
           preserveAspectRatio="none"
         >
           <defs>
             <linearGradient id="ridgeGradL" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#261B15" />
-              <stop offset="28%" stopColor="#171210" />
+              <stop offset="0%" stopColor="#1E1612" />
+              <stop offset="35%" stopColor="#141110" />
               <stop offset="100%" stopColor="#121110" />
             </linearGradient>
           </defs>
           <path
-            d="M0 155 Q170 60 360 145 T720 215 T1080 135 T1440 185 L1440 390 L0 390 Z"
+            d="M0 145 Q190 105 390 148 T760 175 L1440 190 L1440 280 L0 280 Z"
             fill="url(#ridgeGradL)"
           />
+          {/* Pine / forest silhouettes along left ridge */}
           <path
-            d="M0 155 Q170 60 360 145 T720 215"
-            fill="none"
+            d="M42 142 L56 88 L70 142 Z M50 118 L66 64 L82 118 Z M115 130 L132 72 L149 130 Z M172 126 L186 80 L200 126 Z M238 134 L256 68 L274 134 Z M312 142 L327 92 L342 142 Z M428 158 L446 96 L464 158 Z M496 164 L510 114 L524 164 Z M594 170 L610 116 L626 170 Z M654 174 L668 126 L682 174 Z"
+            fill="#141110"
             stroke="#5D3827"
-            strokeWidth="1.5"
-            strokeOpacity="0.65"
+            strokeOpacity="0.45"
+            strokeWidth="1"
+          />
+          <path
+            d="M0 145 Q190 105 390 148 T760 175"
+            fill="none"
+            stroke="#C5794B"
+            strokeWidth="1.2"
+            strokeOpacity="0.45"
           />
         </svg>
 
         <svg
           className="amber-mound amber-mound-r"
-          viewBox="0 0 1440 390"
+          viewBox="0 0 1440 280"
           preserveAspectRatio="none"
         >
           <defs>
             <linearGradient id="ridgeGradR" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#241914" />
-              <stop offset="30%" stopColor="#161210" />
+              <stop offset="0%" stopColor="#1D1511" />
+              <stop offset="38%" stopColor="#141110" />
               <stop offset="100%" stopColor="#121110" />
             </linearGradient>
           </defs>
           <path
-            d="M0 190 Q240 110 480 195 T960 120 T1440 145 L1440 390 L0 390 Z"
+            d="M0 190 L700 175 Q960 125 1190 146 T1440 132 L1440 280 L0 280 Z"
             fill="url(#ridgeGradR)"
           />
+          {/* Pine / forest silhouettes along right ridge */}
           <path
-            d="M720 180 Q960 95 1200 135 T1440 145"
-            fill="none"
+            d="M748 172 L764 114 L780 172 Z M820 164 L838 98 L856 164 Z M892 154 L907 104 L922 154 Z M966 146 L985 78 L1004 146 Z M1044 144 L1060 92 L1076 144 Z M1124 148 L1143 82 L1162 148 Z M1218 144 L1234 90 L1250 144 Z M1294 138 L1313 72 L1332 138 Z M1370 134 L1385 84 L1400 134 Z"
+            fill="#141110"
             stroke="#C5794B"
-            strokeWidth="1.2"
             strokeOpacity="0.4"
+            strokeWidth="1"
+          />
+          <path
+            d="M700 175 Q960 125 1190 146 T1440 132"
+            fill="none"
+            stroke="#F59E0B"
+            strokeWidth="1.2"
+            strokeOpacity="0.42"
           />
         </svg>
       </div>
