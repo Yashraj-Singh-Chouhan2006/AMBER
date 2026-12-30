@@ -1036,62 +1036,36 @@
 /* Dashboard surfaces                                                   */
 /* ------------------------------------------------------------------ */
 
-/* Molten Obsidian & Rim-Lit Amber Bento Console (pin.it/4hTZ8CpdJ) */
+/* Architectural Obsidian & Terracotta Console (Unified with Landing Stage) */
 .dashboard-shell {
-  background:
-    radial-gradient(ellipse 68% 42% at 50% -6%, rgba(249, 115, 22, 0.18), transparent 64%),
-    radial-gradient(ellipse 46% 38% at 92% 96%, rgba(234, 88, 12, 0.14), transparent 60%),
-    #090604;
-}
-
-.dashboard-contours {
-  background-image:
-    radial-gradient(rgba(255, 166, 102, 0.08) 1px, transparent 1px),
-    radial-gradient(
-      ellipse 58% 44% at 88% 6%,
-      transparent 0 36%,
-      rgba(249, 115, 22, 0.06) 36.3% 36.7%,
-      transparent 37%
-    );
-  background-size: 24px 24px, 100% 100%;
+  background: #121110;
 }
 
 .amber-panel {
   position: relative;
-  border: 1px solid rgba(255, 146, 84, 0.24);
-  border-top-color: rgba(255, 186, 132, 0.42);
-  border-radius: 16px;
-  background:
-    radial-gradient(ellipse 75% 58% at 88% 100%, rgba(249, 115, 22, 0.16), transparent 64%),
-    linear-gradient(180deg, rgba(22, 13, 8, 0.96) 0%, rgba(10, 7, 5, 0.98) 100%);
+  border: 1px solid rgba(237, 227, 218, 0.14);
+  border-top-color: rgba(197, 121, 75, 0.48);
+  border-radius: 2px;
+  background: rgba(18, 17, 16, 0.88);
+  backdrop-filter: blur(10px);
   color: var(--color-ink);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 224, 196, 0.1),
-    0 20px 50px -32px rgba(249, 115, 22, 0.35);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .amber-panel-soft {
   position: relative;
-  border: 1px solid rgba(255, 146, 84, 0.2);
-  border-radius: 14px;
-  background:
-    radial-gradient(ellipse 70% 60% at 50% 105%, rgba(234, 88, 12, 0.12), transparent 68%),
-    rgba(14, 9, 6, 0.92);
+  border: 1px solid rgba(237, 227, 218, 0.12);
+  border-radius: 2px;
+  background: rgba(24, 19, 17, 0.85);
   color: var(--color-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 224, 196, 0.06);
-  transition:
-    border-color 0.25s ease,
-    background-color 0.25s ease,
-    box-shadow 0.25s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .amber-subpanel {
-  border: 1px solid rgba(255, 146, 84, 0.18);
-  border-radius: 12px;
-  background: rgba(12, 8, 6, 0.95);
+  border: 1px solid rgba(237, 227, 218, 0.1);
+  border-radius: 2px;
+  background: rgba(18, 17, 16, 0.92);
   color: var(--color-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 224, 196, 0.05);
 }
 
 .amber-kpi {
@@ -1103,65 +1077,59 @@
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(90deg, rgba(255, 158, 94, 0.9), rgba(249, 115, 22, 0.55), transparent);
-  opacity: 0.95;
+  height: 1px;
+  background: linear-gradient(90deg, #C5794B, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .amber-panel-interactive:hover,
   .amber-kpi:hover {
-    border-color: rgba(255, 168, 108, 0.62);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 232, 210, 0.18),
-      0 22px 48px -28px rgba(249, 115, 22, 0.52);
+    border-color: rgba(197, 121, 75, 0.65);
+    background: rgba(31, 24, 21, 0.92);
   }
 }
 
 .dashboard-shell select,
 .dashboard-shell input:not([type="checkbox"]):not([type="radio"]),
 .dashboard-shell textarea {
-  border: 1px solid rgba(255, 146, 84, 0.24);
-  border-radius: 0.65rem;
-  background-color: #0e0906;
+  border: 1px solid rgba(237, 227, 218, 0.18);
+  border-radius: 2px;
+  background-color: rgba(18, 17, 16, 0.92);
   color: var(--color-ink);
   padding: 0.48rem 0.65rem;
   font-size: 0.75rem;
   line-height: 1.25rem;
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .dashboard-shell select:hover,
 .dashboard-shell input:not([type="checkbox"]):not([type="radio"]):hover,
 .dashboard-shell textarea:hover {
-  border-color: rgba(255, 168, 108, 0.45);
-  background-color: #160e09;
+  border-color: rgba(197, 121, 75, 0.55);
+  background-color: #1F1815;
 }
 
 .dashboard-shell select:focus,
 .dashboard-shell input:not([type="checkbox"]):not([type="radio"]):focus,
 .dashboard-shell textarea:focus {
-  border-color: #f97316;
+  border-color: #C5794B;
   outline: none;
-  box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
+  box-shadow: 0 0 0 2px rgba(197, 121, 75, 0.22);
 }
 
 .dashboard-shell select option {
-  background-color: #140c08;
+  background-color: #1F1815;
   color: var(--color-ink);
 }
 
 .dashboard-shell input[type="checkbox"],
 .dashboard-shell input[type="radio"] {
-  accent-color: #f97316;
+  accent-color: #C5794B;
 }
 
 .dashboard-shell input[type="file"] {
   padding: 0.3rem;
-  color: rgba(184, 169, 157, 0.8);
+  color: rgba(184, 169, 157, 0.85);
   font-size: 0.7rem;
   cursor: pointer;
 }
@@ -1169,23 +1137,23 @@
 .dashboard-shell input[type="file"]::file-selector-button {
   margin-right: 0.7rem;
   padding: 0.42rem 0.85rem;
-  border: 1px solid rgba(255, 168, 108, 0.55);
+  border: 1px solid rgba(197, 121, 75, 0.6);
   border-radius: 999px;
-  background: linear-gradient(135deg, rgba(249, 115, 22, 0.28), rgba(194, 65, 12, 0.22));
+  background: rgba(31, 24, 21, 0.95);
   color: var(--color-ink);
   font-family: inherit;
   font-size: 0.68rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition:
-    border-color 0.25s ease,
-    background-color 0.25s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .dashboard-shell input[type="file"]::file-selector-button:hover {
-  border-color: #ff9d5c;
-  background: linear-gradient(135deg, rgba(249, 115, 22, 0.42), rgba(194, 65, 12, 0.35));
+  border-color: #C5794B;
+  background: #C5794B;
+  color: #121110;
 }
 
 .dashboard-shell input::placeholder,
@@ -1201,13 +1169,13 @@
 
 .dashboard-shell select.map-control-select {
   padding: 0.25rem 0.5rem;
-  border-radius: 0.45rem;
+  border-radius: 2px;
   font-size: 10px;
   line-height: 1.15rem;
 }
 
 .dashboard-shell table {
-  border-color: rgba(255, 146, 84, 0.16);
+  border-color: rgba(237, 227, 218, 0.12);
 }
 
 .dashboard-shell thead th {
@@ -1219,22 +1187,20 @@
 }
 
 .dashboard-shell ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 .dashboard-shell ::-webkit-scrollbar-track {
-  background: #090604;
+  background: #121110;
 }
 
 .dashboard-shell ::-webkit-scrollbar-thumb {
-  border: 2px solid #090604;
-  border-radius: 999px;
-  background: rgba(249, 115, 22, 0.28);
+  background: #382B24;
 }
 
 .dashboard-shell ::-webkit-scrollbar-thumb:hover {
-  background: rgba(249, 115, 22, 0.52);
+  background: #C5794B;
 }
 
 @keyframes dash-page-enter {

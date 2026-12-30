@@ -1,4 +1,3 @@
-import { Activity, AlertTriangle, Bell, Radio } from 'lucide-react';
 import type { DashboardSummary } from '../types/amber';
 
 interface SummaryCardsProps {
@@ -10,81 +9,64 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
     ? (summary.severity_breakdown.high ?? 0) + (summary.severity_breakdown.critical ?? 0)
     : 0;
 
-  const cards = [
+  const items = [
     {
+      index: '01',
       label: 'Active Incidents',
       value: summary ? summary.active_incidents.toLocaleString() : '—',
       subtext: summary
         ? `${summary.total_incidents.toLocaleString()} total · ${summary.simulated_incidents} simulated`
         : 'Data unavailable',
-      icon: AlertTriangle,
-      tileClass: 'border-gold/30 bg-gold/10 text-gold',
-      glowClass: 'bg-gold/20',
     },
     {
+      index: '02',
       label: 'Detection Activity',
       value: summary ? summary.total_detections.toLocaleString() : '—',
       subtext: summary
         ? `VIIRS ${(summary.source_breakdown.firms_viirs ?? 0).toLocaleString()} · CV ${summary.source_breakdown.cv_camera ?? 0} · IoT ${summary.source_breakdown.iot_sensor ?? 0}`
         : 'Data unavailable',
-      icon: Radio,
-      tileClass: 'border-coral/30 bg-coral/10 text-coral',
-      glowClass: 'bg-coral/20',
     },
     {
+      index: '03',
       label: 'Pending Alerts',
       value: summary ? summary.pending_alerts.toLocaleString() : '—',
       subtext: summary
         ? `${summary.total_alerts.toLocaleString()} total · Operator review`
         : 'Data unavailable',
-      icon: Bell,
-      tileClass: 'border-sun/25 bg-sun/10 text-sun',
-      glowClass: 'bg-sun/15',
     },
     {
+      index: '04',
       label: 'High / Critical',
       value: summary ? highCritical.toLocaleString() : '—',
       subtext: summary
         ? `${summary.severity_breakdown.critical ?? 0} Crit · ${summary.severity_breakdown.high ?? 0} High`
         : 'Data unavailable',
-      icon: Activity,
-      tileClass: 'border-crimson/30 bg-crimson/10 text-crimson',
-      glowClass: 'bg-crimson/20',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      {cards.map((card) => {
-        const Icon = card.icon;
-        return (
-          <div
-            key={card.label}
-            className="amber-panel amber-kpi amber-panel-interactive group"
-          >
-            <span
-              aria-hidden="true"
-              className={`pointer-events-none absolute -bottom-10 -right-8 h-24 w-24 rounded-full opacity-50 blur-2xl transition-opacity duration-500 group-hover:opacity-90 ${card.glowClass}`}
-            />
-            <div className="relative flex items-center justify-between gap-3">
-              <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-ink-faint">
-                {card.label}
-              </span>
-              <span
-                className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-[translate,scale] duration-500 ease-out-expo group-hover:-translate-y-0.5 group-hover:scale-105 ${card.tileClass}`}
-              >
-                <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={1.9} />
-              </span>
+    <div className="grid grid-cols-1 divide-y divide-[#EDE3DA]/12 border border-[#EDE3DA]/14 bg-[#121110]/85 backdrop-blur-md sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x">
+      {items.map((item) => (
+        <div
+          key={item.label}
+          className="group relative flex items-start gap-4 px-5 py-4 transition-colors hover:bg-[#1F1815]/75"
+        >
+          <span className="font-display text-3xl font-light leading-none text-[#C5794B] tabular-nums">
+            {item.index}
+          </span>
+          <div className="min-w-0 flex-1 border-l border-[#EDE3DA]/20 pl-4">
+            <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#847469]">
+              {item.label}
             </div>
-            <div className="relative mt-2.5 font-display text-[1.9rem] font-semibold leading-none tracking-[-0.02em] text-ink tabular-nums">
-              {card.value}
+            <div className="font-display mt-1.5 text-2xl font-semibold leading-none tracking-[-0.02em] text-[#EDE3DA] tabular-nums">
+              {item.value}
             </div>
-            <div className="relative mt-2 font-mono text-[10.5px] leading-4 text-ink-muted tabular-nums">
-              {card.subtext}
+            <div className="mt-1.5 font-mono text-[10.5px] leading-4 text-[#B8A99D] tabular-nums">
+              {item.subtext}
             </div>
           </div>
-        );
-      })}
+        </div>
+      ))}
     </div>
   );
 }

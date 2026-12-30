@@ -32,14 +32,20 @@ export function DashboardLayout({
   error,
   children,
 }: DashboardLayoutProps) {
-  const isHealthy = health?.status === 'ok';
-
   return (
-    <div className="dashboard-shell relative flex min-h-screen flex-col text-ink lg:flex-row">
+    <div className="dashboard-shell relative flex min-h-screen flex-col text-ink">
+      {/* Subtle Smoldering Forest Atmospheric Backdrop */}
       <div
         aria-hidden="true"
-        className="dashboard-contours pointer-events-none fixed inset-0 z-0"
-      />
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <img
+          src="/images/amber-s2-plate.jpg"
+          alt=""
+          className="h-full w-full object-cover opacity-[0.14] saturate-75"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#121110]/80 via-[#121110]/70 to-[#121110]/95" />
+      </div>
 
       <Sidebar
         activePage={activePage}
@@ -48,67 +54,51 @@ export function DashboardLayout({
         onRefresh={onRefresh}
         loading={loading}
       />
+
       <main className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-[#F97316]/20 bg-[#090604]/90 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-7 lg:py-3.5">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F97316]/60 to-transparent"
-          />
-          <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3">
-            <h1 className="font-display text-lg font-semibold leading-tight tracking-[-0.015em] text-ink sm:text-xl">
-              {PAGE_TITLES[activePage]}
-            </h1>
-            <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-faint sm:text-[10px]">
-              India Wildfire & Thermal Intelligence
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] ${
-                isHealthy
-                  ? 'border-mint/30 bg-mint/[0.08] text-mint'
-                  : 'border-crimson/30 bg-crimson/[0.08] text-crimson'
-              }`}
-            >
-              <span
-                aria-hidden="true"
-                className={`dash-live-dot h-1.5 w-1.5 rounded-full ${
-                  isHealthy
-                    ? 'bg-mint shadow-[0_0_8px_rgba(118,215,190,0.85)]'
-                    : 'bg-crimson shadow-[0_0_8px_rgba(255,77,109,0.85)]'
-                }`}
-              />
-              DB: {isHealthy ? 'healthy' : 'offline'}
-            </span>
-            <div className="rounded-full border border-[#FF9E5E]/45 bg-[radial-gradient(ellipse_at_50%_100%,rgba(249,115,22,0.22),rgba(18,11,7,0.92))] px-2.5 py-1 font-mono text-[10px] font-medium text-[#FFBA84] shadow-[inset_0_1px_0_rgba(255,224,196,0.12)]">
-              Phase 1 · Satellite Intelligence
+        {/* Editorial Page Title Strip */}
+        <header className="border-b border-[#EDE3DA]/12 bg-[#121110]/45 backdrop-blur-sm">
+          <div className="mx-auto flex max-w-[1680px] flex-wrap items-end justify-between gap-4 px-5 py-4 lg:px-8">
+            <div>
+              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#C5794B]">
+                India Wildfire &amp; Thermal Intelligence
+              </span>
+              <h1 className="font-display mt-1 text-2xl font-semibold uppercase leading-tight tracking-[-0.01em] text-[#EDE3DA] sm:text-[1.75rem]">
+                {PAGE_TITLES[activePage]}
+              </h1>
+            </div>
+
+            <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#847469]">
+              <span className="border border-[#5D3827] bg-[#1F1815]/90 px-3 py-1 text-[#C5794B]">
+                Phase 1 · Satellite Intelligence
+              </span>
             </div>
           </div>
         </header>
 
-        <div className="mx-auto w-full max-w-[1600px] flex-1 space-y-4 p-4 sm:p-5 lg:p-6 xl:p-7">
+        <div className="mx-auto w-full max-w-[1680px] flex-1 space-y-5 p-5 lg:p-8">
           {error && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-crimson/35 bg-[linear-gradient(135deg,rgba(255,77,109,0.14),rgba(255,107,94,0.05))] px-4 py-3 text-xs text-[#ffd9da] shadow-[0_18px_44px_-30px_rgba(255,77,109,0.6)]"
+              className="flex flex-wrap items-center justify-between gap-3 border border-crimson/40 bg-[#1F1212]/90 px-4 py-3 text-xs text-[#ffd9da]"
             >
               <span className="flex items-start gap-2">
                 <span
                   aria-hidden="true"
-                  className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson shadow-[0_0_8px_rgba(255,77,109,0.85)]"
+                  className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson"
                 />
                 <span>Backend connection error: {error}</span>
               </span>
               <button
                 type="button"
                 onClick={onRefresh}
-                className="rounded-full border border-crimson/40 bg-white/[0.04] px-3 py-1 font-medium text-ink transition-[background-color,border-color,translate] duration-300 ease-out-expo hover:-translate-y-0.5 hover:border-crimson/70 hover:bg-crimson/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
+                className="border border-crimson/40 bg-[#121110] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition hover:border-crimson/80"
               >
                 Retry
               </button>
             </div>
           )}
-          <div key={activePage} className="dashboard-page-enter space-y-4">
+          <div key={activePage} className="dashboard-page-enter space-y-5">
             {children}
           </div>
         </div>
