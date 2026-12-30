@@ -2,39 +2,40 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  --color-canvas: #110817;
-  --color-chrome: #190D24;
-  --color-surface: #22122F;
-  --color-surface-raised: #2D183B;
-  --color-line: #43264F;
-  --color-line-strong: #6A3B63;
-  --color-ink: #FFF1E2;
-  --color-ink-muted: #D9BAC0;
-  --color-ink-faint: #A78399;
+  /* AMBER Thermal Infrared & Basalt Palette */
+  --color-canvas: #0A0908;
+  --color-chrome: #12100E;
+  --color-surface: #181411;
+  --color-surface-raised: #211B16;
+  --color-line: #2F261E;
+  --color-line-strong: #4A3A2B;
+  --color-ink: #FBF5EE;
+  --color-ink-muted: #CBBBA8;
+  --color-ink-faint: #8F7E6D;
 
-  --color-accent: #FF6B5E;
-  --color-accent-bright: #FFB07C;
-  --color-sensor: #FF4F8B;
-  --color-ember: #E7A93B;
-  --color-ember-soft: #FFCB9B;
-  --color-critical: #FF4D6D;
-  --color-positive: #76D7BE;
+  --color-accent: #F97316;
+  --color-accent-bright: #FDBA74;
+  --color-sensor: #FB7185;
+  --color-ember: #F59E0B;
+  --color-ember-soft: #FDE68A;
+  --color-critical: #EF4444;
+  --color-positive: #34D399;
 
-  --color-sun: #FFE3A3;
-  --color-peach: #FFB07C;
-  --color-coral: #FF6B5E;
-  --color-rose: #FF4F8B;
-  --color-crimson: #FF4D6D;
-  --color-gold: #E7A93B;
-  --color-mint: #76D7BE;
-  --color-periwinkle: #A8B6FF;
-  --color-orchid: #D79BFF;
-  --color-indigo: #1E1640;
-  --color-violet: #3C1C50;
-  --color-ridge-far: #5C2A68;
-  --color-ridge-mid: #3C1C50;
-  --color-ridge-near: #251233;
-  --color-ridge-front: #160C20;
+  --color-sun: #FDE68A;
+  --color-peach: #FDBA74;
+  --color-coral: #F97316;
+  --color-rose: #FB7185;
+  --color-crimson: #EF4444;
+  --color-gold: #F59E0B;
+  --color-mint: #34D399;
+  --color-periwinkle: #94A3B8;
+  --color-orchid: #FBBF24;
+  --color-indigo: #181411;
+  --color-violet: #2A2018;
+  --color-ridge-far: #3D2B1F;
+  --color-ridge-mid: #2A1D15;
+  --color-ridge-near: #1A130E;
+  --color-ridge-front: #0E0B09;
 
   --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -63,6 +64,11 @@
   body {
     overflow-x: clip;
     background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(245, 158, 11, 0.065), transparent 70%),
+      linear-gradient(to right, rgba(47, 38, 30, 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(47, 38, 30, 0.22) 1px, transparent 1px);
+    background-size: 100% 100%, 32px 32px, 32px 32px;
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
@@ -1060,18 +1066,19 @@
 
 .amber-panel {
   position: relative;
-  border: 1px solid #253241;
+  border: 1px solid #2F261E;
+  border-top-color: #4A3A2B;
   border-radius: 6px;
-  background: #101720;
+  background: linear-gradient(180deg, rgba(28, 22, 18, 0.96) 0%, rgba(18, 15, 12, 0.98) 100%);
   color: var(--color-ink);
   transition: border-color 0.2s ease;
 }
 
 .amber-panel-soft {
   position: relative;
-  border: 1px solid #1e293b;
+  border: 1px solid #2F261E;
   border-radius: 6px;
-  background: #0d131a;
+  background: rgba(18, 16, 14, 0.88);
   color: var(--color-ink);
   transition:
     border-color 0.2s ease,
@@ -1079,9 +1086,9 @@
 }
 
 .amber-subpanel {
-  border: 1px solid #1e293b;
+  border: 1px solid #2F261E;
   border-radius: 4px;
-  background: #090d13;
+  background: #0E0C0A;
   color: var(--color-ink);
 }
 
@@ -1094,15 +1101,15 @@
   content: "";
   position: absolute;
   inset: 0 0 auto 0;
-  height: 1px;
-  background: rgba(231, 169, 59, 0.35);
-  opacity: 0.55;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.7), rgba(249, 115, 22, 0.45), transparent);
+  opacity: 0.85;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .amber-panel-interactive:hover,
   .amber-kpi:hover {
-    border-color: #3b4d63;
+    border-color: #5C4632;
   }
 }
 
