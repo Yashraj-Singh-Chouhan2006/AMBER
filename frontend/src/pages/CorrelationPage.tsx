@@ -299,7 +299,7 @@ export function CorrelationPage() {
                 {selectedDetail.timeline.map((item, idx) => (
                   <div
                     key={idx}
-                    className="amber-subpanel relative p-2.5 before:absolute before:-left-[1.15rem] before:top-4 before:h-2 before:w-2 before:rounded-full before:border-2 before:border-[#190d24] before:bg-gold"
+                    className="amber-subpanel relative p-2.5 before:absolute before:-left-[1.15rem] before:top-4 before:h-2 before:w-2 before:rounded-full before:border-2 before:border-[#121110] before:bg-gold"
                   >
                     <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wide">
                       {item.source_type === 'firms_viirs' ? (

@@ -616,7 +616,7 @@ export function SatelliteIntelligencePage({
 
       {/* 5. Ingestion History Table */}
       <div className="amber-panel overflow-hidden">
-        <div className="flex items-center justify-between gap-3 border-b border-line/60 bg-[#1b0e29]/70 px-4 py-3">
+        <div className="flex items-center justify-between gap-3 border-b border-[#382B24] bg-[#181311]/90 px-4 py-3">
           <h2 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
             Ingestion History
           </h2>

@@ -76,7 +76,7 @@ describe('App Navigation (All 7 Pages)', () => {
       expect(screen.getByRole('heading', { name: 'Overview' })).toBeInTheDocument();
       expect(screen.getByText('Active Incidents')).toBeInTheDocument();
     });
-    expect(screen.getByRole('button', { name: /Overview/i })).toHaveClass('text-[#E7A93B]');
+    expect(screen.getByRole('button', { name: /Overview/i })).toHaveClass('border-[#C5794B]/45');
 
     // 2. Incident Monitoring
     fireEvent.click(screen.getByRole('button', { name: /Incident Monitoring/i }));
@@ -87,7 +87,7 @@ describe('App Navigation (All 7 Pages)', () => {
       expect(screen.getByText('Operational & Satellite Filters')).toBeInTheDocument();
     });
     expect(screen.getByRole('button', { name: /Incident Monitoring/i })).toHaveClass(
-      'text-[#E7A93B]',
+      'border-[#C5794B]/45',
     );
 
     // 3. Satellite Intelligence
@@ -132,7 +132,7 @@ describe('App Navigation (All 7 Pages)', () => {
         screen.getByRole('button', { name: /Event Provenance & Camera Sources/i }),
       ).toBeInTheDocument();
     });
-    expect(screen.getByRole('button', { name: 'CV Detection' })).toHaveClass('text-[#E7A93B]');
+    expect(screen.getByRole('button', { name: 'CV Detection' })).toHaveClass('border-[#C5794B]/45');
 
     // 7. Evidence Correlation
     fireEvent.click(screen.getByRole('button', { name: 'Evidence Correlation' }));
@@ -146,7 +146,7 @@ describe('App Navigation (All 7 Pages)', () => {
       ).toBeInTheDocument();
     });
     expect(screen.getByRole('button', { name: 'Evidence Correlation' })).toHaveClass(
-      'text-[#E7A93B]',
+      'border-[#C5794B]/45',
     );
 
     vi.restoreAllMocks();

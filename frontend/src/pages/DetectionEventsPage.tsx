@@ -364,7 +364,7 @@ export function DetectionEventsPage() {
             />
           ) : (
             <div className="amber-panel overflow-hidden">
-              <div className="flex items-center justify-between gap-3 border-b border-line/60 bg-[#1b0e29]/70 px-4 py-3">
+              <div className="flex items-center justify-between gap-3 border-b border-[#382B24] bg-[#181311]/90 px-4 py-3">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-orchid/30 bg-orchid/10 text-orchid">
                     <Radio aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />

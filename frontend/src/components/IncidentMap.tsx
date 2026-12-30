@@ -527,7 +527,7 @@ export function IncidentMap({
 
   return (
     <div className="amber-panel overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 bg-[#1b0e29]/75 px-4 py-2.5 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#382B24] bg-[#181311]/90 px-4 py-2.5 text-xs">
         <div className="flex items-center gap-2.5">
           <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-gold/25 bg-gold/10 text-gold">
             <Layers aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />

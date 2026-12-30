@@ -239,7 +239,7 @@ export function CreateIncidentModal({
                   type="checkbox"
                   checked={isSimulated}
                   onChange={(e) => setIsSimulated(e.target.checked)}
-                  className="rounded border-line-strong bg-[#110817]"
+                  className="rounded border-line-strong bg-[#121110]"
                 />
                 <span>Mark as simulated / demonstration record</span>
               </label>
