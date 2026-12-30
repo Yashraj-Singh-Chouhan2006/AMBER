@@ -192,11 +192,11 @@ export function IncidentInvestigationPanel({
   return (
     <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
       {/* Left: Unified Evidence Investigation */}
-      <section className="rounded border border-[#253241] bg-[#141C26] p-4 text-xs">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#253241] pb-2.5">
+      <section className="rounded border border-[#382B24] bg-[#181311] p-4 text-xs">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#382B24] pb-2.5">
           <div className="flex items-center gap-2">
-            <ClipboardList className="h-4 w-4 text-[#E7A93B]" />
-            <h3 className="font-display text-sm font-semibold text-[#EDF2F7]">
+            <ClipboardList className="h-4 w-4 text-[#C5794B]" />
+            <h3 className="font-display text-sm font-semibold text-[#EDE3DA]">
               Unified Evidence Investigation
             </h3>
           </div>
@@ -205,7 +205,7 @@ export function IncidentInvestigationPanel({
               type="button"
               onClick={() => void loadEvidence()}
               disabled={evidenceLoading}
-              className="inline-flex items-center gap-1 rounded border border-[#334457] bg-[#17212D] px-2.5 py-1 text-[11px] text-[#8998A9] hover:text-[#EDF2F7]"
+              className="inline-flex items-center gap-1 rounded border border-[#5D3827] bg-[#1F1815] px-2.5 py-1 text-[11px] text-[#B8A99D] hover:text-[#EDE3DA]"
             >
               <RefreshCw className={`h-3 w-3 ${evidenceLoading ? 'animate-spin' : ''}`} />
               <span>Refresh</span>
@@ -222,7 +222,7 @@ export function IncidentInvestigationPanel({
           </div>
         </div>
 
-        <div className="mb-3 rounded border border-[#E7A93B]/30 bg-[#2C200B]/50 px-3 py-2 text-[11px] text-[#F7D794]">
+        <div className="mb-3 rounded border border-[#C5794B]/30 bg-[#2C200B]/50 px-3 py-2 text-[11px] text-[#FDBA74]">
           {evidence?.assessment_disclaimer ??
             'Satellite thermal anomalies, camera candidate detections, and spatial-temporal correlations are independent evidence sources. Raw confidence and association scores are uncalibrated heuristics, not confirmed wildfires.'}
         </div>
@@ -235,8 +235,8 @@ export function IncidentInvestigationPanel({
 
         <div className="space-y-3">
           {/* Satellite Observations */}
-          <div className="rounded border border-[#253241] bg-[#090D13] p-2.5">
-            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+          <div className="rounded border border-[#382B24] bg-[#121110] p-2.5">
+            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               <span>Satellite Thermal Anomalies (VIIRS)</span>
               <span>{evidence?.counts.satellite_observations ?? 0}</span>
             </div>
@@ -249,19 +249,19 @@ export function IncidentInvestigationPanel({
                       key={obs.id}
                       type="button"
                       onClick={() => toggleEvidenceSelection('satellite_observation', obs.id)}
-                      className="flex w-full items-center justify-between rounded border border-[#253241] bg-[#101720] px-2 py-1.5 text-left hover:border-[#334457]"
+                      className="flex w-full items-center justify-between rounded border border-[#382B24] bg-[#101720] px-2 py-1.5 text-left hover:border-[#5D3827]"
                     >
-                      <span className="flex items-center gap-1.5 text-[#EDF2F7]">
+                      <span className="flex items-center gap-1.5 text-[#EDE3DA]">
                         {checked ? (
-                          <CheckSquare className="h-3.5 w-3.5 text-[#E7A93B]" />
+                          <CheckSquare className="h-3.5 w-3.5 text-[#C5794B]" />
                         ) : (
-                          <Square className="h-3.5 w-3.5 text-[#8998A9]" />
+                          <Square className="h-3.5 w-3.5 text-[#B8A99D]" />
                         )}
                         <span className="font-mono">
                           {obs.satellite} · {obs.latitude.toFixed(3)}, {obs.longitude.toFixed(3)} · FRP {obs.frp.toFixed(1)} MW ({obs.raw_confidence})
                         </span>
                       </span>
-                      <span className="font-mono text-[10px] text-[#8998A9]">
+                      <span className="font-mono text-[10px] text-[#B8A99D]">
                         {formatUtcTimestamp(obs.acquired_at)}
                       </span>
                     </button>
@@ -269,13 +269,13 @@ export function IncidentInvestigationPanel({
                 })}
               </div>
             ) : (
-              <p className="text-[11px] text-[#8998A9]">No satellite observations available.</p>
+              <p className="text-[11px] text-[#B8A99D]">No satellite observations available.</p>
             )}
           </div>
 
           {/* Camera Detections */}
-          <div className="rounded border border-[#253241] bg-[#090D13] p-2.5">
-            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+          <div className="rounded border border-[#382B24] bg-[#121110] p-2.5">
+            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               <span>Camera Candidate Detections (YOLO11s)</span>
               <span>{evidence?.counts.camera_detections ?? 0}</span>
             </div>
@@ -288,19 +288,19 @@ export function IncidentInvestigationPanel({
                       key={cam.id}
                       type="button"
                       onClick={() => toggleEvidenceSelection('camera_detection', cam.id)}
-                      className="flex w-full items-center justify-between rounded border border-[#253241] bg-[#101720] px-2 py-1.5 text-left hover:border-[#334457]"
+                      className="flex w-full items-center justify-between rounded border border-[#382B24] bg-[#101720] px-2 py-1.5 text-left hover:border-[#5D3827]"
                     >
-                      <span className="flex items-center gap-1.5 text-[#EDF2F7]">
+                      <span className="flex items-center gap-1.5 text-[#EDE3DA]">
                         {checked ? (
-                          <CheckSquare className="h-3.5 w-3.5 text-[#E7A93B]" />
+                          <CheckSquare className="h-3.5 w-3.5 text-[#C5794B]" />
                         ) : (
-                          <Square className="h-3.5 w-3.5 text-[#8998A9]" />
+                          <Square className="h-3.5 w-3.5 text-[#B8A99D]" />
                         )}
                         <span className="font-mono">
                           {cam.camera_id ?? 'camera'} · {cam.predicted_class} (raw {cam.raw_confidence.toFixed(2)})
                         </span>
                       </span>
-                      <span className="font-mono text-[10px] text-[#8998A9]">
+                      <span className="font-mono text-[10px] text-[#B8A99D]">
                         {formatUtcTimestamp(cam.processed_at)}
                       </span>
                     </button>
@@ -308,13 +308,13 @@ export function IncidentInvestigationPanel({
                 })}
               </div>
             ) : (
-              <p className="text-[11px] text-[#8998A9]">No camera detections available.</p>
+              <p className="text-[11px] text-[#B8A99D]">No camera detections available.</p>
             )}
           </div>
 
           {/* Evidence Correlations */}
-          <div className="rounded border border-[#253241] bg-[#090D13] p-2.5">
-            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+          <div className="rounded border border-[#382B24] bg-[#121110] p-2.5">
+            <div className="mb-1.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               <span>Spatial-Temporal Correlations</span>
               <span>{evidence?.counts.evidence_correlations ?? 0}</span>
             </div>
@@ -327,13 +327,13 @@ export function IncidentInvestigationPanel({
                       key={corr.id}
                       type="button"
                       onClick={() => toggleEvidenceSelection('evidence_correlation', corr.id)}
-                      className="flex w-full items-center justify-between rounded border border-[#253241] bg-[#101720] px-2 py-1.5 text-left hover:border-[#334457]"
+                      className="flex w-full items-center justify-between rounded border border-[#382B24] bg-[#101720] px-2 py-1.5 text-left hover:border-[#5D3827]"
                     >
-                      <span className="flex items-center gap-1.5 text-[#EDF2F7]">
+                      <span className="flex items-center gap-1.5 text-[#EDE3DA]">
                         {checked ? (
-                          <CheckSquare className="h-3.5 w-3.5 text-[#E7A93B]" />
+                          <CheckSquare className="h-3.5 w-3.5 text-[#C5794B]" />
                         ) : (
-                          <Square className="h-3.5 w-3.5 text-[#8998A9]" />
+                          <Square className="h-3.5 w-3.5 text-[#B8A99D]" />
                         )}
                         <span className="font-mono">
                           {corr.distance_km.toFixed(2)} km · {corr.time_delta_minutes.toFixed(0)} min · score {corr.association_score.toFixed(2)}
@@ -344,7 +344,7 @@ export function IncidentInvestigationPanel({
                 })}
               </div>
             ) : (
-              <p className="text-[11px] text-[#8998A9]">
+              <p className="text-[11px] text-[#B8A99D]">
                 No spatial-temporal correlations available.
               </p>
             )}
@@ -353,11 +353,11 @@ export function IncidentInvestigationPanel({
       </section>
 
       {/* Right: Incident Lifecycle & Audit Inspector */}
-      <section className="rounded border border-[#253241] bg-[#141C26] p-4 text-xs">
-        <div className="mb-3 flex items-center justify-between border-b border-[#253241] pb-2.5">
+      <section className="rounded border border-[#382B24] bg-[#181311] p-4 text-xs">
+        <div className="mb-3 flex items-center justify-between border-b border-[#382B24] pb-2.5">
           <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-[#E7A93B]" />
-            <h3 className="font-display text-sm font-semibold text-[#EDF2F7]">
+            <ShieldAlert className="h-4 w-4 text-[#C5794B]" />
+            <h3 className="font-display text-sm font-semibold text-[#EDE3DA]">
               Incident Lifecycle & Audit Inspector
             </h3>
           </div>
@@ -370,13 +370,13 @@ export function IncidentInvestigationPanel({
         </div>
 
         {!selectedIncidentId ? (
-          <p className="text-[11px] leading-relaxed text-[#8998A9]">
+          <p className="text-[11px] leading-relaxed text-[#B8A99D]">
             Select an incident from the table or map above to review its linked evidence,
             transition its lifecycle status, record investigation notes, and inspect the
             append-only operator audit trail.
           </p>
         ) : detailLoading ? (
-          <p className="text-[11px] text-[#8998A9]">Loading incident details...</p>
+          <p className="text-[11px] text-[#B8A99D]">Loading incident details...</p>
         ) : detailError || !detail ? (
           <div className="rounded border border-[#EF6262]/40 bg-[#331216] px-3 py-2 text-[11px] text-[#FBCACA]">
             {detailError ?? 'Incident details unavailable.'}
@@ -384,8 +384,8 @@ export function IncidentInvestigationPanel({
         ) : (
           <div className="space-y-3">
             <div>
-              <div className="font-semibold text-[#EDF2F7]">{detail.title}</div>
-              <div className="mt-0.5 font-mono text-[10px] text-[#8998A9]">
+              <div className="font-semibold text-[#EDE3DA]">{detail.title}</div>
+              <div className="mt-0.5 font-mono text-[10px] text-[#B8A99D]">
                 ID: {detail.id} · Created by: {detail.created_by ?? 'unspecified'}
               </div>
               {detail.description && (
@@ -406,25 +406,25 @@ export function IncidentInvestigationPanel({
 
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <label className="flex flex-col gap-1">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                   Operator ID (Dev Mode)
                 </span>
                 <input
                   value={operatorId}
                   onChange={(e) => setOperatorId(e.target.value)}
                   placeholder="e.g. op-sharma"
-                  className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                  className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA] focus:border-[#C5794B] focus:outline-none"
                 />
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                   Lifecycle Status
                 </span>
                 <select
                   value={nextStatus}
                   onChange={(e) => setNextStatus(e.target.value as IncidentStatus)}
-                  className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                  className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA] focus:border-[#C5794B] focus:outline-none"
                 >
                   <option value={detail.incident_status}>
                     {formatLabel(detail.incident_status)} (Current)
@@ -438,13 +438,13 @@ export function IncidentInvestigationPanel({
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                   Severity
                 </span>
                 <select
                   value={nextSeverity}
                   onChange={(e) => setNextSeverity(e.target.value as SeverityLevel)}
-                  className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                  className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA] focus:border-[#C5794B] focus:outline-none"
                 >
                   <option value="low">Low</option>
                   <option value="medium">Medium</option>
@@ -454,13 +454,13 @@ export function IncidentInvestigationPanel({
               </label>
 
               <label className="flex flex-col gap-1">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                   Verification
                 </span>
                 <select
                   value={nextVerification}
                   onChange={(e) => setNextVerification(e.target.value as VerificationStatus)}
-                  className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                  className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA] focus:border-[#C5794B] focus:outline-none"
                 >
                   <option value="unverified">Unverified</option>
                   <option value="pending">Pending</option>
@@ -471,7 +471,7 @@ export function IncidentInvestigationPanel({
             </div>
 
             <label className="flex flex-col gap-1">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                 Investigation Notes
               </span>
               <textarea
@@ -479,7 +479,7 @@ export function IncidentInvestigationPanel({
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 placeholder="Document evidence assessment and operator rationale..."
-                className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA] focus:border-[#C5794B] focus:outline-none"
               />
             </label>
 
@@ -488,7 +488,7 @@ export function IncidentInvestigationPanel({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleUpdateIncident()}
-                className="rounded bg-[#E7A93B] px-3 py-1.5 font-semibold text-[#090D13] hover:bg-[#F7D794] disabled:opacity-50"
+                className="rounded bg-[#C5794B] px-3 py-1.5 font-semibold text-[#121110] hover:bg-[#FDBA74] disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save Operator Update'}
               </button>
@@ -497,21 +497,21 @@ export function IncidentInvestigationPanel({
                   type="button"
                   disabled={saving}
                   onClick={() => void handleLinkSelectedToIncident()}
-                  className="inline-flex items-center gap-1 rounded border border-[#334457] bg-[#17212D] px-3 py-1.5 text-[#EDF2F7] hover:border-[#E7A93B]"
+                  className="inline-flex items-center gap-1 rounded border border-[#5D3827] bg-[#1F1815] px-3 py-1.5 text-[#EDE3DA] hover:border-[#C5794B]"
                 >
-                  <Link2 className="h-3.5 w-3.5 text-[#E7A93B]" />
+                  <Link2 className="h-3.5 w-3.5 text-[#C5794B]" />
                   <span>Link {selectedLinks.length} Selected Evidence</span>
                 </button>
               )}
             </div>
 
             <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
-              <div className="rounded border border-[#253241] bg-[#090D13] p-2.5">
-                <div className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+              <div className="rounded border border-[#382B24] bg-[#121110] p-2.5">
+                <div className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                   Linked Evidence ({detail.evidence_links.length})
                 </div>
                 {detail.evidence_links.length === 0 ? (
-                  <p className="text-[11px] text-[#8998A9]">No linked evidence yet.</p>
+                  <p className="text-[11px] text-[#B8A99D]">No linked evidence yet.</p>
                 ) : (
                   <ul className="max-h-28 space-y-1 overflow-y-auto font-mono text-[10px] text-[#C5D1DE]">
                     {detail.evidence_links.map((link) => (
@@ -523,12 +523,12 @@ export function IncidentInvestigationPanel({
                 )}
               </div>
 
-              <div className="rounded border border-[#253241] bg-[#090D13] p-2.5">
-                <div className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+              <div className="rounded border border-[#382B24] bg-[#121110] p-2.5">
+                <div className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                   Audit Trail ({detail.audit_logs.length})
                 </div>
                 {detail.audit_logs.length === 0 ? (
-                  <p className="text-[11px] text-[#8998A9]">No audit entries yet.</p>
+                  <p className="text-[11px] text-[#B8A99D]">No audit entries yet.</p>
                 ) : (
                   <ul className="max-h-28 space-y-1 overflow-y-auto font-mono text-[10px] text-[#C5D1DE]">
                     {detail.audit_logs.map((log) => (

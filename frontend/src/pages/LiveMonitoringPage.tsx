@@ -270,21 +270,21 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
       case 'candidate_fire':
         return { label: 'Candidate Fire Detection', cls: 'border-[#EF6262]/60 bg-[#331216] text-[#FBCACA]' };
       case 'candidate_smoke':
-        return { label: 'Candidate Smoke Detection', cls: 'border-[#E7A93B]/60 bg-[#2C200B] text-[#F7D794]' };
+        return { label: 'Candidate Smoke Detection', cls: 'border-[#C5794B]/60 bg-[#2C200B] text-[#FDBA74]' };
       case 'inference_failure':
         return { label: 'Inference Failure', cls: 'border-[#EF6262]/60 bg-[#331216] text-[#FBCACA]' };
       case 'no_detection':
         return { label: 'No Detection (Monitoring)', cls: 'border-[#2DD4BF]/50 bg-[#0D2E2A] text-[#99F6E4]' };
       default:
-        return { label: 'Camera Disconnected', cls: 'border-[#334457] bg-[#17212D] text-[#8998A9]' };
+        return { label: 'Camera Disconnected', cls: 'border-[#5D3827] bg-[#1F1815] text-[#B8A99D]' };
     }
   })();
 
   return (
     <div data-testid="live-monitoring-page" className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E7A93B]/35 bg-[#2C200B]/70 px-4 py-2.5 text-xs text-[#F7D794]">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#C5794B]/35 bg-[#2C200B]/70 px-4 py-2.5 text-xs text-[#FDBA74]">
         <div className="flex items-center gap-2">
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#E7A93B]" />
+          <AlertTriangle className="h-4 w-4 shrink-0 text-[#C5794B]" />
           <span>
             AI-generated detections are candidate observations and require human verification.
             They do not independently establish the presence of a fire.
@@ -305,10 +305,10 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
       )}
 
       {/* Camera Configuration & Controls */}
-      <div className="rounded border border-[#253241] bg-[#141C26] p-4 text-xs">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#253241] pb-2.5">
-          <div className="flex items-center gap-2 font-display text-sm font-semibold text-[#EDF2F7]">
-            <Video className="h-4 w-4 text-[#E7A93B]" />
+      <div className="rounded border border-[#382B24] bg-[#181311] p-4 text-xs">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#382B24] pb-2.5">
+          <div className="flex items-center gap-2 font-display text-sm font-semibold text-[#EDE3DA]">
+            <Video className="h-4 w-4 text-[#C5794B]" />
             <span>Live Webcam & Continuous Inference Controls</span>
           </div>
           <div className="flex items-center gap-2">
@@ -316,7 +316,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
               <button
                 type="button"
                 onClick={() => void handleStartMonitoring()}
-                className="inline-flex items-center gap-1.5 rounded bg-[#E7A93B] px-3 py-1.5 font-semibold text-[#090D13] hover:bg-[#F7D794]"
+                className="inline-flex items-center gap-1.5 rounded bg-[#C5794B] px-3 py-1.5 font-semibold text-[#121110] hover:bg-[#FDBA74]"
               >
                 <Play className="h-3.5 w-3.5" />
                 <span>Start Monitoring</span>
@@ -336,14 +336,14 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               Camera Device
             </span>
             <select
               value={selectedDeviceId}
               disabled={monitoring}
               onChange={(e) => setSelectedDeviceId(e.target.value)}
-              className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+              className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA]"
             >
               {devices.length === 0 ? (
                 <option value="">Default Browser Camera</option>
@@ -358,38 +358,38 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               Camera ID
             </span>
             <input
               value={cameraId}
               disabled={monitoring}
               onChange={(e) => setCameraId(e.target.value)}
-              className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+              className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA]"
             />
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               Camera Name
             </span>
             <input
               value={cameraName}
               disabled={monitoring}
               onChange={(e) => setCameraName(e.target.value)}
-              className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+              className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA]"
             />
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               Sampling Rate (FPS)
             </span>
             <select
               value={samplingFps}
               disabled={monitoring}
               onChange={(e) => setSamplingFps(Number(e.target.value))}
-              className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 font-mono text-[#EDF2F7]"
+              className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 font-mono text-[#EDE3DA]"
             >
               <option value={0.5}>0.5 FPS (every 2s)</option>
               <option value={1}>1.0 FPS (every 1s)</option>
@@ -398,7 +398,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               Latitude (Optional, Manual)
             </span>
             <input
@@ -408,12 +408,12 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
               value={latitude}
               disabled={monitoring}
               onChange={(e) => setLatitude(e.target.value)}
-              className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 font-mono text-[#EDF2F7]"
+              className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 font-mono text-[#EDE3DA]"
             />
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               Longitude (Optional, Manual)
             </span>
             <input
@@ -423,12 +423,12 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
               value={longitude}
               disabled={monitoring}
               onChange={(e) => setLongitude(e.target.value)}
-              className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 font-mono text-[#EDF2F7]"
+              className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 font-mono text-[#EDE3DA]"
             />
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
               DB Persistence Policy
             </span>
             <select
@@ -437,7 +437,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
               onChange={(e) =>
                 setPersistMode(e.target.value as 'detections_only' | 'all_frames')
               }
-              className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+              className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA]"
             >
               <option value="detections_only">Persist fire/smoke detections only</option>
               <option value="all_frames">Persist all sampled frames</option>
@@ -445,7 +445,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
           </label>
 
           <div className="flex flex-col justify-end">
-            <div className="rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 font-mono text-[10px] text-[#8998A9]">
+            <div className="rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 font-mono text-[10px] text-[#B8A99D]">
               RTSP Adapter: {rtspStatus?.opencv_available ? 'Ready' : 'OpenCV not installed'}
             </div>
           </div>
@@ -454,15 +454,15 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
 
       {/* Preview + Captured Frame Overlay + Telemetry */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-          <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#8998A9]">
+        <div className="rounded border border-[#382B24] bg-[#181311] p-4">
+          <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#B8A99D]">
             <span className="flex items-center gap-1.5">
-              <Camera className="h-3.5 w-3.5 text-[#E7A93B]" />
+              <Camera className="h-3.5 w-3.5 text-[#C5794B]" />
               Live Camera Preview
             </span>
             <span>{monitoring ? 'ACTIVE' : 'IDLE'}</span>
           </div>
-          <div className="relative aspect-video overflow-hidden rounded border border-[#253241] bg-[#090D13]">
+          <div className="relative aspect-video overflow-hidden rounded border border-[#382B24] bg-[#121110]">
             <video
               ref={videoRef}
               autoPlay
@@ -471,7 +471,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
               className={`h-full w-full object-contain ${monitoring ? 'block' : 'hidden'}`}
             />
             {!monitoring && (
-              <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-[#8998A9]">
+              <div className="flex h-full flex-col items-center justify-center gap-2 text-xs text-[#B8A99D]">
                 <CameraOff className="h-6 w-6" />
                 <span>Click &quot;Start Monitoring&quot; to activate webcam</span>
               </div>
@@ -480,15 +480,15 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
           <canvas ref={captureCanvasRef} className="hidden" />
         </div>
 
-        <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-          <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#8998A9]">
+        <div className="rounded border border-[#382B24] bg-[#181311] p-4">
+          <div className="mb-2 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[#B8A99D]">
             <span className="flex items-center gap-1.5">
-              <Radio className="h-3.5 w-3.5 text-[#E7A93B]" />
+              <Radio className="h-3.5 w-3.5 text-[#C5794B]" />
               Latest Captured Frame & Overlay
             </span>
             <span>{framesSent} frames</span>
           </div>
-          <div className="relative aspect-video overflow-hidden rounded border border-[#253241] bg-[#090D13]">
+          <div className="relative aspect-video overflow-hidden rounded border border-[#382B24] bg-[#121110]">
             {capturedPreviewUrl ? (
               <>
                 <img
@@ -504,7 +504,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
                   >
                     {latestFrame.detections.map((box, idx) => {
                       const [x1, y1, x2, y2] = box.bbox_norm;
-                      const stroke = box.label === 'fire' ? '#EF6262' : '#E7A93B';
+                      const stroke = box.label === 'fire' ? '#EF6262' : '#C5794B';
                       return (
                         <g key={idx}>
                           <rect
@@ -523,7 +523,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
                 )}
               </>
             ) : (
-              <div className="flex h-full items-center justify-center text-xs text-[#8998A9]">
+              <div className="flex h-full items-center justify-center text-xs text-[#B8A99D]">
                 No sampled frame yet
               </div>
             )}
@@ -531,47 +531,47 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
         </div>
 
         {/* Live Telemetry */}
-        <div className="rounded border border-[#253241] bg-[#141C26] p-4 text-xs">
-          <div className="mb-3 border-b border-[#253241] pb-2 font-mono text-[11px] uppercase tracking-wider text-[#EDF2F7]">
+        <div className="rounded border border-[#382B24] bg-[#181311] p-4 text-xs">
+          <div className="mb-3 border-b border-[#382B24] pb-2 font-mono text-[11px] uppercase tracking-wider text-[#EDE3DA]">
             Live Inference Telemetry
           </div>
           <dl className="grid grid-cols-2 gap-3 text-[11px]">
             <div>
-              <dt className="font-mono text-[10px] uppercase text-[#8998A9]">Predicted Class</dt>
-              <dd className="mt-0.5 font-mono font-semibold text-[#EDF2F7]">
+              <dt className="font-mono text-[10px] uppercase text-[#B8A99D]">Predicted Class</dt>
+              <dd className="mt-0.5 font-mono font-semibold text-[#EDE3DA]">
                 {latestFrame?.predicted_class ?? '—'}
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] uppercase text-[#8998A9]">
+              <dt className="font-mono text-[10px] uppercase text-[#B8A99D]">
                 Raw Confidence (Uncalibrated)
               </dt>
-              <dd className="mt-0.5 font-mono text-[#E7A93B]">
+              <dd className="mt-0.5 font-mono text-[#C5794B]">
                 {latestFrame ? latestFrame.raw_confidence.toFixed(4) : '—'}
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] uppercase text-[#8998A9]">Inference Latency</dt>
-              <dd className="mt-0.5 font-mono text-[#EDF2F7]">
+              <dt className="font-mono text-[10px] uppercase text-[#B8A99D]">Inference Latency</dt>
+              <dd className="mt-0.5 font-mono text-[#EDE3DA]">
                 {latestFrame ? `${latestFrame.inference_duration_ms.toFixed(1)} ms` : '—'}
               </dd>
             </div>
             <div>
-              <dt className="font-mono text-[10px] uppercase text-[#8998A9]">Model Version</dt>
-              <dd className="mt-0.5 font-mono text-[#EDF2F7]">
+              <dt className="font-mono text-[10px] uppercase text-[#B8A99D]">Model Version</dt>
+              <dd className="mt-0.5 font-mono text-[#EDE3DA]">
                 {latestFrame ? `${latestFrame.model_name} (${latestFrame.model_version})` : '—'}
               </dd>
             </div>
             <div className="col-span-2">
-              <dt className="font-mono text-[10px] uppercase text-[#8998A9]">
+              <dt className="font-mono text-[10px] uppercase text-[#B8A99D]">
                 Detection Timestamp (UTC)
               </dt>
-              <dd className="mt-0.5 font-mono text-[#8998A9]">
+              <dd className="mt-0.5 font-mono text-[#B8A99D]">
                 {latestFrame ? formatUtcTimestamp(latestFrame.processed_at) : '—'}
               </dd>
             </div>
             {session && (
-              <div className="col-span-2 rounded border border-[#253241] bg-[#090D13] p-2 font-mono text-[10px] text-[#8998A9]">
+              <div className="col-span-2 rounded border border-[#382B24] bg-[#121110] p-2 font-mono text-[10px] text-[#B8A99D]">
                 Session {session.session_id.slice(0, 8)} · Status: {session.status}
               </div>
             )}
@@ -580,16 +580,16 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
       </div>
 
       {/* Recent Persisted Camera Detections */}
-      <div className="rounded border border-[#253241] bg-[#141C26] p-4 text-xs">
-        <div className="mb-2.5 font-display text-sm font-semibold text-[#EDF2F7]">
+      <div className="rounded border border-[#382B24] bg-[#181311] p-4 text-xs">
+        <div className="mb-2.5 font-display text-sm font-semibold text-[#EDE3DA]">
           Recent Persisted Camera Detections ({recentHistory.length})
         </div>
         {recentHistory.length === 0 ? (
-          <p className="text-[11px] text-[#8998A9]">No persisted camera detections yet.</p>
+          <p className="text-[11px] text-[#B8A99D]">No persisted camera detections yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[11px]">
-              <thead className="border-b border-[#253241] font-mono text-[10px] uppercase text-[#8998A9]">
+              <thead className="border-b border-[#382B24] font-mono text-[10px] uppercase text-[#B8A99D]">
                 <tr>
                   <th className="py-2 pr-3">Camera</th>
                   <th className="py-2 pr-3">Class</th>
@@ -599,7 +599,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
                   <th className="py-2">Processed (UTC)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#253241] font-mono text-[#EDF2F7]">
+              <tbody className="divide-y divide-[#382B24] font-mono text-[#EDE3DA]">
                 {recentHistory.slice(0, 10).map((item) => (
                   <tr key={item.id}>
                     <td className="py-2 pr-3">{item.camera_id ?? '—'}</td>
@@ -611,7 +611,7 @@ export function LiveMonitoringPage({ onRefreshDashboard }: LiveMonitoringPagePro
                         ? `${item.latitude.toFixed(4)}, ${item.longitude.toFixed(4)}`
                         : 'Not provided'}
                     </td>
-                    <td className="py-2 text-[#8998A9]">{formatUtcTimestamp(item.processed_at)}</td>
+                    <td className="py-2 text-[#B8A99D]">{formatUtcTimestamp(item.processed_at)}</td>
                   </tr>
                 ))}
               </tbody>

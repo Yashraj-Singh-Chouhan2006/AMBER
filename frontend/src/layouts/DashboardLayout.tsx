@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Sidebar, type NavPage } from '../components/Sidebar';
 import type { HealthStatus } from '../types/amber';
 
@@ -32,19 +32,97 @@ export function DashboardLayout({
   error,
   children,
 }: DashboardLayoutProps) {
+  const backdropRef = useRef<HTMLImageElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  // Subtle scroll-linked parallax on the smoldering forest backdrop (only when scrollable)
+  useEffect(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) return;
+
+    let rafId = 0;
+    const updateParallax = () => {
+      rafId = 0;
+      if (!backdropRef.current) return;
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight,
+      );
+      if (maxScroll <= 8) {
+        backdropRef.current.style.transform = 'scale(1.06) translate3d(0, 0, 0)';
+        return;
+      }
+      const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      const shiftY = -(progress * 36);
+      backdropRef.current.style.transform = `scale(1.06) translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
+    };
+
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(updateParallax);
+    };
+
+    updateParallax();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [activePage]);
+
+  // Scroll-triggered reveal for below-the-fold panels (falls back to visible if IntersectionObserver unavailable)
+  useEffect(() => {
+    const root = contentRef.current;
+    if (!root) return;
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || typeof IntersectionObserver === 'undefined') return;
+
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('.amber-panel'));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('amber-scroll-pending');
+            entry.target.classList.add('amber-scroll-visible');
+            observer.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' },
+    );
+
+    for (const panel of panels) {
+      const rect = panel.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.92) {
+        panel.classList.add('amber-scroll-pending');
+        observer.observe(panel);
+      }
+    }
+
+    return () => observer.disconnect();
+  }, [activePage]);
+
   return (
     <div className="dashboard-shell relative flex min-h-screen flex-col text-ink">
-      {/* Subtle Smoldering Forest Atmospheric Backdrop */}
+      {/* Subtle Smoldering Forest Atmospheric Backdrop with Scroll Parallax */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       >
         <img
+          ref={backdropRef}
           src="/images/amber-s2-plate.jpg"
           alt=""
-          className="h-full w-full object-cover opacity-[0.14] saturate-75"
+          className="h-full w-full object-cover opacity-[0.18] saturate-110 transition-transform duration-150 ease-out"
+          style={{ transform: 'scale(1.06) translate3d(0, 0, 0)' }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#121110]/80 via-[#121110]/70 to-[#121110]/95" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_15%,rgba(197,121,75,0.12),transparent_65%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#121110]/75 via-[#121110]/65 to-[#121110]/94" />
       </div>
 
       <Sidebar
@@ -76,7 +154,10 @@ export function DashboardLayout({
           </div>
         </header>
 
-        <div className="mx-auto w-full max-w-[1680px] flex-1 space-y-5 p-5 lg:p-8">
+        <div
+          ref={contentRef}
+          className="mx-auto w-full max-w-[1680px] flex-1 space-y-5 p-5 lg:p-8"
+        >
           {error && (
             <div
               role="alert"

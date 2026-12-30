@@ -712,16 +712,16 @@ export function AlertsResponsePage() {
       </div>
 
       {createOpen && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#090D13]/85 p-4">
-          <div className="w-full max-w-md rounded border border-[#334457] bg-[#141C26] p-5 text-xs shadow-2xl">
-            <div className="mb-3 flex items-center justify-between border-b border-[#253241] pb-2.5">
-              <h3 className="font-display text-sm font-semibold text-[#EDF2F7]">
+        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#121110]/85 p-4">
+          <div className="w-full max-w-md rounded border border-[#5D3827] bg-[#181311] p-5 text-xs shadow-2xl">
+            <div className="mb-3 flex items-center justify-between border-b border-[#382B24] pb-2.5">
+              <h3 className="font-display text-sm font-semibold text-[#EDE3DA]">
                 Create Provisional Alert
               </h3>
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="text-[#8998A9] hover:text-[#EDF2F7]"
+                className="text-[#B8A99D] hover:text-[#EDE3DA]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -733,14 +733,14 @@ export function AlertsResponsePage() {
             )}
             <form onSubmit={handleCreateAlert} className="space-y-3">
               <label className="block">
-                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                   Incident
                 </span>
                 <select
                   required
                   value={newIncidentId}
                   onChange={(e) => setNewIncidentId(e.target.value)}
-                  className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                  className="w-full rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA]"
                 >
                   {incidents.map((inc) => (
                     <option key={inc.id} value={inc.id}>
@@ -751,13 +751,13 @@ export function AlertsResponsePage() {
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                     Alert Level
                   </span>
                   <select
                     value={newLevel}
                     onChange={(e) => setNewLevel(e.target.value as AlertLevel)}
-                    className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                    className="w-full rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA]"
                   >
                     <option value="level_0_info">Level 0 · Info</option>
                     <option value="level_1_watch">Level 1 · Watch</option>
@@ -766,30 +766,30 @@ export function AlertsResponsePage() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                     Operator ID
                   </span>
                   <input
                     value={newOperatorId}
                     onChange={(e) => setNewOperatorId(e.target.value)}
                     placeholder="e.g. op-sharma"
-                    className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                    className="w-full rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA]"
                   />
                 </label>
               </div>
               <label className="block">
-                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                   Target Area
                 </span>
                 <input
                   value={newTargetArea}
                   onChange={(e) => setNewTargetArea(e.target.value)}
                   placeholder="e.g. Provisional 5 km radius around Pithampur"
-                  className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                  className="w-full rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA]"
                 />
               </label>
               <label className="block">
-                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                <span className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#B8A99D]">
                   Alert Message
                 </span>
                 <textarea
@@ -799,21 +799,21 @@ export function AlertsResponsePage() {
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder="Provisional advisory pending operator approval..."
-                  className="w-full rounded border border-[#253241] bg-[#090D13] px-2.5 py-1.5 text-[#EDF2F7]"
+                  className="w-full rounded border border-[#382B24] bg-[#121110] px-2.5 py-1.5 text-[#EDE3DA]"
                 />
               </label>
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="rounded border border-[#334457] bg-[#17212D] px-3 py-1.5 text-[#EDF2F7]"
+                  className="rounded border border-[#5D3827] bg-[#1F1815] px-3 py-1.5 text-[#EDE3DA]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={creating || !newIncidentId}
-                  className="rounded bg-[#E7A93B] px-3 py-1.5 font-semibold text-[#090D13] disabled:opacity-50"
+                  className="rounded bg-[#C5794B] px-3 py-1.5 font-semibold text-[#121110] disabled:opacity-50"
                 >
                   {creating ? 'Creating...' : 'Create Provisional Alert'}
                 </button>
