@@ -182,7 +182,7 @@ export function SatelliteIntelligencePage({
     try {
       const res = await amberApi.ingestLiveFirmsConstellation(1);
       setIngestFeedback(
-        `Live VIIRS (NOAA-21/20/SNPP): downloaded ${res.total_downloaded}, ingested ${res.total_ingested} new (${res.total_india} India, ${res.total_duplicates} duplicates).`,
+        `Live FIRMS (NOAA-21/20/SNPP/MODIS): downloaded ${res.total_downloaded}, ingested ${res.total_ingested} new (${res.total_india} India, ${res.total_duplicates} duplicates).`,
       );
       await onRefreshDashboard();
     } catch (err) {
@@ -208,7 +208,7 @@ export function SatelliteIntelligencePage({
           onClick={() => void handleLiveViirsFetch()}
           className="rounded bg-[#E7A93B] px-2.5 py-1 font-semibold text-[#090D13] hover:bg-[#F7D794] disabled:opacity-50"
         >
-          {liveIngesting ? 'Fetching Live VIIRS...' : 'Fetch Live VIIRS (NOAA-21/20/SNPP)'}
+          {liveIngesting ? 'Fetching Live FIRMS...' : 'Fetch Live FIRMS (VIIRS + MODIS)'}
         </button>
       </div>
 
