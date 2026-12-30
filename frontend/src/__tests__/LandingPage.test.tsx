@@ -17,25 +17,27 @@ function renderLandingPage() {
 }
 
 describe('LandingPage', () => {
-  it('renders the AMBER hero, 4 numbered capability strips, and project creators', () => {
+  it('renders the hero headline, 4 numbered capability strips, and project creators', () => {
     renderLandingPage();
 
-    expect(screen.getByRole('heading', { level: 1, name: 'AMBER' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Orbital Thermal/i }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText(/AI-Powered Real-Time Multi-Source Fire Detection & Early Warning System/i),
     ).toBeInTheDocument();
 
-    for (const title of [
-      'Satellite Intelligence',
-      'Vision Detection',
-      'Evidence Correlation',
-      'Incident Governance',
+    for (const label of [
+      'NASA FIRMS',
+      'YOLO11s ONNX',
+      'Spatial-Temporal',
+      'Operator Audit',
     ]) {
-      expect(screen.getByText(title)).toBeInTheDocument();
+      expect(screen.getAllByText(new RegExp(label, 'i')).length).toBeGreaterThan(0);
     }
 
     expect(
-      screen.getByText(/Evidence-First Wildfire Intelligence/i),
+      screen.getByText(/Evidence-First/i),
     ).toBeInTheDocument();
 
     expect(screen.getByText('Yashraj Singh Chouhan')).toBeInTheDocument();
@@ -54,14 +56,14 @@ describe('LandingPage', () => {
     expect(stageOne).toHaveAttribute('aria-hidden', 'false');
     expect(stageTwo).toHaveAttribute('aria-hidden', 'true');
 
-    fireEvent.click(screen.getAllByRole('button', { name: /Project & Creators/i })[0]);
+    fireEvent.click(screen.getByRole('button', { name: /Project & Creators/i }));
     expect(stageOne).toHaveAttribute('aria-hidden', 'true');
     expect(stageTwo).toHaveAttribute('aria-hidden', 'false');
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Overview/i }));
     expect(stageOne).toHaveAttribute('aria-hidden', 'false');
 
-    fireEvent.click(screen.getByRole('button', { name: /01.*Satellite Intelligence/i }));
+    fireEvent.click(screen.getByRole('button', { name: /01.*NASA FIRMS/i }));
     expect(onOpenDashboardPage).toHaveBeenCalledWith('satellite');
 
     fireEvent.click(screen.getByRole('button', { name: /Launch Dashboard/i }));

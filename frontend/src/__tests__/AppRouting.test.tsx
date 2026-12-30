@@ -64,7 +64,7 @@ describe('App routing', () => {
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'AMBER' }),
+      screen.getByRole('heading', { level: 1, name: /Orbital Thermal/i }),
     ).toBeInTheDocument();
     expect(amberApi.getHealth).not.toHaveBeenCalled();
 
@@ -119,7 +119,9 @@ describe('App routing', () => {
 
     await waitFor(() => {
       expect(window.location.pathname).toBe('/');
-      expect(screen.getByRole('heading', { level: 1, name: 'AMBER' })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 1, name: /Orbital Thermal/i }),
+      ).toBeInTheDocument();
     });
   });
 });

@@ -1,14 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  Camera,
-  Flame,
-  GitMerge,
-  Satellite,
-  ShieldCheck,
-} from 'lucide-react';
 import type { NavPage } from '../components/Sidebar';
 
 interface LandingPageProps {
@@ -18,46 +8,42 @@ interface LandingPageProps {
 
 interface CapabilityStrip {
   index: string;
-  title: string;
-  subtitle: string;
+  line1: string;
+  line2: string;
   page: NavPage;
-  icon: typeof Satellite;
 }
 
 interface CreatorProfile {
   name: string;
   enrollmentId: string;
-  focus: string;
+  role: string;
+  bgPosition: string;
 }
 
 const CAPABILITY_STRIPS: CapabilityStrip[] = [
   {
     index: '01',
-    title: 'Satellite Intelligence',
-    subtitle: 'NASA FIRMS VIIRS & MODIS thermal anomalies with India polygon filtering.',
+    line1: 'NASA FIRMS',
+    line2: 'VIIRS & MODIS',
     page: 'satellite',
-    icon: Satellite,
   },
   {
     index: '02',
-    title: 'Vision Detection',
-    subtitle: 'YOLO11s ONNX fire & smoke inference on uploaded frames and live cameras.',
+    line1: 'YOLO11s ONNX',
+    line2: 'Fire & Smoke',
     page: 'live',
-    icon: Camera,
   },
   {
     index: '03',
-    title: 'Evidence Correlation',
-    subtitle: 'Spatial-temporal association linking orbital hotspots with visual detections.',
+    line1: 'Spatial-Temporal',
+    line2: 'Correlation',
     page: 'correlation',
-    icon: GitMerge,
   },
   {
     index: '04',
-    title: 'Incident Governance',
-    subtitle: 'Operator-verified incidents, append-only audit trails, and authorized alerts.',
+    line1: 'Operator Audit',
+    line2: '& Alerts',
     page: 'monitoring',
-    icon: ShieldCheck,
   },
 ];
 
@@ -65,28 +51,38 @@ const CREATORS: CreatorProfile[] = [
   {
     name: 'Yashraj Singh Chouhan',
     enrollmentId: '0818CL241231',
-    focus: 'System Architecture, Geospatial Pipeline & Operations UI',
+    role: 'Architecture & Geospatial UI',
+    bgPosition: '0% 0%',
   },
   {
     name: 'Yashwin Sisodiya',
     enrollmentId: '0818CL241232',
-    focus: 'Computer Vision Training, ONNX Inference & Calibration',
+    role: 'YOLO11s & ONNX Inference',
+    bgPosition: '100% 0%',
   },
   {
     name: 'Tanishk Varma',
     enrollmentId: '0818CL241206',
-    focus: 'Evidence Correlation, Incident Lifecycle & Validation',
+    role: 'Correlation & Governance',
+    bgPosition: '0% 100%',
   },
 ];
 
 const HERO_LETTERS = ['A', 'M', 'B', 'E', 'R'];
+const LETTER_DELAYS_MS = [0, 100, 270, 200, 350];
 
 export function LandingPage({
   onLaunchDashboard,
   onOpenDashboardPage,
 }: LandingPageProps) {
+  const [loaded, setLoaded] = useState(false);
   const [activeStage, setActiveStage] = useState<0 | 1>(0);
   const wheelLockRef = useRef(0);
+
+  useEffect(() => {
+    const raf = requestAnimationFrame(() => setLoaded(true));
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   const goToStage = useCallback((stage: 0 | 1) => {
     setActiveStage(stage);
@@ -95,25 +91,30 @@ export function LandingPage({
   useEffect(() => {
     const handleWheel = (event: WheelEvent) => {
       const now = Date.now();
-      if (now - wheelLockRef.current < 550) return;
-      if (Math.abs(event.deltaY) < 28) return;
+      if (now - wheelLockRef.current < 650) return;
+      if (Math.abs(event.deltaY) < 12) return;
 
       if (event.deltaY > 0 && activeStage === 0) {
         wheelLockRef.current = now;
         setActiveStage(1);
       } else if (event.deltaY < 0 && activeStage === 1) {
-        const stageTwoEl = document.getElementById('amber-stage-two');
-        if (!stageTwoEl || stageTwoEl.scrollTop <= 4) {
-          wheelLockRef.current = now;
-          setActiveStage(0);
-        }
+        wheelLockRef.current = now;
+        setActiveStage(0);
       }
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowDown' && activeStage === 0) {
+      if (
+        (event.key === 'ArrowDown' || event.key === 'PageDown') &&
+        activeStage === 0
+      ) {
+        event.preventDefault();
         setActiveStage(1);
-      } else if (event.key === 'ArrowUp' && activeStage === 1) {
+      } else if (
+        (event.key === 'ArrowUp' || event.key === 'PageUp') &&
+        activeStage === 1
+      ) {
+        event.preventDefault();
         setActiveStage(0);
       }
     };
@@ -127,374 +128,341 @@ export function LandingPage({
   }, [activeStage]);
 
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-[#121110] text-[#EDE3DA] selection:bg-[#C5794B]/30 selection:text-[#EDE3DA]">
-      <a
-        href="#amber-stage-one"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#C5794B] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#121110]"
-      >
-        Skip to content
-      </a>
+    <main
+      className={`amber-stage ${loaded ? 'is-loaded' : ''} ${
+        activeStage === 1 ? 'is-s2' : ''
+      }`}
+      aria-live="polite"
+    >
+      {/* Full-bleed atmospheric backdrop plates */}
+      <img
+        className="amber-plate amber-plate-h1"
+        src="/images/amber-hero-plate.jpg"
+        alt=""
+        decoding="async"
+      />
+      <img
+        className="amber-plate amber-plate-s2"
+        src="/images/amber-s2-plate.jpg"
+        alt=""
+        decoding="async"
+      />
+      <div className="amber-shade" aria-hidden="true" />
 
-      {/* Atmospheric Obsidian & Ember Backdrop */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <div className="ember-glow-drift absolute -top-32 left-1/2 h-[34rem] w-[62rem] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(197,121,75,0.22)_0%,rgba(93,56,39,0.12)_42%,transparent_72%)] blur-3xl" />
-        <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#121110] via-[#121110]/85 to-transparent" />
-        <div
-          className="absolute inset-0 opacity-[0.18]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #382B24 1px, transparent 1px), linear-gradient(to bottom, #382B24 1px, transparent 1px)',
-            backgroundSize: '48px 48px',
-          }}
-        />
+      {/* Foreground giant AMBER wordmark behind split basalt ridge silhouettes */}
+      <div className="amber-fg" aria-hidden="true">
+        <div className="amber-word">
+          {HERO_LETTERS.map((letter, idx) => (
+            <span
+              key={letter}
+              className="amber-word-letter"
+              style={{ transitionDelay: `${420 + LETTER_DELAYS_MS[idx]}ms` }}
+            >
+              {letter}
+            </span>
+          ))}
+        </div>
+
+        {/* Left & Right foreground basalt ridges */}
+        <svg
+          className="amber-mound amber-mound-l"
+          viewBox="0 0 1440 390"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="ridgeGradL" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#261B15" />
+              <stop offset="28%" stopColor="#171210" />
+              <stop offset="100%" stopColor="#121110" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 155 Q170 60 360 145 T720 215 T1080 135 T1440 185 L1440 390 L0 390 Z"
+            fill="url(#ridgeGradL)"
+          />
+          <path
+            d="M0 155 Q170 60 360 145 T720 215"
+            fill="none"
+            stroke="#5D3827"
+            strokeWidth="1.5"
+            strokeOpacity="0.65"
+          />
+        </svg>
+
+        <svg
+          className="amber-mound amber-mound-r"
+          viewBox="0 0 1440 390"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <linearGradient id="ridgeGradR" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#241914" />
+              <stop offset="30%" stopColor="#161210" />
+              <stop offset="100%" stopColor="#121110" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0 190 Q240 110 480 195 T960 120 T1440 145 L1440 390 L0 390 Z"
+            fill="url(#ridgeGradR)"
+          />
+          <path
+            d="M720 180 Q960 95 1200 135 T1440 145"
+            fill="none"
+            stroke="#C5794B"
+            strokeWidth="1.2"
+            strokeOpacity="0.4"
+          />
+        </svg>
       </div>
 
       {/* Top Navigation */}
-      <header className="relative z-30 border-b border-[#382B24]/80 bg-[#121110]/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#5D3827] bg-[#1F1815] text-[#C5794B]">
-              <Flame className="h-4 w-4" />
-            </span>
-            <div>
-              <span className="font-display text-sm font-bold tracking-[0.22em] text-[#EDE3DA]">
-                AMBER
-              </span>
-              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#847469]">
-                India Fire Intelligence
-              </span>
-            </div>
-          </div>
-
-          <nav
-            aria-label="Landing stage navigation"
-            className="hidden items-center gap-2 md:flex"
-          >
-            <button
-              type="button"
-              onClick={() => goToStage(0)}
-              className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition ${
-                activeStage === 0
-                  ? 'border border-[#C5794B]/70 bg-[#5D3827]/40 text-[#EDE3DA]'
-                  : 'border border-transparent text-[#B8A99D] hover:border-[#382B24] hover:text-[#EDE3DA]'
-              }`}
-            >
-              01 · Overview
-            </button>
-            <button
-              type="button"
-              onClick={() => goToStage(1)}
-              className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition ${
-                activeStage === 1
-                  ? 'border border-[#C5794B]/70 bg-[#5D3827]/40 text-[#EDE3DA]'
-                  : 'border border-transparent text-[#B8A99D] hover:border-[#382B24] hover:text-[#EDE3DA]'
-              }`}
-            >
-              02 · Project &amp; Creators
-            </button>
-          </nav>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={onLaunchDashboard}
-              className="inline-flex items-center gap-2 rounded-full border border-[#C5794B]/80 bg-[#C5794B] px-5 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#121110] transition hover:bg-[#E29B6F] focus:outline-none focus:ring-2 focus:ring-[#C5794B]"
-            >
-              Launch Dashboard
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Two-Stage Motion Viewport */}
-      <main className="relative z-20 h-[calc(100vh-73px)] w-full">
-        {/* STAGE 1: EMBERS HERO */}
-        <section
-          id="amber-stage-one"
-          aria-hidden={activeStage !== 0}
-          className={`absolute inset-0 flex flex-col justify-between px-6 py-8 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] md:py-10 ${
-            activeStage === 0
-              ? 'pointer-events-auto translate-y-0 opacity-100'
-              : 'pointer-events-none -translate-y-12 opacity-0'
-          }`}
+      <header className="amber-nav">
+        <button
+          type="button"
+          onClick={() => goToStage(0)}
+          aria-label="AMBER home"
+          className="flex items-center gap-3 text-left"
         >
-          <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-center">
-            <div className="ember-fade-up mb-5 flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#5D3827] bg-[#1F1815] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#C5794B]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#C5794B]" />
-                Minor Project · Multi-Source Early Warning
-              </span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#847469]">
-                WGS 84 · India Region
-              </span>
-            </div>
+          <svg
+            className="h-11 w-11 text-[#EDE3DA]"
+            viewBox="0 0 56 56"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            aria-hidden="true"
+          >
+            <circle cx="28" cy="28" r="25" />
+            <circle
+              cx="28"
+              cy="28"
+              r="20"
+              strokeWidth="0.8"
+              strokeDasharray="1.5 3"
+              strokeOpacity="0.7"
+            />
+            <path
+              d="M28 13c4 6 8.5 9 8.5 15.5a8.5 8.5 0 0 1-17 0c0-3.8 1.8-5.8 3.8-7.6 0 2.8 1 4.8 2.8 5.6-.9-4.8 0-8.6 1.9-13.5Z"
+              fill="#C5794B"
+              stroke="none"
+            />
+            <path d="M18 41h20" strokeLinecap="round" strokeOpacity="0.75" />
+          </svg>
+        </button>
 
-            {/* Staggered Letter-by-Letter AMBER Wordmark */}
-            <h1
-              aria-label="AMBER"
-              className="font-display flex flex-wrap items-baseline gap-x-2 text-[clamp(3.75rem,13vw,9.5rem)] font-black leading-[0.88] tracking-[-0.04em] text-[#EDE3DA] sm:gap-x-4"
-            >
-              {HERO_LETTERS.map((letter, index) => (
-                <span
-                  key={letter}
-                  className="ember-letter"
-                  style={{ animationDelay: `${index * 75}ms` }}
-                >
-                  {letter}
-                </span>
-              ))}
-            </h1>
-
-            <div
-              className="ember-fade-up mt-6 grid gap-6 md:grid-cols-[1.35fr_0.65fr] md:items-end"
-              style={{ animationDelay: '360ms' }}
-            >
-              <p className="max-w-2xl text-base leading-relaxed text-[#B8A99D] sm:text-lg">
-                AI-Powered Real-Time Multi-Source Fire Detection &amp; Early Warning System.
-                AMBER fuses NASA FIRMS orbital thermal telemetry, YOLO11s ONNX visual
-                detections, and spatial-temporal evidence correlation under strict
-                human-in-the-loop governance.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-3 md:justify-end">
-                <button
-                  type="button"
-                  onClick={onLaunchDashboard}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#C5794B] bg-[#C5794B] px-6 py-3 text-sm font-semibold text-[#121110] transition hover:bg-[#E29B6F]"
-                >
-                  Enter Operations Console
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => goToStage(1)}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#5D3827] bg-[#1F1815] px-5 py-3 text-sm font-medium text-[#EDE3DA] transition hover:border-[#C5794B] hover:bg-[#29201B]"
-                >
-                  Project &amp; Creators
-                  <ArrowDown className="h-4 w-4 text-[#C5794B]" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* 01 - 04 Numbered Capability Strips */}
-          <div className="mx-auto w-full max-w-7xl">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {CAPABILITY_STRIPS.map((item, idx) => {
-                const Icon = item.icon;
-                return (
-                  <button
-                    key={item.index}
-                    type="button"
-                    onClick={() => onOpenDashboardPage(item.page)}
-                    style={{ animationDelay: `${420 + idx * 70}ms` }}
-                    className="ember-fade-up group flex flex-col justify-between rounded-xl border border-[#382B24] bg-[#1F1815]/90 p-4 text-left transition hover:border-[#C5794B]/70 hover:bg-[#29201B]"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-semibold tracking-[0.18em] text-[#C5794B]">
-                        {item.index}
-                      </span>
-                      <Icon className="h-4 w-4 text-[#847469] transition group-hover:text-[#C5794B]" />
-                    </div>
-                    <div className="mt-3">
-                      <div className="font-display text-sm font-bold text-[#EDE3DA]">
-                        {item.title}
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[#B8A99D]">
-                        {item.subtitle}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="mt-4 flex items-center justify-between border-t border-[#382B24]/70 pt-3">
-              <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#847469]">
-                Scroll or press ↓ to inspect project brief &amp; creators
-              </span>
+        <nav aria-label="Primary landing navigation">
+          <ul className="amber-nav-links">
+            <li>
+              <button type="button" onClick={() => onOpenDashboardPage('satellite')}>
+                Satellite
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onOpenDashboardPage('live')}>
+                Vision
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onOpenDashboardPage('correlation')}>
+                Correlation
+              </button>
+            </li>
+            <li>
+              <button type="button" onClick={() => onOpenDashboardPage('monitoring')}>
+                Incidents
+              </button>
+            </li>
+            <li>
               <button
                 type="button"
-                onClick={() => goToStage(1)}
-                aria-label="Scroll to Project and Creators"
-                className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-[#C5794B] transition hover:text-[#EDE3DA]"
+                onClick={() => goToStage(activeStage === 0 ? 1 : 0)}
+                className={activeStage === 1 ? 'text-[#C5794B]' : ''}
               >
-                <span className="ember-pulse-line inline-block h-3 w-[1px] bg-[#C5794B]" />
-                02 / Project &amp; Creators
+                Project &amp; Creators
               </button>
-            </div>
-          </div>
-        </section>
+            </li>
+          </ul>
+        </nav>
 
-        {/* STAGE 2: MINOR PROJECT OVERVIEW & CREATORS */}
-        <section
-          id="amber-stage-two"
-          aria-hidden={activeStage !== 1}
-          className={`absolute inset-0 overflow-y-auto px-6 py-8 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] md:py-12 ${
-            activeStage === 1
-              ? 'pointer-events-auto translate-y-0 opacity-100'
-              : 'pointer-events-none translate-y-12 opacity-0'
-          }`}
+        <button
+          type="button"
+          onClick={onLaunchDashboard}
+          className="rounded-full border border-[#EDE3DA]/30 bg-[#1F1815]/80 px-5 py-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#EDE3DA] transition hover:border-[#C5794B] hover:bg-[#C5794B] hover:text-[#121110]"
         >
-          <div className="mx-auto flex max-w-7xl flex-col gap-8">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#382B24] pb-5">
-              <div>
-                <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#C5794B]">
-                  02 · Minor Project Architecture &amp; Team
-                </span>
-                <h2 className="font-display mt-2 text-2xl font-bold tracking-tight text-[#EDE3DA] sm:text-4xl">
-                  Evidence-First Wildfire Intelligence
-                </h2>
-              </div>
+          Launch Dashboard
+        </button>
+      </header>
 
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => goToStage(0)}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#5D3827] bg-[#1F1815] px-4 py-2 text-xs font-medium text-[#EDE3DA] transition hover:border-[#C5794B]"
-                >
-                  <ArrowUp className="h-3.5 w-3.5 text-[#C5794B]" />
-                  Back to Overview
-                </button>
-                <button
-                  type="button"
-                  onClick={onLaunchDashboard}
-                  className="inline-flex items-center gap-2 rounded-full border border-[#C5794B] bg-[#C5794B] px-5 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#121110] transition hover:bg-[#E29B6F]"
-                >
-                  Enter Operations Console
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
+      {/* STAGE 1: CINEMATIC HERO */}
+      <section
+        id="amber-stage-one"
+        aria-hidden={activeStage !== 0}
+        className="amber-h1-layer"
+      >
+        <h1 className="amber-hero-title amber-ui">
+          Orbital Thermal &amp;
+          <br />
+          Vision Intelligence.
+        </h1>
 
-            {/* Minor Project Description Grid */}
-            <div className="grid gap-6 lg:grid-cols-3">
-              <div className="rounded-2xl border border-[#382B24] bg-[#1F1815] p-6 lg:col-span-2">
-                <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C5794B]">
-                  About the Minor Project
-                </span>
-                <p className="mt-3 text-sm leading-relaxed text-[#EDE3DA]/90 sm:text-base">
-                  AMBER separates raw sensor signals from verified emergency decisions.
-                  Satellite thermal anomalies from NASA FIRMS (NOAA-21 VIIRS &amp; MODIS),
-                  candidate fire/smoke bounding boxes from our fine-tuned YOLO11s ONNX model,
-                  and spatial-temporal evidence correlations remain independent records until
-                  a human operator reviews them into an Incident and authorizes an Alert.
-                </p>
-                <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl border border-[#382B24] bg-[#181311] p-3.5">
-                    <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#847469]">
-                      Orbital Telemetry
-                    </div>
-                    <div className="font-display mt-1 text-lg font-bold text-[#EDE3DA]">
-                      VIIRS &amp; MODIS
-                    </div>
-                    <p className="mt-1 text-xs text-[#B8A99D]">
-                      Revision-tracked ingestion with India polygon boundary filtering.
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-[#382B24] bg-[#181311] p-3.5">
-                    <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#847469]">
-                      Computer Vision
-                    </div>
-                    <div className="font-display mt-1 text-lg font-bold text-[#EDE3DA]">
-                      YOLO11s ONNX
-                    </div>
-                    <p className="mt-1 text-xs text-[#B8A99D]">
-                      CPU-optimized fire &amp; smoke detection for images and live feeds.
-                    </p>
-                  </div>
-                  <div className="rounded-xl border border-[#382B24] bg-[#181311] p-3.5">
-                    <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#847469]">
-                      Governance
-                    </div>
-                    <div className="font-display mt-1 text-lg font-bold text-[#EDE3DA]">
-                      Audit &amp; Control
-                    </div>
-                    <p className="mt-1 text-xs text-[#B8A99D]">
-                      Append-only operator audit logs; zero autonomous public alerts.
-                    </p>
-                  </div>
-                </div>
-              </div>
+        <p className="amber-hero-body amber-ui">
+          AI-Powered Real-Time Multi-Source Fire Detection &amp; Early Warning System
+          for India.
+        </p>
 
-              <div className="flex flex-col justify-between rounded-2xl border border-[#5D3827] bg-[#181311] p-6">
-                <div>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#C5794B]">
-                    Core Stack
+        {/* Left technical telemetry glyph rail */}
+        <div className="amber-glyphs" aria-hidden="true">
+          <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+            <path d="M8 1v14M3.5 5h9" />
+          </svg>
+          <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+            <path d="M8 2l5 6-5 6-5-6z" />
+          </svg>
+          <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3">
+            <path d="M8 3v10M3 8h10" />
+          </svg>
+          <svg className="h-4 w-4" viewBox="0 0 16 16" fill="currentColor">
+            <circle cx="8" cy="3" r="1.2" />
+            <circle cx="3" cy="8" r="1.2" />
+            <circle cx="13" cy="8" r="1.2" />
+            <circle cx="8" cy="13" r="1.2" />
+          </svg>
+          <svg className="h-4 w-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2">
+            <path d="M8 2L14 14H2z M5 10h6" />
+          </svg>
+        </div>
+
+        {/* Preview card CTA to enter dashboard */}
+        <button
+          type="button"
+          onClick={onLaunchDashboard}
+          aria-label="Enter Operations Console"
+          className="amber-vcard amber-ui group"
+          style={{
+            backgroundImage: "url('/images/amber-s2-plate.jpg')",
+            backgroundPosition: '60% 45%',
+          }}
+        >
+          <span className="absolute inset-0 bg-[#121110]/35 transition group-hover:bg-[#121110]/15" />
+          <svg
+            className="relative z-10 mx-auto h-7 w-7 text-[#EDE3DA] transition group-hover:scale-110 group-hover:text-[#C5794B]"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+          >
+            <path d="M7 4l12 8-12 8z" />
+          </svg>
+          <span className="relative z-10 mt-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE3DA]/90">
+            Console
+          </span>
+        </button>
+
+        {/* Bottom 01 - 04 Architectural Index */}
+        <div className="amber-caps">
+          {CAPABILITY_STRIPS.map((item) => (
+            <button
+              key={item.index}
+              type="button"
+              onClick={() => onOpenDashboardPage(item.page)}
+              className="amber-cap amber-ui"
+            >
+              <b>{item.index}</b>
+              <span>
+                {item.line1}
+                <br />
+                {item.line2}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* STAGE 2: PROJECT BRIEF & 3 CREATOR PORTRAIT CARDS */}
+      <section
+        id="amber-stage-two"
+        aria-hidden={activeStage !== 1}
+        className="amber-s2-layer"
+      >
+        <h2 className="amber-s2-title">
+          Evidence-First
+          <br />
+          Wildfire
+          <br />
+          Intelligence.
+        </h2>
+
+        <p className="amber-s2-body">
+          AMBER is our Minor Project integrating NASA FIRMS VIIRS/MODIS satellite
+          telemetry, fine-tuned YOLO11s ONNX fire and smoke detection, and
+          spatial-temporal evidence correlation—keeping every candidate observation
+          separate until an operator verifies an incident and authorizes alerts.
+        </p>
+
+        <div className="amber-s2-actions amber-ui">
+          <button
+            type="button"
+            onClick={onLaunchDashboard}
+            className="group inline-flex items-center gap-3 text-left font-mono text-xs uppercase tracking-[0.16em] text-[#EDE3DA] transition hover:text-[#C5794B]"
+          >
+            <svg
+              className="h-6 w-6 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              viewBox="0 0 26 26"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
+            >
+              <path d="M3 23L23 3M8 3h15v15" />
+            </svg>
+            Enter Console
+          </button>
+
+          <button
+            type="button"
+            onClick={() => goToStage(0)}
+            className="border-l border-[#EDE3DA]/25 pl-4 font-mono text-xs uppercase tracking-[0.16em] text-[#B8A99D] transition hover:text-[#EDE3DA]"
+          >
+            Back to Overview
+          </button>
+        </div>
+
+        {/* 3 Architectural Creator Cards */}
+        <div className="amber-s2-cards amber-ui">
+          {CREATORS.map((creator, idx) => (
+            <article key={creator.enrollmentId} className="amber-creator-card">
+              <div
+                className="amber-creator-card-bg"
+                style={{
+                  backgroundImage:
+                    idx === 1
+                      ? "url('/images/amber-hero-plate.jpg')"
+                      : "url('/images/amber-s2-plate.jpg')",
+                  backgroundPosition: creator.bgPosition,
+                }}
+              />
+              <div className="relative z-10 flex h-full flex-col justify-between p-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] font-medium tracking-[0.16em] text-[#C5794B]">
+                    0{idx + 1}
                   </span>
-                  <ul className="mt-4 space-y-2.5 font-mono text-xs text-[#B8A99D]">
-                    <li className="flex justify-between border-b border-[#382B24] pb-2">
-                      <span>Backend</span>
-                      <span className="text-[#EDE3DA]">FastAPI · SQLAlchemy · SQLite</span>
-                    </li>
-                    <li className="flex justify-between border-b border-[#382B24] pb-2">
-                      <span>Frontend</span>
-                      <span className="text-[#EDE3DA]">React · TypeScript · Leaflet</span>
-                    </li>
-                    <li className="flex justify-between border-b border-[#382B24] pb-2">
-                      <span>Inference</span>
-                      <span className="text-[#EDE3DA]">ONNX Runtime · YOLO11s</span>
-                    </li>
-                    <li className="flex justify-between">
-                      <span>Satellite Feed</span>
-                      <span className="text-[#EDE3DA]">NASA FIRMS Area API</span>
-                    </li>
-                  </ul>
+                  <span className="font-mono text-[11px] tracking-[0.08em] text-[#EDE3DA]/85">
+                    {creator.enrollmentId}
+                  </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => onOpenDashboardPage('satellite')}
-                  className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#5D3827] bg-[#1F1815] px-4 py-2.5 text-xs font-semibold text-[#EDE3DA] transition hover:border-[#C5794B] hover:bg-[#29201B]"
-                >
-                  Inspect Live Satellite Map
-                  <ArrowRight className="h-3.5 w-3.5 text-[#C5794B]" />
-                </button>
+                <div>
+                  <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#B8A99D]">
+                    {creator.role}
+                  </div>
+                  <h3 className="mt-1 font-display text-base font-semibold uppercase tracking-[0.02em] text-[#EDE3DA]">
+                    {creator.name}
+                  </h3>
+                </div>
               </div>
-            </div>
-
-            {/* Project Creators */}
-            <div>
-              <div className="mb-4 flex items-center justify-between">
-                <h3 className="font-display text-xl font-bold text-[#EDE3DA]">
-                  Project Creators
-                </h3>
-                <span className="font-mono text-xs uppercase tracking-[0.18em] text-[#847469]">
-                  IIST · B.Tech Minor Project
-                </span>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-3">
-                {CREATORS.map((creator, idx) => (
-                  <article
-                    key={creator.enrollmentId}
-                    className="rounded-2xl border border-[#382B24] bg-[#1F1815] p-5 transition hover:border-[#C5794B]/70"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-semibold text-[#C5794B]">
-                        0{idx + 1}
-                      </span>
-                      <span className="rounded-md border border-[#5D3827] bg-[#181311] px-2.5 py-1 font-mono text-xs font-medium text-[#EDE3DA]">
-                        {creator.enrollmentId}
-                      </span>
-                    </div>
-                    <h4 className="font-display mt-4 text-lg font-bold text-[#EDE3DA]">
-                      {creator.name}
-                    </h4>
-                    <p className="mt-2 text-xs leading-relaxed text-[#B8A99D]">
-                      {creator.focus}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      </main>
-    </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }
