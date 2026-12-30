@@ -1,9 +1,41 @@
 # AMBER sensor telemetry | C5–C8
 
-This proposal covers a standalone wire contract, validation and a local simulator.
-A future ESP32 sends observations to one Mosquitto broker. A single consumer
-can validate and deduplicate them before a separately approved storage adapter.
-There is no live subscriber, REST route, database write, correlation or alert here.
+The optional dashboard demo subscribes to one synthetic device on a loopback
+broker. The subscriber uses the same validation and deduplication as the wire
+contract below. It operates independently of FastAPI, SQLite and incident
+workflows. Hardware ingestion and storage still require a separate design.
+
+## Review live readings on Overview
+
+Run the [backend setup](../../README.md) on port 8000. Install Mosquitto locally,
+install the simulator dependencies with `python -m pip install -r scripts/iot/requirements.txt`,
+and run `npm ci` in `frontend`. Use the active Python environment and separate
+terminals. Start each command from the repository root.
+
+| Order | Command | Expected behavior |
+| --- | --- | --- |
+| 1 | `mosquitto -p 1883` | Start a dedicated loopback-only broker, or use an existing local test broker. |
+| 2 | `python scripts/iot/dashboard_feed.py` | Subscribe to ESP32_SIM_001 and serve the read-only feed on 127.0.0.1:5196. |
+| 3 | `npm --prefix frontend run dev -- --mode iot --host 127.0.0.1` | Open the printed URL and select Overview. Look for **IoT telemetry · SYNTHETIC**. |
+| 4 | `python scripts/iot/publish_synthetic.py --interval 2` | The count, IST timestamp, readings and trends update without refreshing. |
+
+Use matching `--port` and `--device-id` values on the two Python commands for
+another local broker port or simulated device. Expand the panel's MQTT details
+to see the topic and normalized JSON. The UI displays only supplied fields.
+Raw smoke and calibrated ppm have separate units. No locations are inferred.
+
+The Vite development proxy reads `/iot-preview/readings` once per second while
+Overview is mounted. The feed keeps the last 30 accepted messages in memory
+and counts accepted readings since startup. Duplicate deliveries, retained
+telemetry and invalid readings do not refresh the chart. Six seconds without
+a fresh reading marks the stream stale for this two-second demo. Stop the
+publisher with Ctrl+C to see offline status. Stop the feed to see disconnected
+status, then restart it to verify recovery. Stop each remaining process with
+Ctrl+C when finished. Default Vite mode and production builds omit the panel.
+
+Run `python -m pytest --noconftest backend/tests/test_iot_dashboard_feed.py -q`
+and `npm --prefix frontend test -- src/__tests__/IoTTelemetry.test.tsx` for
+focused tests without a broker.
 
 ## Message contract
 
