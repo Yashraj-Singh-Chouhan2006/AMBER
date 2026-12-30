@@ -2,6 +2,7 @@ import { Satellite } from 'lucide-react';
 import { AlertPanel } from '../components/AlertPanel';
 import { IncidentMap } from '../components/IncidentMap';
 import { IncidentTable } from '../components/IncidentTable';
+import { IoTTelemetry } from '../components/IoTTelemetry';
 import { ErrorBanner, SkeletonBlock, SummaryCardsSkeleton } from '../components/Primitives';
 import { SatelliteLimitNotice } from '../components/SatelliteLimitNotice';
 import { SatelliteObservationInspector } from '../components/SatelliteObservationInspector';
@@ -97,6 +98,7 @@ export function OverviewPage({
 
       {/* Compact Operations Telemetry Strip */}
       <SummaryCards summary={summary} />
+      {import.meta.env.DEV && import.meta.env.MODE === 'iot' && <IoTTelemetry />}
 
       {/* Full-Height Spatial Command Workspace */}
       <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
