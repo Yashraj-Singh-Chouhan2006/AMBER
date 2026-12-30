@@ -2,43 +2,43 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme {
-  /* AMBER Thermal Infrared & Basalt Palette */
-  --color-canvas: #0A0908;
-  --color-chrome: #12100E;
-  --color-surface: #181411;
-  --color-surface-raised: #211B16;
-  --color-line: #2F261E;
-  --color-line-strong: #4A3A2B;
-  --color-ink: #FBF5EE;
-  --color-ink-muted: #CBBBA8;
-  --color-ink-faint: #8F7E6D;
+  /* AMBER Embers Foundry Palette: Obsidian, Dark Ember, Terracotta & Bone Ivory */
+  --color-canvas: #121110;
+  --color-chrome: #181311;
+  --color-surface: #1F1815;
+  --color-surface-raised: #29201B;
+  --color-line: #382B24;
+  --color-line-strong: #5D3827;
+  --color-ink: #EDE3DA;
+  --color-ink-muted: #B8A99D;
+  --color-ink-faint: #847469;
 
-  --color-accent: #F97316;
-  --color-accent-bright: #FDBA74;
+  --color-accent: #C5794B;
+  --color-accent-bright: #E29B6F;
   --color-sensor: #FB7185;
-  --color-ember: #F59E0B;
-  --color-ember-soft: #FDE68A;
+  --color-ember: #C5794B;
+  --color-ember-soft: #EDE3DA;
   --color-critical: #EF4444;
   --color-positive: #34D399;
 
-  --color-sun: #FDE68A;
-  --color-peach: #FDBA74;
-  --color-coral: #F97316;
+  --color-sun: #EDE3DA;
+  --color-peach: #E29B6F;
+  --color-coral: #C5794B;
   --color-rose: #FB7185;
   --color-crimson: #EF4444;
-  --color-gold: #F59E0B;
+  --color-gold: #C5794B;
   --color-mint: #34D399;
   --color-periwinkle: #94A3B8;
-  --color-orchid: #FBBF24;
-  --color-indigo: #181411;
-  --color-violet: #2A2018;
-  --color-ridge-far: #3D2B1F;
-  --color-ridge-mid: #2A1D15;
-  --color-ridge-near: #1A130E;
-  --color-ridge-front: #0E0B09;
+  --color-orchid: #D98E62;
+  --color-indigo: #1F1815;
+  --color-violet: #29201B;
+  --color-ridge-far: #382B24;
+  --color-ridge-mid: #29201B;
+  --color-ridge-near: #1F1815;
+  --color-ridge-front: #121110;
 
-  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Onest", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -65,9 +65,9 @@
     overflow-x: clip;
     background-color: var(--color-canvas);
     background-image:
-      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(245, 158, 11, 0.065), transparent 70%),
-      linear-gradient(to right, rgba(47, 38, 30, 0.22) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(47, 38, 30, 0.22) 1px, transparent 1px);
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(197, 121, 75, 0.08), transparent 70%),
+      linear-gradient(to right, rgba(93, 56, 39, 0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(93, 56, 39, 0.16) 1px, transparent 1px);
     background-size: 100% 100%, 32px 32px, 32px 32px;
     color: var(--color-ink);
     font-family: var(--font-sans);
@@ -81,6 +81,7 @@
   .font-display {
     font-family: var(--font-display);
     font-optical-sizing: auto;
+    font-variation-settings: "wdth" 120;
   }
 
   code,
@@ -1528,24 +1529,24 @@
 
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
-  background: #22122f;
-  color: #fff1e2;
-  border: 1px solid #6a3b63;
-  box-shadow: 0 16px 36px -10px rgba(6, 2, 12, 0.8);
+  background: #1F1815;
+  color: #EDE3DA;
+  border: 1px solid #5D3827;
+  box-shadow: 0 16px 36px -10px rgba(10, 8, 7, 0.85);
 }
 
 .amber-tooltip {
-  background: #190d24 !important;
-  color: #fff1e2 !important;
-  border: 1px solid #6a3b63 !important;
+  background: #181311 !important;
+  color: #EDE3DA !important;
+  border: 1px solid #5D3827 !important;
   border-radius: 6px !important;
   padding: 4px 8px !important;
   font-size: 11px !important;
-  box-shadow: 0 10px 24px rgba(6, 2, 12, 0.65) !important;
+  box-shadow: 0 10px 24px rgba(10, 8, 7, 0.7) !important;
 }
 
 .amber-tooltip::before {
-  border-top-color: #6a3b63 !important;
+  border-top-color: #5D3827 !important;
 }
 
 .amber-cluster-icon {
@@ -1555,4 +1556,80 @@
 
 .amber-osm-dark-tile {
   filter: invert(100%) hue-rotate(180deg) brightness(90%) contrast(92%) saturate(75%);
+}
+
+/* Embers Foundry Landing Choreography */
+@keyframes emberLetterReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(42%) scale(0.96);
+    filter: blur(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes emberFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes emberGlowDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.06);
+    opacity: 0.95;
+  }
+}
+
+@keyframes emberPulseLine {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scaleY(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.1);
+  }
+}
+
+.ember-letter {
+  display: inline-block;
+  animation: emberLetterReveal 0.9s var(--ease-out-expo) both;
+}
+
+.ember-fade-up {
+  animation: emberFadeUp 0.75s var(--ease-out-expo) both;
+}
+
+.ember-glow-drift {
+  animation: emberGlowDrift 9s ease-in-out infinite;
+}
+
+.ember-pulse-line {
+  animation: emberPulseLine 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember-letter,
+  .ember-fade-up,
+  .ember-glow-drift,
+  .ember-pulse-line {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
 }

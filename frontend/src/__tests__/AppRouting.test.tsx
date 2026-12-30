@@ -14,10 +14,9 @@ describe('App routing', () => {
     vi.restoreAllMocks();
   });
 
-  it('maps the dashboard home and every dashboard section to stable routes', () => {
+  it('maps / and /about to landing and every dashboard section to stable routes', () => {
     expect(resolveAppRoute('/')).toEqual({
-      kind: 'dashboard',
-      page: 'overview',
+      kind: 'landing',
       path: '/',
     });
     expect(resolveAppRoute('/about')).toEqual({ kind: 'landing', path: '/about' });
@@ -46,9 +45,9 @@ describe('App routing', () => {
     });
   });
 
-  it('renders the operations console directly at /', async () => {
+  it('renders the operations console directly at /dashboard', async () => {
     mockDashboardApi();
-    window.history.replaceState(null, '', '/');
+    window.history.replaceState(null, '', '/dashboard');
 
     render(<App />);
 
@@ -58,14 +57,14 @@ describe('App routing', () => {
     expect(amberApi.getHealth).toHaveBeenCalled();
   });
 
-  it('renders the landing page at /about and enters /dashboard on launch', async () => {
+  it('renders the landing page at / and enters /dashboard on launch', async () => {
     mockDashboardApi();
-    window.history.replaceState(null, '', '/about');
+    window.history.replaceState(null, '', '/');
 
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /See the Signal/i }),
+      screen.getByRole('heading', { level: 1, name: 'AMBER' }),
     ).toBeInTheDocument();
     expect(amberApi.getHealth).not.toHaveBeenCalled();
 
@@ -112,7 +111,7 @@ describe('App routing', () => {
     expect(document.title).toBe('Overview · AMBER');
   });
 
-  it('redirects unknown paths to / operations console', async () => {
+  it('redirects unknown paths to / landing page', async () => {
     mockDashboardApi();
     window.history.replaceState(null, '', '/unknown/deep-link');
 
@@ -120,7 +119,7 @@ describe('App routing', () => {
 
     await waitFor(() => {
       expect(window.location.pathname).toBe('/');
-      expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'AMBER' })).toBeInTheDocument();
     });
   });
 });
