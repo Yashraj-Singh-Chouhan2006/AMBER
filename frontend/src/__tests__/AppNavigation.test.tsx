@@ -68,6 +68,7 @@ describe('App Navigation (All 7 Pages)', () => {
     vi.spyOn(amberApi, 'getCvModels').mockResolvedValue([]);
     vi.spyOn(amberApi, 'getCorrelations').mockResolvedValue([]);
 
+    window.history.replaceState(null, '', '/dashboard/overview');
     render(<App />);
 
     // 1. Overview (default)

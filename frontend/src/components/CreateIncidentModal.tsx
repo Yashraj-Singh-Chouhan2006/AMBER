@@ -65,43 +65,66 @@ export function CreateIncidentModal({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 rounded border border-[#E7A93B]/60 bg-[#E7A93B] px-3 py-1.5 text-xs font-semibold text-[#090D13] transition-colors hover:bg-[#F7D794]"
+        className="btn-sheen btn-solar inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[translate,scale,box-shadow,filter] duration-300 ease-out-expo hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
       >
-        <Plus className="h-3.5 w-3.5" />
+        <Plus aria-hidden="true" className="h-3.5 w-3.5" />
         <span>{buttonLabel}</span>
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-[#090D13]/85 p-4">
-          <div className="w-full max-w-md rounded border border-[#334457] bg-[#141C26] p-5 shadow-2xl">
-            <div className="mb-4 flex items-center justify-between border-b border-[#253241] pb-3">
+        <div
+          role="presentation"
+          className="fixed inset-0 z-[1000] flex items-center justify-center overflow-y-auto bg-[#0b0512]/80 p-4 backdrop-blur-md"
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="create-incident-title"
+            className="dashboard-page-enter relative my-auto w-full max-w-md overflow-hidden rounded-2xl border border-line-strong/70 bg-[linear-gradient(180deg,#2a1639_0%,#1c0e2b_55%,#170b24_100%)] p-5 shadow-[0_44px_110px_-30px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,241,226,0.08)] sm:p-6"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-coral/70 to-transparent"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-coral/10 blur-3xl"
+            />
+
+            <div className="relative mb-4 flex items-start justify-between gap-3 border-b border-line/60 pb-3.5">
               <div>
-                <h3 className="font-display text-sm font-semibold text-[#EDF2F7]">
+                <h3
+                  id="create-incident-title"
+                  className="font-display text-lg font-semibold tracking-[-0.015em] text-ink"
+                >
                   Create Incident Record
                 </h3>
-                <p className="text-[11px] text-[#8998A9]">
+                <p className="mt-0.5 text-[11px] text-ink-faint">
                   Coordinates must use WGS 84 (EPSG:4326)
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="text-[#8998A9] hover:text-[#EDF2F7]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line/70 bg-white/[0.03] text-ink-muted transition-[background-color,border-color,color,rotate] duration-300 hover:rotate-90 hover:border-sun/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
                 aria-label="Close modal"
               >
-                <X className="h-4 w-4" />
+                <X aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
 
             {formError && (
-              <div className="mb-3 rounded border border-[#EF6262]/40 bg-[#331216] px-3 py-2 text-xs text-[#FBCACA]">
+              <div
+                role="alert"
+                className="relative mb-3 rounded-xl border border-crimson/40 bg-crimson/10 px-3 py-2 text-xs text-[#ffd0d5]"
+              >
                 {formError}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+            <form onSubmit={handleSubmit} className="relative space-y-3.5 text-xs">
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                   Title
                 </label>
                 <input
@@ -110,34 +133,34 @@ export function CreateIncidentModal({
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Thermal cluster near Pithampur"
-                  className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 text-[#EDF2F7] placeholder:text-[#8998A9]/60 focus:border-[#E7A93B] focus:outline-none"
+                  className="w-full"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                     Operator ID (Dev Mode)
                   </label>
                   <input
                     value={operatorId}
                     onChange={(e) => setOperatorId(e.target.value)}
                     placeholder="e.g. op-sharma"
-                    className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 text-[#EDF2F7] placeholder:text-[#8998A9]/60 focus:border-[#E7A93B] focus:outline-none"
+                    className="w-full"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                     Evidence Links
                   </label>
-                  <div className="rounded border border-[#253241] bg-[#101720] px-3 py-2 font-mono text-[#EDF2F7]">
+                  <div className="rounded-xl border border-line/70 bg-[#170c24]/70 px-3 py-2 font-mono text-ink">
                     {initialEvidenceLinks.length} selected
                   </div>
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                   Description / Assessment Notes
                 </label>
                 <textarea
@@ -145,13 +168,13 @@ export function CreateIncidentModal({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Optional operator assessment..."
-                  className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 text-[#EDF2F7] placeholder:text-[#8998A9]/60 focus:border-[#E7A93B] focus:outline-none"
+                  className="w-full"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                     Latitude (-90..90)
                   </label>
                   <input
@@ -160,11 +183,11 @@ export function CreateIncidentModal({
                     step="any"
                     value={latitude}
                     onChange={(e) => setLatitude(e.target.value)}
-                    className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                    className="w-full font-mono tabular-nums"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                     Longitude (-180..180)
                   </label>
                   <input
@@ -173,20 +196,20 @@ export function CreateIncidentModal({
                     step="any"
                     value={longitude}
                     onChange={(e) => setLongitude(e.target.value)}
-                    className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                    className="w-full font-mono tabular-nums"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                     Severity
                   </label>
                   <select
                     value={severity}
                     onChange={(e) => setSeverity(e.target.value as SeverityLevel)}
-                    className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                    className="w-full"
                   >
                     <option value="low">Low</option>
                     <option value="medium">Medium</option>
@@ -195,7 +218,7 @@ export function CreateIncidentModal({
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
                     Confidence (0..1)
                   </label>
                   <input
@@ -206,33 +229,33 @@ export function CreateIncidentModal({
                     max="1"
                     value={confidence}
                     onChange={(e) => setConfidence(e.target.value)}
-                    className="w-full rounded border border-[#253241] bg-[#090D13] px-3 py-2 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                    className="w-full font-mono tabular-nums"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 rounded border border-[#253241] bg-[#101720] px-3 py-2 text-[#EDF2F7]">
+              <label className="flex items-center gap-2.5 rounded-xl border border-line/70 bg-[#170c24]/70 px-3 py-2.5 text-ink transition-colors duration-200 hover:border-line-strong">
                 <input
                   type="checkbox"
                   checked={isSimulated}
                   onChange={(e) => setIsSimulated(e.target.checked)}
-                  className="rounded border-[#334457] bg-[#090D13] accent-[#E7A93B]"
+                  className="rounded border-line-strong bg-[#110817]"
                 />
                 <span>Mark as simulated / demonstration record</span>
               </label>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex justify-end gap-2 pt-1.5">
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="rounded border border-[#334457] bg-[#17212D] px-3 py-1.5 text-[#EDF2F7] hover:border-[#8998A9]"
+                  className="inline-flex h-9 cursor-pointer items-center rounded-full border border-transparent px-4 text-xs font-medium text-ink-muted transition-[background-color,color] duration-300 ease-out-expo hover:bg-white/[0.06] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded bg-[#E7A93B] px-3 py-1.5 font-semibold text-[#090D13] hover:bg-[#F7D794] disabled:opacity-50"
+                  className="btn-sheen btn-solar inline-flex h-9 cursor-pointer items-center rounded-full border px-4 text-xs font-semibold transition-[translate,scale,box-shadow,filter] duration-300 ease-out-expo hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50"
                 >
                   {submitting ? 'Saving...' : 'Create Incident'}
                 </button>

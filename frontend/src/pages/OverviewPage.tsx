@@ -91,46 +91,55 @@ export function OverviewPage({
       <SummaryCards summary={summary} />
 
       {satelliteStats && (
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded border border-[#253241] bg-[#141C26] px-4 py-3 text-xs">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#E7A93B]">
-            <Satellite className="h-3.5 w-3.5" />
-            <span>VIIRS Telemetry</span>
+        <div className="amber-panel amber-panel-interactive flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 text-xs">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold/30 bg-gold/10 text-gold shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]">
+              <Satellite aria-hidden="true" className="h-4 w-4" strokeWidth={1.9} />
+            </span>
+            <div className="leading-tight">
+              <div className="font-display text-[13px] font-semibold tracking-[-0.01em] text-ink">
+                VIIRS Telemetry
+              </div>
+              <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink-faint">
+                NOAA-21 · Thermal anomalies
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 font-mono tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 font-mono text-[11px] tabular-nums">
             <div className="flex items-center gap-2.5">
-              <span className="text-[#8998A9]">Total</span>
-              <span className="font-semibold text-[#EDF2F7]">
+              <span className="text-ink-faint">Total</span>
+              <span className="font-semibold text-ink">
                 {satelliteStats.total_observations.toLocaleString()}
               </span>
-              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#253241]">
+              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-white/[0.07]">
                 <div
-                  className="h-full rounded-full bg-[#45C99A]"
+                  className="h-full rounded-full bg-gradient-to-r from-mint via-sun to-coral"
                   style={{ width: `${indiaShare}%` }}
                 />
               </div>
-              <span className="text-[#45C99A]">
+              <span className="text-mint">
                 IN {satelliteStats.india_observations.toLocaleString()}
               </span>
-              <span className="text-[#8998A9]">
+              <span className="text-ink-faint">
                 · EXT {satelliteStats.outside_india_observations.toLocaleString()}
               </span>
             </div>
 
-            <div className="hidden h-4 w-px bg-[#253241] sm:block" />
+            <div className="hidden h-5 w-px bg-line/70 sm:block" />
 
             <div className="flex items-center gap-3">
               <span>
-                <span className="text-[#8998A9]">Avg FRP </span>
-                <span className="text-[#E7A93B]">
+                <span className="text-ink-faint">Avg FRP </span>
+                <span className="text-sun">
                   {satelliteStats.avg_frp_mw !== null
                     ? `${satelliteStats.avg_frp_mw.toFixed(2)} MW`
                     : '—'}
                 </span>
               </span>
               <span>
-                <span className="text-[#8998A9]">Max FRP </span>
-                <span className="text-[#EF6262]">
+                <span className="text-ink-faint">Max FRP </span>
+                <span className="text-coral">
                   {satelliteStats.max_frp_mw !== null
                     ? `${satelliteStats.max_frp_mw.toFixed(2)} MW`
                     : '—'}
@@ -138,17 +147,17 @@ export function OverviewPage({
               </span>
             </div>
 
-            <div className="hidden h-4 w-px bg-[#253241] md:block" />
+            <div className="hidden h-5 w-px bg-line/70 md:block" />
 
             <div className="flex items-center gap-2">
-              <span className="text-[#8998A9]">Conf:</span>
-              <span className="text-[#45C99A]">
+              <span className="text-ink-faint">Conf:</span>
+              <span className="text-mint">
                 High {(satelliteStats.confidence_breakdown.high ?? 0).toLocaleString()}
               </span>
-              <span className="text-[#EDF2F7]">
+              <span className="text-ink">
                 Nom {(satelliteStats.confidence_breakdown.nominal ?? 0).toLocaleString()}
               </span>
-              <span className="text-[#8998A9]">
+              <span className="text-ink-faint">
                 Low {(satelliteStats.confidence_breakdown.low ?? 0).toLocaleString()}
               </span>
             </div>

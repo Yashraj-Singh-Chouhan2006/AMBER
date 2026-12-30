@@ -122,10 +122,10 @@ export function SatelliteIntelligencePage({
       else counts.extreme += 1;
     }
     return [
-      { label: '< 5 MW', count: counts.low, color: 'bg-[#65A8E8]' },
+      { label: '< 5 MW', count: counts.low, color: 'bg-[#A8B6FF]' },
       { label: '5 – 20 MW', count: counts.moderate, color: 'bg-[#E7A93B]' },
-      { label: '20 – 50 MW', count: counts.high, color: 'bg-[#F2994A]' },
-      { label: '>= 50 MW', count: counts.extreme, color: 'bg-[#EF6262]' },
+      { label: '20 – 50 MW', count: counts.high, color: 'bg-[#FFB07C]' },
+      { label: '>= 50 MW', count: counts.extreme, color: 'bg-[#FF4D6D]' },
     ];
   }, [satelliteObservations]);
 
@@ -156,11 +156,11 @@ export function SatelliteIntelligencePage({
       <div className="space-y-4">
         <SummaryCardsSkeleton />
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <SkeletonBlock className="h-44 rounded" />
-          <SkeletonBlock className="h-44 rounded" />
-          <SkeletonBlock className="h-44 rounded" />
+          <SkeletonBlock className="h-44 rounded-2xl" />
+          <SkeletonBlock className="h-44 rounded-2xl" />
+          <SkeletonBlock className="h-44 rounded-2xl" />
         </div>
-        <SkeletonBlock className="h-[420px] w-full rounded" />
+        <SkeletonBlock className="h-[420px] w-full rounded-2xl" />
       </div>
     );
   }
@@ -194,19 +194,77 @@ export function SatelliteIntelligencePage({
     }
   };
 
+  const kpiCards = [
+    {
+      label: 'Total VIIRS Observations',
+      value: totalObs.toLocaleString(),
+      valueClass: 'text-ink',
+      subtext: `IN ${indiaObs.toLocaleString()} · EXT ${outsideObs.toLocaleString()}`,
+      icon: Satellite,
+      tileClass: 'border-gold/30 bg-gold/10 text-gold',
+      glowClass: 'bg-gold/20',
+    },
+    {
+      label: 'India Polygon Share',
+      value: `${indiaPct}%`,
+      valueClass: 'text-mint',
+      subtext: `${indiaObs.toLocaleString()} verified inside India boundary`,
+      icon: Globe,
+      tileClass: 'border-mint/30 bg-mint/10 text-mint',
+      glowClass: 'bg-mint/15',
+    },
+    {
+      label: 'Linked Detection Events',
+      value: satelliteStats ? satelliteStats.linked_detection_events.toLocaleString() : '—',
+      valueClass: 'text-ink',
+      subtext: 'Promoted to DetectionEvent pipeline',
+      icon: Database,
+      tileClass: 'border-orchid/30 bg-orchid/10 text-orchid',
+      glowClass: 'bg-orchid/15',
+    },
+    {
+      label: 'Radiative Power (FRP)',
+      value:
+        satelliteStats && satelliteStats.avg_frp_mw !== null
+          ? `${satelliteStats.avg_frp_mw.toFixed(2)} MW`
+          : '—',
+      valueClass: 'text-sun',
+      subtext: `Avg FRP · Peak ${
+        satelliteStats && satelliteStats.max_frp_mw !== null
+          ? `${satelliteStats.max_frp_mw.toFixed(2)} MW`
+          : '—'
+      }`,
+      icon: Flame,
+      tileClass: 'border-coral/30 bg-coral/10 text-coral',
+      glowClass: 'bg-coral/20',
+    },
+  ];
+
+  const confidenceRows = [
+    { label: 'High', count: confHigh, color: 'bg-mint', text: 'text-mint' },
+    { label: 'Nominal', count: confNominal, color: 'bg-gold', text: 'text-sun' },
+    { label: 'Low', count: confLow, color: 'bg-periwinkle', text: 'text-periwinkle' },
+  ];
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-[#E7A93B]/25 bg-[#2C200B]/50 px-4 py-2 text-xs text-[#F7D794]">
-        <span>
-          <strong>Scientific Provenance:</strong> VIIRS (NOAA-21, NOAA-20, Suomi-NPP) records
-          represent satellite-observed thermal anomalies (elevated infrared radiance), not
-          confirmed wildfires. Simulated incidents are excluded from this view.
-        </span>
+      <div className="amber-panel flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs leading-5 text-sun">
+        <div className="flex items-start gap-2.5">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-gold/30 bg-gold/10 text-gold">
+            <Satellite aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+          </span>
+          <span>
+            <strong className="font-semibold text-ink">Scientific Provenance:</strong> VIIRS
+            (NOAA-21, NOAA-20, Suomi-NPP) &amp; MODIS records represent satellite-observed thermal
+            anomalies (elevated infrared radiance), not confirmed wildfires. Simulated incidents are
+            excluded from this view.
+          </span>
+        </div>
         <button
           type="button"
           disabled={liveIngesting}
           onClick={() => void handleLiveViirsFetch()}
-          className="rounded bg-[#E7A93B] px-2.5 py-1 font-semibold text-[#090D13] hover:bg-[#F7D794] disabled:opacity-50"
+          className="btn-sheen btn-solar inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-[11px] font-semibold transition-[translate,scale,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50"
         >
           {liveIngesting ? 'Fetching Live FIRMS...' : 'Fetch Live FIRMS (VIIRS + MODIS)'}
         </button>
@@ -233,70 +291,38 @@ export function SatelliteIntelligencePage({
       {/* 1. Satellite Statistics KPIs */}
       {satelliteStats ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                Total VIIRS Observations
-              </span>
-              <Satellite className="h-3.5 w-3.5 text-[#E7A93B]" />
-            </div>
-            <div className="mt-2 font-display text-2xl font-bold text-[#EDF2F7] tabular-nums">
-              {totalObs.toLocaleString()}
-            </div>
-            <div className="mt-1 font-mono text-[11px] text-[#8998A9] tabular-nums">
-              IN {indiaObs.toLocaleString()} · EXT {outsideObs.toLocaleString()}
-            </div>
-          </div>
-
-          <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                India Polygon Share
-              </span>
-              <Globe className="h-3.5 w-3.5 text-[#45C99A]" />
-            </div>
-            <div className="mt-2 font-display text-2xl font-bold text-[#45C99A] tabular-nums">
-              {indiaPct}%
-            </div>
-            <div className="mt-1 font-mono text-[11px] text-[#8998A9] tabular-nums">
-              {indiaObs.toLocaleString()} verified inside India boundary
-            </div>
-          </div>
-
-          <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                Linked Detection Events
-              </span>
-              <Database className="h-3.5 w-3.5 text-[#65A8E8]" />
-            </div>
-            <div className="mt-2 font-display text-2xl font-bold text-[#EDF2F7] tabular-nums">
-              {satelliteStats.linked_detection_events.toLocaleString()}
-            </div>
-            <div className="mt-1 font-mono text-[11px] text-[#8998A9]">
-              Promoted to DetectionEvent pipeline
-            </div>
-          </div>
-
-          <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                Radiative Power (FRP)
-              </span>
-              <Flame className="h-3.5 w-3.5 text-[#EF6262]" />
-            </div>
-            <div className="mt-2 font-display text-2xl font-bold text-[#E7A93B] tabular-nums">
-              {satelliteStats.avg_frp_mw !== null
-                ? `${satelliteStats.avg_frp_mw.toFixed(2)} MW`
-                : '—'}
-            </div>
-            <div className="mt-1 font-mono text-[11px] text-[#8998A9] tabular-nums">
-              Avg FRP · Peak{' '}
-              {satelliteStats.max_frp_mw !== null
-                ? `${satelliteStats.max_frp_mw.toFixed(2)} MW`
-                : '—'}
-            </div>
-          </div>
+          {kpiCards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <div
+                key={card.label}
+                className="amber-panel amber-kpi amber-panel-interactive group"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute -bottom-10 -right-8 h-24 w-24 rounded-full opacity-50 blur-2xl transition-opacity duration-500 group-hover:opacity-90 ${card.glowClass}`}
+                />
+                <div className="relative flex items-center justify-between gap-3">
+                  <span className="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint">
+                    {card.label}
+                  </span>
+                  <span
+                    className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-[translate,scale] duration-500 ease-out-expo group-hover:-translate-y-0.5 group-hover:scale-105 ${card.tileClass}`}
+                  >
+                    <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={1.9} />
+                  </span>
+                </div>
+                <div
+                  className={`relative mt-2.5 font-display text-[1.65rem] font-semibold leading-none tracking-[-0.02em] tabular-nums ${card.valueClass}`}
+                >
+                  {card.value}
+                </div>
+                <div className="relative mt-2 font-mono text-[10.5px] leading-4 text-ink-muted tabular-nums">
+                  {card.subtext}
+                </div>
+              </div>
+            );
+          })}
         </div>
       ) : (
         <EmptyState
@@ -308,56 +334,52 @@ export function SatelliteIntelligencePage({
       {/* 2. Confidence, FRP & Observation Trends Analytics */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {/* Confidence Distribution */}
-        <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-          <div className="mb-3 flex items-center justify-between border-b border-[#253241] pb-2">
-            <h2 className="font-display text-sm font-semibold text-[#EDF2F7]">
+        <div className="amber-panel p-4">
+          <div className="mb-3.5 flex items-center justify-between gap-2 border-b border-line/60 pb-3">
+            <h2 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
               FIRMS Confidence Distribution
             </h2>
-            <span className="font-mono text-[10px] text-[#8998A9]">Categorical</span>
+            <span className="rounded-md border border-line/70 bg-white/[0.03] px-2 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-ink-faint">
+              Categorical
+            </span>
           </div>
           {totalObs === 0 ? (
-            <p className="py-6 text-center text-xs text-[#8998A9]">No observations ingested.</p>
+            <p className="py-8 text-center text-xs text-ink-faint">No observations ingested.</p>
           ) : (
             <div className="space-y-3 text-xs">
-              {[
-                { label: 'High', count: confHigh, color: 'bg-[#45C99A]', text: 'text-[#45C99A]' },
-                {
-                  label: 'Nominal',
-                  count: confNominal,
-                  color: 'bg-[#E7A93B]',
-                  text: 'text-[#E7A93B]',
-                },
-                { label: 'Low', count: confLow, color: 'bg-[#65A8E8]', text: 'text-[#65A8E8]' },
-              ].map((item) => {
+              {confidenceRows.map((item) => {
                 const pct = Math.round((item.count / confTotal) * 100);
                 return (
                   <div key={item.label}>
-                    <div className="mb-1 flex items-center justify-between font-mono text-[11px]">
+                    <div className="mb-1.5 flex items-center justify-between font-mono text-[11px]">
                       <span className={item.text}>{item.label}</span>
-                      <span className="text-[#EDF2F7] tabular-nums">
+                      <span className="text-ink tabular-nums">
                         {item.count.toLocaleString()} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-sm bg-[#090D13]">
-                      <div className={`h-full ${item.color}`} style={{ width: `${pct}%` }} />
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                      <div
+                        className={`h-full rounded-full transition-[width] duration-700 ease-out-expo ${item.color}`}
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                   </div>
                 );
               })}
 
-              <div className="mt-3 border-t border-[#253241] pt-2.5">
-                <div className="mb-1 flex items-center justify-between font-mono text-[11px]">
-                  <span className="text-[#8998A9]">Geographic Boundary Split</span>
-                  <span className="text-[#EDF2F7] tabular-nums">
+              <div className="mt-4 border-t border-line/60 pt-3">
+                <div className="mb-1.5 flex items-center justify-between font-mono text-[11px]">
+                  <span className="text-ink-faint">Geographic Boundary Split</span>
+                  <span className="text-ink tabular-nums">
                     {indiaPct}% IN / {100 - indiaPct}% EXT
                   </span>
                 </div>
-                <div className="flex h-2 w-full overflow-hidden rounded-sm bg-[#090D13]">
-                  <div className="h-full bg-[#45C99A]" style={{ width: `${indiaPct}%` }} />
+                <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
                   <div
-                    className="h-full bg-[#64748B]"
-                    style={{ width: `${100 - indiaPct}%` }}
+                    className="h-full bg-gradient-to-r from-mint to-sun"
+                    style={{ width: `${indiaPct}%` }}
                   />
+                  <div className="h-full bg-[#8E7397]" style={{ width: `${100 - indiaPct}%` }} />
                 </div>
               </div>
             </div>
@@ -365,15 +387,17 @@ export function SatelliteIntelligencePage({
         </div>
 
         {/* FRP Analytics */}
-        <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-          <div className="mb-3 flex items-center justify-between border-b border-[#253241] pb-2">
-            <h2 className="font-display text-sm font-semibold text-[#EDF2F7]">FRP Analytics</h2>
-            <span className="font-mono text-[10px] text-[#8998A9]">
+        <div className="amber-panel p-4">
+          <div className="mb-3.5 flex items-center justify-between gap-2 border-b border-line/60 pb-3">
+            <h2 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
+              FRP Analytics
+            </h2>
+            <span className="font-mono text-[10px] text-ink-faint">
               n={satelliteObservations.length} loaded
             </span>
           </div>
           {satelliteObservations.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#8998A9]">
+            <p className="py-8 text-center text-xs text-ink-faint">
               No loaded observations for FRP breakdown.
             </p>
           ) : (
@@ -382,14 +406,17 @@ export function SatelliteIntelligencePage({
                 const pct = Math.round((bucket.count / satelliteObservations.length) * 100);
                 return (
                   <div key={bucket.label}>
-                    <div className="mb-1 flex items-center justify-between font-mono text-[11px]">
-                      <span className="text-[#EDF2F7]">{bucket.label}</span>
-                      <span className="text-[#8998A9] tabular-nums">
+                    <div className="mb-1.5 flex items-center justify-between font-mono text-[11px]">
+                      <span className="text-ink">{bucket.label}</span>
+                      <span className="text-ink-faint tabular-nums">
                         {bucket.count.toLocaleString()} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-sm bg-[#090D13]">
-                      <div className={`h-full ${bucket.color}`} style={{ width: `${pct}%` }} />
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                      <div
+                        className={`h-full rounded-full transition-[width] duration-700 ease-out-expo ${bucket.color}`}
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
                   </div>
                 );
@@ -399,38 +426,38 @@ export function SatelliteIntelligencePage({
         </div>
 
         {/* Observation Trends */}
-        <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-          <div className="mb-3 flex items-center justify-between border-b border-[#253241] pb-2">
-            <div className="flex items-center gap-1.5">
-              <TrendingUp className="h-3.5 w-3.5 text-[#E7A93B]" />
-              <h2 className="font-display text-sm font-semibold text-[#EDF2F7]">
+        <div className="amber-panel p-4">
+          <div className="mb-3.5 flex items-center justify-between gap-2 border-b border-line/60 pb-3">
+            <div className="flex items-center gap-2">
+              <TrendingUp aria-hidden="true" className="h-4 w-4 text-gold" strokeWidth={1.9} />
+              <h2 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
                 Observation Trends (UTC)
               </h2>
             </div>
-            <span className="font-mono text-[10px] text-[#8998A9]">
+            <span className="font-mono text-[10px] text-ink-faint">
               {observationTrends.length} day(s)
             </span>
           </div>
           {observationTrends.length === 0 ? (
-            <p className="py-6 text-center text-xs text-[#8998A9]">
+            <p className="py-8 text-center text-xs text-ink-faint">
               No timestamped observations available.
             </p>
           ) : (
-            <div className="space-y-2 text-xs">
+            <div className="space-y-2.5 text-xs">
               {observationTrends.map(([dateKey, info]) => {
                 const widthPct = Math.round((info.total / maxTrendCount) * 100);
                 return (
                   <div key={dateKey} className="space-y-1">
-                    <div className="flex items-center justify-between font-mono text-[11px]">
-                      <span className="text-[#EDF2F7]">{dateKey}</span>
-                      <span className="text-[#8998A9] tabular-nums">
+                    <div className="flex items-center justify-between gap-2 font-mono text-[10.5px]">
+                      <span className="text-ink">{dateKey}</span>
+                      <span className="truncate text-ink-faint tabular-nums">
                         {info.total} (D {info.day} / N {info.night}) · Peak {info.maxFrp.toFixed(1)}{' '}
                         MW
                       </span>
                     </div>
-                    <div className="h-1.5 w-full overflow-hidden rounded-sm bg-[#090D13]">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
                       <div
-                        className="h-full bg-[#E7A93B]"
+                        className="h-full rounded-full bg-gradient-to-r from-gold via-peach to-coral transition-[width] duration-700 ease-out-expo"
                         style={{ width: `${widthPct}%` }}
                       />
                     </div>
@@ -444,7 +471,7 @@ export function SatelliteIntelligencePage({
 
       {/* 3. Geographic Distribution Map + Inspector */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+        <div className="min-w-0 xl:col-span-2">
           <IncidentMap
             incidents={[]}
             detections={[]}
@@ -454,7 +481,7 @@ export function SatelliteIntelligencePage({
             heightClass="h-[420px]"
           />
         </div>
-        <div>
+        <div className="min-w-0">
           <SatelliteObservationInspector
             observation={selectedObservation}
             loading={detailLoading}
@@ -465,11 +492,13 @@ export function SatelliteIntelligencePage({
       </div>
 
       {/* 4. Source-File Ingestion Workflow */}
-      <div className="rounded border border-[#253241] bg-[#141C26] p-4">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#253241] pb-2.5">
-          <div className="flex items-center gap-2">
-            <FileText className="h-4 w-4 text-[#E7A93B]" />
-            <h2 className="font-display text-sm font-semibold text-[#EDF2F7]">
+      <div className="amber-panel p-4">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line/60 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold/30 bg-gold/10 text-gold shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]">
+              <FileText aria-hidden="true" className="h-4 w-4" strokeWidth={1.9} />
+            </span>
+            <h2 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
               FIRMS Dataset Ingestion (Allowlisted Raw Files)
             </h2>
           </div>
@@ -477,9 +506,12 @@ export function SatelliteIntelligencePage({
             type="button"
             onClick={handleRetryFiles}
             disabled={filesLoading}
-            className="inline-flex items-center gap-1.5 rounded border border-[#334457] bg-[#17212D] px-2.5 py-1 text-[11px] text-[#EDF2F7] hover:border-[#E7A93B]/50 disabled:opacity-50"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong/70 bg-white/[0.03] px-3 text-[11px] font-medium text-ink transition-[background-color,border-color,translate] duration-300 ease-out-expo hover:-translate-y-0.5 hover:border-sun/40 hover:bg-white/[0.06] active:translate-y-0 disabled:pointer-events-none disabled:opacity-50"
           >
-            <RefreshCw className={`h-3 w-3 ${filesLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              aria-hidden="true"
+              className={`h-3 w-3 ${filesLoading ? 'animate-spin' : ''}`}
+            />
             <span>Refresh Files</span>
           </button>
         </div>
@@ -501,23 +533,23 @@ export function SatelliteIntelligencePage({
         )}
 
         {filesLoading ? (
-          <SkeletonBlock className="h-12 w-full" />
+          <SkeletonBlock className="h-12 w-full rounded-xl" />
         ) : files.length === 0 ? (
           <EmptyState
             title="No allowlisted FIRMS files found"
             description="Place NOAA-21 VIIRS .txt or .csv files in the backend RAW_DATA_DIR directory to ingest them."
           />
         ) : (
-          <div className="flex flex-wrap items-end gap-4 text-xs">
-            <label className="flex min-w-[260px] flex-1 flex-col gap-1">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+          <div className="flex flex-wrap items-end gap-3.5 text-xs">
+            <label className="flex min-w-[240px] flex-1 flex-col gap-1.5">
+              <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint">
                 Source File
               </span>
               <select
                 aria-label="Allowlisted FIRMS file"
                 value={selectedFile}
                 onChange={(e) => setSelectedFile(e.target.value)}
-                className="rounded border border-[#253241] bg-[#090D13] px-3 py-2 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+                className="w-full font-mono"
               >
                 {files.map((f) => (
                   <option key={f} value={f}>
@@ -527,23 +559,23 @@ export function SatelliteIntelligencePage({
               </select>
             </label>
 
-            <label className="flex items-center gap-2 rounded border border-[#253241] bg-[#101720] px-3 py-2 text-[#EDF2F7]">
+            <label className="amber-subpanel flex cursor-pointer items-center gap-2.5 px-3 py-2.5 text-ink transition-colors duration-300 hover:border-line-strong">
               <input
                 type="checkbox"
                 checked={createDetectionEvents}
                 onChange={(e) => setCreateDetectionEvents(e.target.checked)}
-                className="accent-[#E7A93B]"
+                className="h-3.5 w-3.5"
               />
               <span>Create DetectionEvents</span>
             </label>
 
-            <label className="flex items-center gap-2 rounded border border-[#253241] bg-[#101720] px-3 py-2 text-[#EDF2F7]">
+            <label className="amber-subpanel flex cursor-pointer items-center gap-2.5 px-3 py-2.5 text-ink transition-colors duration-300 hover:border-line-strong">
               <input
                 type="checkbox"
                 checked={detectionIndiaOnly}
                 disabled={!createDetectionEvents}
                 onChange={(e) => setDetectionIndiaOnly(e.target.checked)}
-                className="accent-[#E7A93B]"
+                className="h-3.5 w-3.5"
               />
               <span>India Boundary Only</span>
             </label>
@@ -552,23 +584,23 @@ export function SatelliteIntelligencePage({
               type="button"
               onClick={() => void handleIngest()}
               disabled={ingesting || !selectedFile}
-              className="inline-flex items-center gap-1.5 rounded bg-[#E7A93B] px-4 py-2 font-semibold text-[#090D13] transition-colors hover:bg-[#F7D794] disabled:opacity-50"
+              className="btn-sheen btn-solar inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition-[translate,scale,box-shadow,filter] duration-300 ease-out-expo hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun disabled:pointer-events-none disabled:opacity-50"
             >
-              <Play className="h-3.5 w-3.5" />
+              <Play aria-hidden="true" className="h-3.5 w-3.5" />
               <span>{ingesting ? 'Ingesting...' : 'Run Ingestion'}</span>
             </button>
           </div>
         )}
 
         {lastRun && (
-          <div className="mt-4 rounded border border-[#45C99A]/35 bg-[#0B2920]/40 p-3 text-xs">
+          <div className="mt-4 rounded-xl border border-mint/30 bg-[linear-gradient(135deg,rgba(118,215,190,0.12),rgba(25,13,36,0.55))] p-3.5 text-xs">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono font-semibold text-[#45C99A]">
+              <span className="font-mono font-semibold text-mint">
                 Ingestion Run Completed: {lastRun.source_file}
               </span>
               <StatusBadge value={lastRun.status} tone="status" />
             </div>
-            <div className="grid grid-cols-2 gap-2 font-mono text-[11px] text-[#EDF2F7] sm:grid-cols-4 lg:grid-cols-8">
+            <div className="grid grid-cols-2 gap-2 font-mono text-[11px] text-ink sm:grid-cols-4 lg:grid-cols-8">
               <div>Total: {lastRun.total_rows}</div>
               <div>Valid: {lastRun.valid_rows}</div>
               <div>India: {lastRun.india_rows}</div>
@@ -583,52 +615,54 @@ export function SatelliteIntelligencePage({
       </div>
 
       {/* 5. Ingestion History Table */}
-      <div className="overflow-hidden rounded border border-[#253241] bg-[#141C26]">
-        <div className="flex items-center justify-between border-b border-[#253241] bg-[#101720] px-4 py-2.5">
-          <h2 className="font-display text-sm font-semibold text-[#EDF2F7]">Ingestion History</h2>
-          <span className="font-mono text-[11px] text-[#8998A9]">
+      <div className="amber-panel overflow-hidden">
+        <div className="flex items-center justify-between gap-3 border-b border-line/60 bg-[#1b0e29]/70 px-4 py-3">
+          <h2 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
+            Ingestion History
+          </h2>
+          <span className="font-mono text-[10.5px] text-ink-faint tabular-nums">
             {satelliteStats?.recent_ingestion_runs.length ?? 0} recent runs
           </span>
         </div>
 
         {!satelliteStats || satelliteStats.recent_ingestion_runs.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[#8998A9]">
+          <div className="p-6 text-center text-xs text-ink-faint">
             No ingestion runs recorded yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#253241] bg-[#101720] font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+              <thead className="border-b border-line/60 bg-[#170c24]/70 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint">
                 <tr>
-                  <th className="px-4 py-2.5 font-medium">Source File</th>
-                  <th className="px-4 py-2.5 font-medium">Status</th>
-                  <th className="px-4 py-2.5 font-medium">Started (UTC)</th>
-                  <th className="px-4 py-2.5 font-medium">Total</th>
-                  <th className="px-4 py-2.5 font-medium">India</th>
-                  <th className="px-4 py-2.5 font-medium">Outside</th>
-                  <th className="px-4 py-2.5 font-medium">Dup / Upd</th>
-                  <th className="px-4 py-2.5 font-medium">Malformed</th>
-                  <th className="px-4 py-2.5 font-medium">Detections</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">Source File</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">Status</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">Started (UTC)</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">Total</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">India</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">Outside</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">Dup / Upd</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">Malformed</th>
+                  <th className="whitespace-nowrap px-4 py-2.5 font-medium">Detections</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#253241] font-mono text-[11px] text-[#EDF2F7] tabular-nums">
+              <tbody className="divide-y divide-line/45 font-mono text-[11px] text-ink tabular-nums">
                 {satelliteStats.recent_ingestion_runs.map((run) => (
-                  <tr key={run.id} className="hover:bg-[#17212D]/70">
-                    <td className="px-4 py-2.5 text-[#EDF2F7]">{run.source_file}</td>
-                    <td className="px-4 py-2.5">
+                  <tr key={run.id} className="transition-colors duration-200 hover:bg-white/[0.035]">
+                    <td className="px-4 py-3 text-ink">{run.source_file}</td>
+                    <td className="px-4 py-3">
                       <StatusBadge value={run.status} tone="status" />
                     </td>
-                    <td className="px-4 py-2.5 text-[#8998A9]">
+                    <td className="whitespace-nowrap px-4 py-3 text-ink-faint">
                       {formatUtcTimestamp(run.started_at)}
                     </td>
-                    <td className="px-4 py-2.5">{run.total_rows}</td>
-                    <td className="px-4 py-2.5 text-[#45C99A]">{run.india_rows}</td>
-                    <td className="px-4 py-2.5 text-[#8998A9]">{run.outside_india_rows}</td>
-                    <td className="px-4 py-2.5">
+                    <td className="px-4 py-3">{run.total_rows}</td>
+                    <td className="px-4 py-3 text-mint">{run.india_rows}</td>
+                    <td className="px-4 py-3 text-ink-faint">{run.outside_india_rows}</td>
+                    <td className="px-4 py-3">
                       {run.duplicate_rows} / {run.updated_rows}
                     </td>
-                    <td className="px-4 py-2.5 text-[#EF6262]">{run.malformed_rows}</td>
-                    <td className="px-4 py-2.5 text-[#E7A93B]">{run.created_detections}</td>
+                    <td className="px-4 py-3 text-coral">{run.malformed_rows}</td>
+                    <td className="px-4 py-3 text-sun">{run.created_detections}</td>
                   </tr>
                 ))}
               </tbody>

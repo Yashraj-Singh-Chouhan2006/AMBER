@@ -51,6 +51,9 @@ const GEO_PRESETS: Record<
   south: { label: 'Southern Peninsula (8°–19°N)', minLat: 8, maxLat: 19, minLon: 74, maxLon: 85 },
 };
 
+const FILTER_LABEL_CLASSES =
+  'font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint';
+
 export function IncidentMonitoringPage({
   incidents,
   detections,
@@ -110,30 +113,37 @@ export function IncidentMonitoringPage({
         />
       )}
 
-      <div className="rounded border border-[#253241] bg-[#141C26] p-3.5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#253241] pb-2.5">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EDF2F7]">
-            <Filter className="h-3.5 w-3.5 text-[#E7A93B]" />
-            <span>Operational & Satellite Filters</span>
+      <div className="amber-panel p-4">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-line/60 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold/30 bg-gold/10 text-gold shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]">
+              <Filter aria-hidden="true" className="h-4 w-4" strokeWidth={1.9} />
+            </span>
+            <div className="leading-tight">
+              <div className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
+                Operational &amp; Satellite Filters
+              </div>
+              <div className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-ink-faint">
+                Scope the map, VIIRS overlay &amp; incident register
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleResetFilters}
-              className="inline-flex items-center gap-1 rounded border border-[#334457] bg-[#17212D] px-2.5 py-1 text-[11px] text-[#8998A9] hover:text-[#EDF2F7]"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong/70 bg-white/[0.03] px-3 text-[11px] font-medium text-ink-muted transition-[background-color,border-color,color,translate] duration-300 ease-out-expo hover:-translate-y-0.5 hover:border-sun/40 hover:bg-white/[0.06] hover:text-ink active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
             >
-              <RotateCcw className="h-3 w-3" />
+              <RotateCcw aria-hidden="true" className="h-3 w-3" />
               <span>Reset</span>
             </button>
             <CreateIncidentModal onCreate={onCreateIncident} />
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Boundary
-            </span>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-3 text-xs sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Boundary</span>
             <select
               value={
                 satelliteFilters.withinIndia === undefined
@@ -149,7 +159,7 @@ export function IncidentMonitoringPage({
                   withinIndia: v === 'all' ? undefined : v === 'india',
                 });
               }}
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             >
               <option value="india">India Polygon</option>
               <option value="all">All South Asia</option>
@@ -157,10 +167,8 @@ export function IncidentMonitoringPage({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Geographic Zone
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Geographic Zone</span>
             <select
               value={satelliteFilters.regionPreset}
               onChange={(e) => {
@@ -175,7 +183,7 @@ export function IncidentMonitoringPage({
                   maxLon: preset.maxLon,
                 });
               }}
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             >
               {Object.entries(GEO_PRESETS).map(([key, cfg]) => (
                 <option key={key} value={key}>
@@ -185,16 +193,14 @@ export function IncidentMonitoringPage({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              VIIRS Conf.
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>VIIRS Conf.</span>
             <select
               value={satelliteFilters.confidence}
               onChange={(e) =>
                 onChangeSatelliteFilters({ ...satelliteFilters, confidence: e.target.value })
               }
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             >
               <option value="">All</option>
               <option value="high">High</option>
@@ -203,24 +209,20 @@ export function IncidentMonitoringPage({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Date (UTC)
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Date (UTC)</span>
             <input
               type="date"
               value={satelliteFilters.date}
               onChange={(e) =>
                 onChangeSatelliteFilters({ ...satelliteFilters, date: e.target.value })
               }
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             />
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Min FRP (MW)
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Min FRP (MW)</span>
             <input
               type="number"
               min="0"
@@ -230,14 +232,12 @@ export function IncidentMonitoringPage({
               onChange={(e) =>
                 onChangeSatelliteFilters({ ...satelliteFilters, minFrp: e.target.value })
               }
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 font-mono text-[#EDF2F7] placeholder:text-[#8998A9]/60 focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0 font-mono tabular-nums"
             />
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Obs. Limit
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Obs. Limit</span>
             <select
               value={satelliteFilters.limit}
               onChange={(e) =>
@@ -246,7 +246,7 @@ export function IncidentMonitoringPage({
                   limit: Number(e.target.value),
                 })
               }
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0 font-mono tabular-nums"
             >
               <option value={100}>100</option>
               <option value={250}>250</option>
@@ -256,14 +256,12 @@ export function IncidentMonitoringPage({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Severity
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Severity</span>
             <select
               value={severityFilter}
               onChange={(e) => setSeverityFilter(e.target.value)}
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             >
               <option value="all">All</option>
               <option value="critical">Critical</option>
@@ -273,14 +271,12 @@ export function IncidentMonitoringPage({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Status
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Status</span>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             >
               <option value="all">All</option>
               <option value="open">Open</option>
@@ -292,16 +288,14 @@ export function IncidentMonitoringPage({
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Provenance
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Provenance</span>
             <select
               value={provenanceFilter}
               onChange={(e) =>
                 setProvenanceFilter(e.target.value as 'all' | 'observed' | 'simulated')
               }
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             >
               <option value="all">All Records</option>
               <option value="observed">Observed Only</option>
@@ -318,7 +312,7 @@ export function IncidentMonitoringPage({
       />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+        <div className="min-w-0 xl:col-span-2">
           <IncidentMap
             incidents={filteredIncidents}
             detections={detections}
@@ -331,7 +325,7 @@ export function IncidentMonitoringPage({
             heightClass="h-[500px]"
           />
         </div>
-        <div>
+        <div className="min-w-0">
           <SatelliteObservationInspector
             observation={selectedObservation}
             loading={detailLoading}
