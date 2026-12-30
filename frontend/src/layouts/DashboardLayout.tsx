@@ -49,10 +49,10 @@ export function DashboardLayout({
         loading={loading}
       />
       <main className="relative z-10 flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-[#382B24] bg-[#121110]/90 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-7 lg:py-3.5">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-[#F97316]/20 bg-[#090604]/90 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-7 lg:py-3.5">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#C5794B]/45 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#F97316]/60 to-transparent"
           />
           <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3">
             <h1 className="font-display text-lg font-semibold leading-tight tracking-[-0.015em] text-ink sm:text-xl">
@@ -80,7 +80,7 @@ export function DashboardLayout({
               />
               DB: {isHealthy ? 'healthy' : 'offline'}
             </span>
-            <div className="rounded-full border border-[#5D3827] bg-[#1F1815] px-2.5 py-1 font-mono text-[10px] font-medium text-[#C5794B]">
+            <div className="rounded-full border border-[#FF9E5E]/45 bg-[radial-gradient(ellipse_at_50%_100%,rgba(249,115,22,0.22),rgba(18,11,7,0.92))] px-2.5 py-1 font-mono text-[10px] font-medium text-[#FFBA84] shadow-[inset_0_1px_0_rgba(255,224,196,0.12)]">
               Phase 1 · Satellite Intelligence
             </div>
           </div>
