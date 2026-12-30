@@ -1,9 +1,17 @@
-import { useState } from 'react';
-import { AlertCircle, ChevronDown, ChevronRight, Satellite, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertCircle, ChevronDown, ChevronRight, MapPinned, Satellite, X } from 'lucide-react';
+import { amberApi } from '../services/api';
 import type { SatelliteObservationDetail } from '../types/amber';
 import { formatUtcTimestamp } from '../utils/formatting';
 import { SkeletonBlock } from './Primitives';
 import { StatusBadge } from './StatusBadge';
+
+interface CoordinateContext {
+  within_india: boolean;
+  india_region: string;
+  nearest_reference_hub: { name: string; state: string; distance_km: number };
+  worldcover_tile: { filename: string; present_locally: boolean };
+}
 
 interface SatelliteObservationInspectorProps {
   observation: SatelliteObservationDetail | null;
@@ -22,6 +30,26 @@ export function SatelliteObservationInspector({
   onClose,
 }: SatelliteObservationInspectorProps) {
   const [showRawRecord, setShowRawRecord] = useState(false);
+  const [geoContext, setGeoContext] = useState<CoordinateContext | null>(null);
+
+  useEffect(() => {
+    if (!observation) {
+      setGeoContext(null);
+      return;
+    }
+    let active = true;
+    amberApi
+      .getCoordinateContext(observation.latitude, observation.longitude)
+      .then((ctx) => {
+        if (active) setGeoContext(ctx);
+      })
+      .catch(() => {
+        if (active) setGeoContext(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [observation]);
 
   if (loading) {
     return (
@@ -161,6 +189,32 @@ export function SatelliteObservationInspector({
           </dd>
         </div>
       </dl>
+
+      {geoContext && (
+        <div className="mt-3.5 border-t border-line/60 pt-3">
+          <div className={`mb-1.5 flex items-center gap-1.5 ${DT_LABEL_CLASSES}`}>
+            <MapPinned aria-hidden="true" className="h-3 w-3 text-gold" />
+            <span>India Geospatial Context</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2 rounded-lg border border-line/60 bg-[#170c24]/70 p-2.5 font-mono text-[10.5px] text-ink">
+            <div>
+              <span className="text-ink-faint">Region: </span>
+              <span>{geoContext.india_region}</span>
+            </div>
+            <div>
+              <span className="text-ink-faint">Nearest Hub: </span>
+              <span>
+                {geoContext.nearest_reference_hub.distance_km.toFixed(1)} km ·{' '}
+                {geoContext.nearest_reference_hub.name}
+              </span>
+            </div>
+            <div className="col-span-2 truncate text-[10px] text-ink-muted">
+              WorldCover: {geoContext.worldcover_tile.filename} (
+              {geoContext.worldcover_tile.present_locally ? 'local' : 'not local'})
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="mt-3.5 border-t border-line/60 pt-3">
         <button

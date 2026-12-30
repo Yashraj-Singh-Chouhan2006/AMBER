@@ -36,7 +36,7 @@ const NAV_PAGE_TITLES: Record<NavPage, string> = {
 };
 
 export type AppRoute =
-  | { kind: 'landing'; path: '/' }
+  | { kind: 'landing'; path: '/about' }
   | { kind: 'dashboard'; page: NavPage; path: string }
   | { kind: 'not-found'; path: string };
 
@@ -50,12 +50,12 @@ export function normalizePathname(pathname: string): string {
 export function resolveAppRoute(pathname: string): AppRoute {
   const path = normalizePathname(pathname);
 
-  if (path === '/') {
-    return { kind: 'landing', path: '/' };
+  if (path === '/' || path === DASHBOARD_HOME_ROUTE) {
+    return { kind: 'dashboard', page: 'overview', path };
   }
 
-  if (path === DASHBOARD_HOME_ROUTE) {
-    return { kind: 'dashboard', page: 'overview', path: DASHBOARD_HOME_ROUTE };
+  if (path === '/about') {
+    return { kind: 'landing', path: '/about' };
   }
 
   const page = NAV_PAGE_BY_DASHBOARD_PATH[path];

@@ -1060,41 +1060,34 @@
 
 .amber-panel {
   position: relative;
-  border: 1px solid rgba(67, 38, 79, 0.92);
-  border-radius: 1rem;
-  background:
-    linear-gradient(180deg, rgba(45, 24, 59, 0.78) 0%, rgba(34, 18, 47, 0.94) 58%, rgba(29, 15, 42, 0.98) 100%);
-  box-shadow:
-    0 22px 48px -38px rgba(6, 2, 12, 0.95),
-    inset 0 1px 0 rgba(255, 235, 210, 0.055);
+  border: 1px solid #253241;
+  border-radius: 6px;
+  background: #101720;
   color: var(--color-ink);
-  transition:
-    border-color 0.32s var(--ease-out-expo),
-    box-shadow 0.32s var(--ease-out-expo),
-    transform 0.32s var(--ease-out-expo);
+  transition: border-color 0.2s ease;
 }
 
 .amber-panel-soft {
   position: relative;
-  border: 1px solid rgba(67, 38, 79, 0.72);
-  border-radius: 0.85rem;
-  background: rgba(25, 13, 36, 0.72);
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  background: #0d131a;
   color: var(--color-ink);
   transition:
-    border-color 0.28s var(--ease-out-expo),
-    background-color 0.28s var(--ease-out-expo);
+    border-color 0.2s ease,
+    background-color 0.2s ease;
 }
 
 .amber-subpanel {
-  border: 1px solid rgba(67, 38, 79, 0.78);
-  border-radius: 0.75rem;
-  background: rgba(25, 13, 36, 0.78);
+  border: 1px solid #1e293b;
+  border-radius: 4px;
+  background: #090d13;
   color: var(--color-ink);
 }
 
 .amber-kpi {
   overflow: hidden;
-  padding: 1rem 1.1rem;
+  padding: 0.9rem 1rem;
 }
 
 .amber-kpi::before {
@@ -1102,19 +1095,14 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 227, 163, 0.34), transparent);
+  background: rgba(231, 169, 59, 0.35);
   opacity: 0.55;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .amber-panel-interactive:hover,
   .amber-kpi:hover {
-    border-color: rgba(255, 195, 150, 0.42);
-    box-shadow:
-      0 26px 56px -36px rgba(255, 116, 100, 0.28),
-      0 18px 44px -34px rgba(6, 2, 12, 0.95),
-      inset 0 1px 0 rgba(255, 235, 210, 0.09);
-    transform: translateY(-2px);
+    border-color: #3b4d63;
   }
 }
 

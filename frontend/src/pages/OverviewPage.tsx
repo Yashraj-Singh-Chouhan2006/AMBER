@@ -78,8 +78,15 @@ export function OverviewPage({
     .filter(([, msg]) => Boolean(msg))
     .map(([key]) => key);
 
+  const dayCount = satelliteObservations.filter((o) => o.daynight === 'D').length;
+  const nightCount = satelliteObservations.filter((o) => o.daynight === 'N').length;
+  const windowMaxFrp = satelliteObservations.reduce(
+    (max, o) => (o.frp > max ? o.frp : max),
+    0,
+  );
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       {partialFailures.length > 0 && (
         <ErrorBanner
           title="Partial Telemetry Degraded"
@@ -88,91 +95,12 @@ export function OverviewPage({
         />
       )}
 
+      {/* Compact Operations Telemetry Strip */}
       <SummaryCards summary={summary} />
 
-      {satelliteStats && (
-        <div className="amber-panel amber-panel-interactive flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 text-xs">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold/30 bg-gold/10 text-gold shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]">
-              <Satellite aria-hidden="true" className="h-4 w-4" strokeWidth={1.9} />
-            </span>
-            <div className="leading-tight">
-              <div className="font-display text-[13px] font-semibold tracking-[-0.01em] text-ink">
-                VIIRS Telemetry
-              </div>
-              <div className="font-mono text-[9px] uppercase tracking-[0.14em] text-ink-faint">
-                NOAA-21 · Thermal anomalies
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 font-mono text-[11px] tabular-nums">
-            <div className="flex items-center gap-2.5">
-              <span className="text-ink-faint">Total</span>
-              <span className="font-semibold text-ink">
-                {satelliteStats.total_observations.toLocaleString()}
-              </span>
-              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-white/[0.07]">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-mint via-sun to-coral"
-                  style={{ width: `${indiaShare}%` }}
-                />
-              </div>
-              <span className="text-mint">
-                IN {satelliteStats.india_observations.toLocaleString()}
-              </span>
-              <span className="text-ink-faint">
-                · EXT {satelliteStats.outside_india_observations.toLocaleString()}
-              </span>
-            </div>
-
-            <div className="hidden h-5 w-px bg-line/70 sm:block" />
-
-            <div className="flex items-center gap-3">
-              <span>
-                <span className="text-ink-faint">Avg FRP </span>
-                <span className="text-sun">
-                  {satelliteStats.avg_frp_mw !== null
-                    ? `${satelliteStats.avg_frp_mw.toFixed(2)} MW`
-                    : '—'}
-                </span>
-              </span>
-              <span>
-                <span className="text-ink-faint">Max FRP </span>
-                <span className="text-coral">
-                  {satelliteStats.max_frp_mw !== null
-                    ? `${satelliteStats.max_frp_mw.toFixed(2)} MW`
-                    : '—'}
-                </span>
-              </span>
-            </div>
-
-            <div className="hidden h-5 w-px bg-line/70 md:block" />
-
-            <div className="flex items-center gap-2">
-              <span className="text-ink-faint">Conf:</span>
-              <span className="text-mint">
-                High {(satelliteStats.confidence_breakdown.high ?? 0).toLocaleString()}
-              </span>
-              <span className="text-ink">
-                Nom {(satelliteStats.confidence_breakdown.nominal ?? 0).toLocaleString()}
-              </span>
-              <span className="text-ink-faint">
-                Low {(satelliteStats.confidence_breakdown.low ?? 0).toLocaleString()}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <SatelliteLimitNotice
-        displayedCount={satelliteObservations.length}
-        stats={satelliteStats}
-        filters={satelliteFilters}
-      />
-
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+      {/* Full-Height Spatial Command Workspace */}
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
+        <div className="space-y-3 xl:col-span-8">
           <IncidentMap
             incidents={incidents}
             detections={detections}
@@ -180,18 +108,63 @@ export function OverviewPage({
             satelliteObservations={satelliteObservations}
             selectedObservationId={selectedObservation?.id ?? null}
             onSelectObservation={(id) => void onSelectObservation(id)}
-            heightClass="h-[440px]"
+            heightClass="h-[580px]"
+          />
+
+          {/* Compact Pass & Thermal Telemetry Bar */}
+          {satelliteStats && (
+            <div className="amber-panel flex flex-wrap items-center justify-between gap-x-5 gap-y-2 px-3.5 py-2.5 font-mono text-[11px] tabular-nums">
+              <div className="flex items-center gap-2">
+                <Satellite aria-hidden="true" className="h-3.5 w-3.5 text-gold" />
+                <span className="text-ink-faint">Corpus</span>
+                <span className="font-semibold text-ink">
+                  {satelliteStats.total_observations.toLocaleString()}
+                </span>
+                <span className="text-mint">
+                  IN {satelliteStats.india_observations.toLocaleString()} ({indiaShare}%)
+                </span>
+                <span className="text-ink-faint">
+                  · EXT {satelliteStats.outside_india_observations.toLocaleString()}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <span>
+                  <span className="text-ink-faint">Window Day/Night </span>
+                  <span className="text-ink">
+                    {dayCount}D / {nightCount}N
+                  </span>
+                </span>
+                <span>
+                  <span className="text-ink-faint">Window Peak FRP </span>
+                  <span className="text-coral">{windowMaxFrp.toFixed(1)} MW</span>
+                </span>
+                <span>
+                  <span className="text-ink-faint">Corpus Max FRP </span>
+                  <span className="text-sun">
+                    {satelliteStats.max_frp_mw !== null
+                      ? `${satelliteStats.max_frp_mw.toFixed(1)} MW`
+                      : '—'}
+                  </span>
+                </span>
+              </div>
+            </div>
+          )}
+
+          <SatelliteLimitNotice
+            displayedCount={satelliteObservations.length}
+            stats={satelliteStats}
+            filters={satelliteFilters}
           />
         </div>
-        <div className="space-y-4">
-          {(selectedObservation || detailLoading || detailError) && (
-            <SatelliteObservationInspector
-              observation={selectedObservation}
-              loading={detailLoading}
-              error={detailError}
-              onClose={() => void onSelectObservation(null)}
-            />
-          )}
+
+        <div className="space-y-3 xl:col-span-4">
+          <SatelliteObservationInspector
+            observation={selectedObservation}
+            loading={detailLoading}
+            error={detailError}
+            onClose={() => void onSelectObservation(null)}
+          />
           <AlertPanel alerts={alerts} />
         </div>
       </div>
