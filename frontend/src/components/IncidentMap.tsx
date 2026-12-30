@@ -72,10 +72,10 @@ const INDIA_BOUNDS: L.LatLngBoundsExpression = [
 ];
 
 function satelliteMarkerColor(obs: SatelliteObservation): string {
-  if (!obs.within_india) return '#64748B';
+  if (!obs.within_india) return '#8E7397';
   if (obs.raw_confidence === 'high') return '#E7A93B';
-  if (obs.raw_confidence === 'nominal') return '#F7D794';
-  return '#65A8E8';
+  if (obs.raw_confidence === 'nominal') return '#FFE3A3';
+  return '#A8B6FF';
 }
 
 interface ObservationCluster {
@@ -280,7 +280,7 @@ export function IncidentMap({
           if (isSelected) {
             L.circleMarker([obs.latitude, obs.longitude], {
               radius: radius + 6,
-              color: '#EDF2F7',
+              color: '#FFF1E2',
               weight: 2,
               fillColor: '#E7A93B',
               fillOpacity: 0.15,
@@ -289,7 +289,7 @@ export function IncidentMap({
 
           const marker = L.circleMarker([obs.latitude, obs.longitude], {
             radius,
-            color: isSelected ? '#EDF2F7' : color,
+            color: isSelected ? '#FFF1E2' : color,
             weight: isSelected ? 2 : 1.5,
             fillColor: color,
             fillOpacity: obs.within_india ? 0.72 : 0.4,
@@ -307,7 +307,7 @@ export function IncidentMap({
               <div>FRP: <strong>${obs.frp.toFixed(2)} MW</strong> | TI4: ${obs.bright_ti4.toFixed(1)} K</div>
               <div>FIRMS Confidence: <strong>${obs.raw_confidence}</strong> (${obs.daynight === 'D' ? 'Day' : 'Night'})</div>
               <div>India Polygon: ${obs.within_india ? 'Inside India' : 'Outside India'}</div>
-              <div style="color:#8998A9;margin-top:4px;">${formatUtcTimestamp(obs.acquired_at)}</div>
+              <div style="color:#A78399;margin-top:4px;">${formatUtcTimestamp(obs.acquired_at)}</div>
             </div>`,
           );
 
@@ -318,9 +318,9 @@ export function IncidentMap({
         } else {
           const count = cluster.items.length;
           const size = count >= 50 ? 34 : count >= 10 ? 28 : 24;
-          const borderColor = cluster.hasIndia ? '#E7A93B' : '#64748B';
-          const bgColor = cluster.hasIndia ? 'rgba(44, 32, 11, 0.9)' : 'rgba(23, 33, 45, 0.9)';
-          const textColor = cluster.hasIndia ? '#F7D794' : '#CBD5E1';
+          const borderColor = cluster.hasIndia ? '#E7A93B' : '#8E7397';
+          const bgColor = cluster.hasIndia ? 'rgba(50, 28, 20, 0.92)' : 'rgba(27, 14, 41, 0.92)';
+          const textColor = cluster.hasIndia ? '#FFE3A3' : '#FFF1E2';
 
           const icon = L.divIcon({
             className: 'amber-cluster-icon',
@@ -351,7 +351,7 @@ export function IncidentMap({
             [line.camLat, line.camLon],
           ],
           {
-            color: '#38bdf8',
+            color: '#D79BFF',
             weight: 2,
             dashArray: '5 5',
             opacity: 0.85,
@@ -361,7 +361,7 @@ export function IncidentMap({
           `<div style="font-size:12px;">
             <div><strong>Provisional Evidence Association</strong></div>
             <div>Separation: ${line.distanceKm.toFixed(2)} km</div>
-            <div style="color:#94a3b8;">Not a confirmed wildfire</div>
+            <div style="color:#A78399;">Not a confirmed wildfire</div>
           </div>`,
         );
         poly.addTo(group);
@@ -373,9 +373,9 @@ export function IncidentMap({
       cvDetections.forEach((det) => {
         const marker = L.circleMarker([det.latitude, det.longitude], {
           radius: 5.5,
-          color: '#45C99A',
+          color: '#76D7BE',
           weight: 2,
-          fillColor: '#45C99A',
+          fillColor: '#76D7BE',
           fillOpacity: 0.45,
         });
         marker.bindTooltip(
@@ -384,10 +384,10 @@ export function IncidentMap({
         );
         marker.bindPopup(
           `<div style="font-size:12px;">
-            <div style="font-weight:600;color:#45C99A;">CV Camera Detection</div>
+            <div style="font-weight:600;color:#76D7BE;">CV Camera Detection</div>
             <div>Confidence: ${Math.round(det.confidence * 100)}%</div>
             <div>Type: ${det.is_simulated ? 'Simulated / Sample' : 'Observed'}</div>
-            <div style="color:#8998A9;">${formatUtcTimestamp(det.detected_at)}</div>
+            <div style="color:#A78399;">${formatUtcTimestamp(det.detected_at)}</div>
           </div>`,
         );
         marker.addTo(group);
@@ -397,9 +397,9 @@ export function IncidentMap({
       candidateCameraDetections.forEach((cam) => {
         const marker = L.circleMarker([cam.latitude as number, cam.longitude as number], {
           radius: 7,
-          color: '#22d3ee',
+          color: '#FF8F7A',
           weight: 2,
-          fillColor: '#06b6d4',
+          fillColor: '#FF6B5E',
           fillOpacity: 0.75,
         });
         marker.bindTooltip(
@@ -408,12 +408,12 @@ export function IncidentMap({
         );
         marker.bindPopup(
           `<div style="min-width:220px;font-size:12px;">
-            <div style="font-weight:600;color:#22d3ee;margin-bottom:4px;">Candidate CV Detection (${cam.predicted_class.toUpperCase()})</div>
+            <div style="font-weight:600;color:#FFB07C;margin-bottom:4px;">Candidate CV Detection (${cam.predicted_class.toUpperCase()})</div>
             <div>Camera: <span style="font-family:monospace;">${cam.camera_id ?? 'unspecified'}</span></div>
             <div>Raw Score: <strong>${(cam.raw_confidence * 100).toFixed(1)}%</strong> (uncalibrated)</div>
             <div>Model: ${cam.model_name} v${cam.model_version}</div>
             <div>Status: ${cam.processing_status} · Candidate only (unconfirmed)</div>
-            <div style="color:#94a3b8;margin-top:4px;">${formatUtcTimestamp(cam.processed_at)}</div>
+            <div style="color:#A78399;margin-top:4px;">${formatUtcTimestamp(cam.processed_at)}</div>
           </div>`,
         );
         marker.addTo(group);
@@ -425,9 +425,9 @@ export function IncidentMap({
       iotDetections.forEach((det) => {
         const marker = L.circleMarker([det.latitude, det.longitude], {
           radius: 5.5,
-          color: '#65A8E8',
+          color: '#A8B6FF',
           weight: 2,
-          fillColor: '#65A8E8',
+          fillColor: '#A8B6FF',
           fillOpacity: 0.45,
         });
         marker.bindTooltip(
@@ -436,10 +436,10 @@ export function IncidentMap({
         );
         marker.bindPopup(
           `<div style="font-size:12px;">
-            <div style="font-weight:600;color:#65A8E8;">IoT Sensor Reading</div>
+            <div style="font-weight:600;color:#A8B6FF;">IoT Sensor Reading</div>
             <div>Confidence: ${Math.round(det.confidence * 100)}%</div>
             <div>Type: ${det.is_simulated ? 'Simulated / Sample' : 'Observed'}</div>
-            <div style="color:#8998A9;">${formatUtcTimestamp(det.detected_at)}</div>
+            <div style="color:#A78399;">${formatUtcTimestamp(det.detected_at)}</div>
           </div>`,
         );
         marker.addTo(group);
@@ -450,9 +450,9 @@ export function IncidentMap({
     otherDetections.forEach((det) => {
       const marker = L.circleMarker([det.latitude, det.longitude], {
         radius: 4,
-        color: '#8998A9',
+        color: '#8E7397',
         weight: 1.5,
-        fillColor: '#8998A9',
+        fillColor: '#8E7397',
         fillOpacity: 0.5,
       });
       marker.bindTooltip(
@@ -471,7 +471,7 @@ export function IncidentMap({
         if (isSelected) {
           L.circleMarker([incident.latitude, incident.longitude], {
             radius: 15,
-            color: '#EDF2F7',
+            color: '#FFF1E2',
             weight: 2,
             fillColor: color,
             fillOpacity: 0.12,
@@ -480,7 +480,7 @@ export function IncidentMap({
 
         const marker = L.circleMarker([incident.latitude, incident.longitude], {
           radius: 9,
-          color: isSelected ? '#EDF2F7' : color,
+          color: isSelected ? '#FFF1E2' : color,
           weight: 2.5,
           fillColor: color,
           fillOpacity: 0.28,
@@ -498,7 +498,7 @@ export function IncidentMap({
             <div>Severity: <strong>${formatLabel(incident.severity)}</strong></div>
             <div>Status: ${formatLabel(incident.incident_status)} (${formatLabel(incident.verification_status)})</div>
             <div>Record Type: <strong>${incident.is_simulated ? 'Simulated / Sample' : 'Observed'}</strong></div>
-            <div style="color:#8998A9;margin-top:4px;">${formatUtcTimestamp(incident.last_updated_at)}</div>
+            <div style="color:#A78399;margin-top:4px;">${formatUtcTimestamp(incident.last_updated_at)}</div>
           </div>`,
         );
 
@@ -526,14 +526,16 @@ export function IncidentMap({
   ]);
 
   return (
-    <div className="overflow-hidden rounded border border-[#253241] bg-[#141C26]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#253241] bg-[#101720] px-4 py-2 text-xs">
-        <div className="flex items-center gap-2">
-          <Layers className="h-3.5 w-3.5 text-[#E7A93B]" />
-          <span className="font-display font-semibold text-[#EDF2F7]">
+    <div className="amber-panel overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line/60 bg-[#1b0e29]/75 px-4 py-2.5 text-xs">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-gold/25 bg-gold/10 text-gold">
+            <Layers aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+          </span>
+          <span className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
             Geospatial Intelligence Map
           </span>
-          <span className="hidden font-mono text-[10px] text-[#8998A9] sm:inline">
+          <span className="hidden font-mono text-[10px] text-ink-faint sm:inline">
             WGS 84 · India Focus
           </span>
         </div>
@@ -541,66 +543,72 @@ export function IncidentMap({
         <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
           <button
             type="button"
+            aria-pressed={layers.viirs}
             onClick={() => setLayers((prev) => ({ ...prev, viirs: !prev.viirs }))}
-            className={`rounded border px-2 py-0.5 transition-colors ${
+            className={`rounded-md border px-2 py-1 transition-[background-color,border-color,color,scale] duration-300 ease-out-expo active:scale-95 ${
               layers.viirs
-                ? 'border-[#E7A93B]/50 bg-[#2C200B] text-[#F7D794]'
-                : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
+                ? 'border-gold/50 bg-gold/15 text-sun shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]'
+                : 'border-line/70 bg-white/[0.02] text-ink-faint hover:border-line-strong hover:text-ink'
             }`}
           >
             VIIRS ({satelliteObservations.length})
           </button>
           <button
             type="button"
+            aria-pressed={layers.incidents}
             onClick={() => setLayers((prev) => ({ ...prev, incidents: !prev.incidents }))}
-            className={`rounded border px-2 py-0.5 transition-colors ${
+            className={`rounded-md border px-2 py-1 transition-[background-color,border-color,color,scale] duration-300 ease-out-expo active:scale-95 ${
               layers.incidents
-                ? 'border-[#EF6262]/50 bg-[#331216] text-[#FBCACA]'
-                : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
+                ? 'border-coral/50 bg-coral/15 text-peach shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]'
+                : 'border-line/70 bg-white/[0.02] text-ink-faint hover:border-line-strong hover:text-ink'
             }`}
           >
             Incidents ({incidents.length})
           </button>
           <button
             type="button"
+            aria-pressed={layers.cv}
             onClick={() => setLayers((prev) => ({ ...prev, cv: !prev.cv }))}
-            className={`rounded border px-2 py-0.5 transition-colors ${
+            className={`rounded-md border px-2 py-1 transition-[background-color,border-color,color,scale] duration-300 ease-out-expo active:scale-95 ${
               layers.cv
-                ? 'border-[#45C99A]/50 bg-[#0B2920] text-[#45C99A]'
-                : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
+                ? 'border-mint/50 bg-mint/15 text-mint shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]'
+                : 'border-line/70 bg-white/[0.02] text-ink-faint hover:border-line-strong hover:text-ink'
             }`}
           >
             CV ({cvDetections.length + candidateCameraDetections.length})
           </button>
           <button
             type="button"
+            aria-pressed={layers.iot}
             onClick={() => setLayers((prev) => ({ ...prev, iot: !prev.iot }))}
-            className={`rounded border px-2 py-0.5 transition-colors ${
+            className={`rounded-md border px-2 py-1 transition-[background-color,border-color,color,scale] duration-300 ease-out-expo active:scale-95 ${
               layers.iot
-                ? 'border-[#65A8E8]/50 bg-[#0E2236] text-[#65A8E8]'
-                : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
+                ? 'border-periwinkle/50 bg-periwinkle/15 text-periwinkle shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]'
+                : 'border-line/70 bg-white/[0.02] text-ink-faint hover:border-line-strong hover:text-ink'
             }`}
           >
             IoT ({iotDetections.length})
           </button>
           <button
             type="button"
+            aria-pressed={layers.correlations}
             onClick={() => setLayers((prev) => ({ ...prev, correlations: !prev.correlations }))}
-            className={`rounded border px-2 py-0.5 transition-colors ${
+            className={`rounded-md border px-2 py-1 transition-[background-color,border-color,color,scale] duration-300 ease-out-expo active:scale-95 ${
               layers.correlations
-                ? 'border-[#38bdf8]/50 bg-[#0B2430] text-[#7DD3FC]'
-                : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
+                ? 'border-orchid/50 bg-orchid/15 text-orchid shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]'
+                : 'border-line/70 bg-white/[0.02] text-ink-faint hover:border-line-strong hover:text-ink'
             }`}
           >
             Correlation ({correlationLines.length})
           </button>
           <button
             type="button"
+            aria-pressed={clusteringEnabled}
             onClick={() => setClusteringEnabled((c) => !c)}
-            className={`rounded border px-2 py-0.5 transition-colors ${
+            className={`rounded-md border px-2 py-1 transition-[background-color,border-color,color,scale] duration-300 ease-out-expo active:scale-95 ${
               clusteringEnabled
-                ? 'border-[#334457] bg-[#17212D] text-[#EDF2F7]'
-                : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
+                ? 'border-line-strong bg-white/[0.07] text-ink'
+                : 'border-line/70 bg-white/[0.02] text-ink-faint hover:border-line-strong hover:text-ink'
             }`}
           >
             Cluster: {clusteringEnabled ? 'ON' : 'OFF'}
@@ -610,7 +618,7 @@ export function IncidentMap({
             aria-label="Basemap provider"
             value={basemap}
             onChange={(e) => setBasemap(e.target.value as BasemapKey)}
-            className="rounded border border-[#253241] bg-[#141C26] px-1.5 py-0.5 text-[10px] text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+            className="map-control-select"
           >
             <option value="esri_dark">Esri Dark Gray</option>
             <option value="osm_dark">OSM Dark</option>
@@ -621,9 +629,9 @@ export function IncidentMap({
             type="button"
             onClick={handleResetIndiaView}
             title="Fit India bounds"
-            className="inline-flex items-center gap-1 rounded border border-[#253241] bg-[#141C26] px-2 py-0.5 text-[#8998A9] hover:border-[#334457] hover:text-[#EDF2F7]"
+            className="inline-flex items-center gap-1 rounded-md border border-line/70 bg-white/[0.02] px-2 py-1 text-ink-faint transition-[background-color,border-color,color,scale] duration-300 ease-out-expo hover:border-sun/40 hover:bg-sun/[0.06] hover:text-ink active:scale-95"
           >
-            <Crosshair className="h-3 w-3" />
+            <Crosshair aria-hidden="true" className="h-3 w-3" />
             <span>India</span>
           </button>
         </div>
@@ -631,33 +639,33 @@ export function IncidentMap({
 
       <div ref={containerRef} className={`w-full ${heightClass}`} />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#253241] bg-[#101720] px-4 py-1.5 font-mono text-[10px] text-[#8998A9]">
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 bg-[#170c24]/75 px-4 py-2 font-mono text-[10px] text-ink-faint">
+        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5">
           <span className="inline-flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-[#E7A93B]" /> Actual VIIRS (India)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#64748B]" /> Actual VIIRS (Outside)
+            <span className="h-2 w-2 rounded-full bg-[#8E7397]" /> Actual VIIRS (Outside)
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full border border-dashed border-[#EF6262] bg-[#EF6262]/30" />{' '}
+            <span className="h-2 w-2 rounded-full border border-dashed border-coral bg-coral/30" />{' '}
             Simulated Incident
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#45C99A]" /> CV Camera Event
+            <span className="h-2 w-2 rounded-full bg-[#76D7BE]" /> CV Camera Event
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full border border-[#22d3ee] bg-[#06b6d4]/80" />{' '}
+            <span className="h-2 w-2 rounded-full border border-[#FF8F7A] bg-[#FF6B5E]/80" />{' '}
             Candidate CV
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-px w-3 border-t border-dashed border-[#38bdf8]" /> Correlation Link
+            <span className="h-px w-3 border-t border-dashed border-[#D79BFF]" /> Correlation Link
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#65A8E8]" /> IoT Sensor
+            <span className="h-2 w-2 rounded-full bg-[#A8B6FF]" /> IoT Sensor
           </span>
         </div>
-        <span>Zoom: {zoomLevel}</span>
+        <span className="tabular-nums">Zoom: {zoomLevel}</span>
       </div>
     </div>
   );

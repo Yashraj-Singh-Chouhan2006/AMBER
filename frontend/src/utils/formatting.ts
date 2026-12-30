@@ -9,14 +9,14 @@ export function formatUtcTimestamp(iso: string): string {
 export function severityColorHex(severity: SeverityLevel): string {
   switch (severity) {
     case 'critical':
-      return '#ef4444';
+      return '#FF4D6D';
     case 'high':
-      return '#f97316';
+      return '#FF6B5E';
     case 'medium':
-      return '#eab308';
+      return '#E7A93B';
     case 'low':
     default:
-      return '#38bdf8';
+      return '#A8B6FF';
   }
 }
 

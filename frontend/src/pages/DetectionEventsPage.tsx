@@ -19,6 +19,9 @@ function getAssociatedIncidentId(det: DetectionEvent): string | null {
   return null;
 }
 
+const FILTER_LABEL_CLASSES = 'font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint';
+const DT_LABEL_CLASSES = 'font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint';
+
 export function DetectionEventsPage() {
   const [detections, setDetections] = useState<DetectionEvent[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -69,14 +72,16 @@ export function DetectionEventsPage() {
   }, []);
 
   const handleReset = useCallback(() => {
-    setLoading(true);
+    if (sourceTypeFilter !== '' || limit !== 50 || offset !== 0) {
+      setLoading(true);
+    }
     setSourceTypeFilter('');
     setLimit(50);
     setOffset(0);
     setStatusFilter('all');
     setProvenanceFilter('all');
     setMinConfidence('0');
-  }, []);
+  }, [sourceTypeFilter, limit, offset]);
 
   const filteredDetections = useMemo(() => {
     const minConf = Number(minConfidence) || 0;
@@ -105,22 +110,67 @@ export function DetectionEventsPage() {
     return (
       <div className="space-y-4">
         <SummaryCardsSkeleton />
-        <SkeletonBlock className="h-16 w-full rounded" />
-        <SkeletonBlock className="h-80 w-full rounded" />
+        <SkeletonBlock className="h-16 w-full rounded-2xl" />
+        <SkeletonBlock className="h-80 w-full rounded-2xl" />
       </div>
     );
   }
 
+  const summaryCards = [
+    {
+      label: 'Matching Events',
+      value: filteredDetections.length,
+      valueClass: 'text-ink',
+      subtext: `${sourceCounts.simulated} simulated · offset ${offset}`,
+      chipClass: 'bg-gradient-to-r from-sun via-peach to-coral',
+    },
+    {
+      label: 'VIIRS Satellite',
+      value: sourceCounts.firms_viirs,
+      valueClass: 'text-sun',
+      subtext: 'firms_viirs',
+      chipClass: 'bg-gold',
+    },
+    {
+      label: 'CV Camera',
+      value: sourceCounts.cv_camera,
+      valueClass: 'text-mint',
+      subtext: 'cv_camera',
+      chipClass: 'bg-mint',
+    },
+    {
+      label: 'IoT Sensors',
+      value: sourceCounts.iot_sensor,
+      valueClass: 'text-periwinkle',
+      subtext: 'iot_sensor',
+      chipClass: 'bg-periwinkle',
+    },
+    {
+      label: 'Manual Entries',
+      value: sourceCounts.manual,
+      valueClass: 'text-ink',
+      subtext: 'manual',
+      chipClass: 'bg-orchid',
+    },
+  ];
+
   return (
     <div className="space-y-4">
-      <div className="rounded border border-[#253241] bg-[#141C26] px-4 py-2.5 text-xs text-[#8998A9]">
-        <strong className="text-[#EDF2F7]">Multi-Source Provenance:</strong> Detection events
-        preserve source distinctions across{' '}
-        <span className="font-mono text-[#E7A93B]">firms_viirs</span> (satellite thermal
-        anomalies), <span className="font-mono text-[#45C99A]">cv_camera</span> (computer vision),{' '}
-        <span className="font-mono text-[#65A8E8]">iot_sensor</span> (ESP32 telemetry), and{' '}
-        <span className="font-mono text-[#EDF2F7]">manual</span> entries. Simulated records are
-        explicitly flagged.
+      <div className="amber-panel flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs leading-5 text-ink-muted">
+        <div className="flex items-start gap-2.5">
+          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-orchid/30 bg-orchid/10 text-orchid">
+            <Radio aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+          </span>
+          <span>
+            <strong className="font-semibold text-ink">Multi-Source Provenance:</strong> Detection
+            events preserve source distinctions across{' '}
+            <span className="font-mono text-sun">firms_viirs</span> (satellite thermal anomalies),{' '}
+            <span className="font-mono text-mint">cv_camera</span> (computer vision),{' '}
+            <span className="font-mono text-periwinkle">iot_sensor</span> (ESP32 telemetry), and{' '}
+            <span className="font-mono text-ink">manual</span> entries. Simulated records are
+            explicitly flagged.
+          </span>
+        </div>
       </div>
 
       {error && (
@@ -133,81 +183,54 @@ export function DetectionEventsPage() {
 
       {/* Summary Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-        <div className="rounded border border-[#253241] bg-[#141C26] p-3.5">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Matching Events
+        {summaryCards.map((card) => (
+          <div
+            key={card.label}
+            className="amber-panel amber-kpi amber-panel-interactive group !p-3.5"
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-4 top-0 h-[2px] rounded-full opacity-70 ${card.chipClass}`}
+            />
+            <div className="font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] text-ink-faint">
+              {card.label}
+            </div>
+            <div
+              className={`mt-2 font-display text-[1.65rem] font-semibold leading-none tracking-[-0.02em] tabular-nums ${card.valueClass}`}
+            >
+              {card.value}
+            </div>
+            <div className="mt-1.5 truncate font-mono text-[10px] text-ink-faint tabular-nums">
+              {card.subtext}
+            </div>
           </div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#EDF2F7] tabular-nums">
-            {filteredDetections.length}
-          </div>
-          <div className="mt-0.5 font-mono text-[10px] text-[#8998A9] tabular-nums">
-            {sourceCounts.simulated} simulated · offset {offset}
-          </div>
-        </div>
-
-        <div className="rounded border border-[#253241] bg-[#141C26] p-3.5">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            VIIRS Satellite
-          </div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#E7A93B] tabular-nums">
-            {sourceCounts.firms_viirs}
-          </div>
-          <div className="mt-0.5 font-mono text-[10px] text-[#8998A9]">firms_viirs</div>
-        </div>
-
-        <div className="rounded border border-[#253241] bg-[#141C26] p-3.5">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            CV Camera
-          </div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#45C99A] tabular-nums">
-            {sourceCounts.cv_camera}
-          </div>
-          <div className="mt-0.5 font-mono text-[10px] text-[#8998A9]">cv_camera</div>
-        </div>
-
-        <div className="rounded border border-[#253241] bg-[#141C26] p-3.5">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            IoT Sensors
-          </div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#65A8E8] tabular-nums">
-            {sourceCounts.iot_sensor}
-          </div>
-          <div className="mt-0.5 font-mono text-[10px] text-[#8998A9]">iot_sensor</div>
-        </div>
-
-        <div className="rounded border border-[#253241] bg-[#141C26] p-3.5">
-          <div className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Manual Entries
-          </div>
-          <div className="mt-1.5 font-display text-2xl font-bold text-[#EDF2F7] tabular-nums">
-            {sourceCounts.manual}
-          </div>
-          <div className="mt-0.5 font-mono text-[10px] text-[#8998A9]">manual</div>
-        </div>
+        ))}
       </div>
 
       {/* Filters */}
-      <div className="rounded border border-[#253241] bg-[#141C26] p-3.5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#253241] pb-2">
-          <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EDF2F7]">
-            <Filter className="h-3.5 w-3.5 text-[#E7A93B]" />
-            <span>Detection Filters</span>
+      <div className="amber-panel p-4">
+        <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-line/60 pb-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-gold/30 bg-gold/10 text-gold shadow-[inset_0_1px_0_rgba(255,236,200,0.12)]">
+              <Filter aria-hidden="true" className="h-4 w-4" strokeWidth={1.9} />
+            </span>
+            <span className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
+              Detection Filters
+            </span>
           </div>
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1 rounded border border-[#334457] bg-[#17212D] px-2.5 py-1 text-[11px] text-[#8998A9] hover:text-[#EDF2F7]"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong/70 bg-white/[0.03] px-3 text-[11px] font-medium text-ink-muted transition-[background-color,border-color,color,translate] duration-300 ease-out-expo hover:-translate-y-0.5 hover:border-sun/40 hover:bg-white/[0.06] hover:text-ink active:translate-y-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
           >
-            <RotateCcw className="h-3 w-3" />
+            <RotateCcw aria-hidden="true" className="h-3 w-3" />
             <span>Reset</span>
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-3 lg:grid-cols-6">
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Source Type
-            </span>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-3 text-xs sm:grid-cols-3 lg:grid-cols-6">
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Source Type</span>
             <select
               aria-label="Source Type"
               value={sourceTypeFilter}
@@ -216,7 +239,7 @@ export function DetectionEventsPage() {
                 setOffset(0);
                 setSourceTypeFilter(e.target.value);
               }}
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             >
               <option value="">All Sources</option>
               <option value="firms_viirs">VIIRS Satellite</option>
@@ -226,15 +249,13 @@ export function DetectionEventsPage() {
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Processing Status
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Processing Status</span>
             <select
               aria-label="Processing Status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             >
               <option value="all">All Statuses</option>
               <option value="received">Received</option>
@@ -244,17 +265,15 @@ export function DetectionEventsPage() {
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Provenance
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Provenance</span>
             <select
               aria-label="Provenance"
               value={provenanceFilter}
               onChange={(e) =>
                 setProvenanceFilter(e.target.value as 'all' | 'observed' | 'simulated')
               }
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0"
             >
               <option value="all">All Records</option>
               <option value="observed">Observed Only</option>
@@ -262,15 +281,13 @@ export function DetectionEventsPage() {
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Min Confidence
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Min Confidence</span>
             <select
               aria-label="Min Confidence"
               value={minConfidence}
               onChange={(e) => setMinConfidence(e.target.value)}
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0 font-mono tabular-nums"
             >
               <option value="0">All (&ge; 0%)</option>
               <option value="0.3">&ge; 30%</option>
@@ -279,10 +296,8 @@ export function DetectionEventsPage() {
             </select>
           </label>
 
-          <label className="flex flex-col gap-1">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-              Page Size
-            </span>
+          <label className="flex min-w-0 flex-col gap-1.5">
+            <span className={FILTER_LABEL_CLASSES}>Page Size</span>
             <select
               aria-label="Page Size"
               value={limit}
@@ -291,7 +306,7 @@ export function DetectionEventsPage() {
                 setOffset(0);
                 setLimit(Number(e.target.value));
               }}
-              className="rounded border border-[#253241] bg-[#090D13] px-2 py-1.5 font-mono text-[#EDF2F7] focus:border-[#E7A93B] focus:outline-none"
+              className="w-full min-w-0 font-mono tabular-nums"
             >
               <option value={50}>50</option>
               <option value={100}>100</option>
@@ -308,9 +323,9 @@ export function DetectionEventsPage() {
                   setLoading(true);
                   setOffset((o) => Math.max(0, o - limit));
                 }}
-                className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-[#334457] bg-[#17212D] px-2 py-1.5 font-mono text-[11px] text-[#EDF2F7] hover:border-[#E7A93B]/50 disabled:opacity-40"
+                className="inline-flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-line-strong/70 bg-white/[0.03] px-2 font-mono text-[11px] text-ink transition-[background-color,border-color,color] duration-300 hover:border-sun/40 hover:bg-white/[0.06] disabled:pointer-events-none disabled:opacity-40"
               >
-                <ChevronLeft className="h-3.5 w-3.5" />
+                <ChevronLeft aria-hidden="true" className="h-3.5 w-3.5" />
                 <span>Prev</span>
               </button>
               <button
@@ -320,10 +335,10 @@ export function DetectionEventsPage() {
                   setLoading(true);
                   setOffset((o) => o + limit);
                 }}
-                className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-[#334457] bg-[#17212D] px-2 py-1.5 font-mono text-[11px] text-[#EDF2F7] hover:border-[#E7A93B]/50 disabled:opacity-40"
+                className="inline-flex h-[34px] flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-line-strong/70 bg-white/[0.03] px-2 font-mono text-[11px] text-ink transition-[background-color,border-color,color] duration-300 hover:border-sun/40 hover:bg-white/[0.06] disabled:pointer-events-none disabled:opacity-40"
               >
                 <span>Next</span>
-                <ChevronRight className="h-3.5 w-3.5" />
+                <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>
@@ -332,7 +347,7 @@ export function DetectionEventsPage() {
 
       {/* Table + Detail Inspector */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
-        <div className="xl:col-span-2">
+        <div className="min-w-0 xl:col-span-2">
           {filteredDetections.length === 0 ? (
             <EmptyState
               title="No detection events found"
@@ -341,39 +356,41 @@ export function DetectionEventsPage() {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="rounded border border-[#334457] bg-[#17212D] px-3 py-1.5 text-xs text-[#EDF2F7] hover:border-[#E7A93B]"
+                  className="inline-flex h-9 cursor-pointer items-center rounded-full border border-sun/30 bg-sun/[0.08] px-4 text-xs font-medium text-sun transition-[background-color,border-color,translate] duration-300 hover:-translate-y-0.5 hover:border-sun/50 hover:bg-sun/[0.14]"
                 >
                   Clear Filters
                 </button>
               }
             />
           ) : (
-            <div className="overflow-hidden rounded border border-[#253241] bg-[#141C26]">
-              <div className="flex items-center justify-between border-b border-[#253241] bg-[#101720] px-4 py-2.5">
-                <div className="flex items-center gap-2">
-                  <Radio className="h-4 w-4 text-[#65A8E8]" />
-                  <h2 className="font-display text-sm font-semibold text-[#EDF2F7]">
+            <div className="amber-panel overflow-hidden">
+              <div className="flex items-center justify-between gap-3 border-b border-line/60 bg-[#1b0e29]/70 px-4 py-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-orchid/30 bg-orchid/10 text-orchid">
+                    <Radio aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+                  </span>
+                  <h2 className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
                     Detection Event Stream
                   </h2>
                 </div>
-                <span className="font-mono text-[11px] text-[#8998A9] tabular-nums">
+                <span className="font-mono text-[10.5px] text-ink-faint tabular-nums">
                   {filteredDetections.length} shown
                 </span>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-[#253241] bg-[#101720] font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+                  <thead className="border-b border-line/60 bg-[#170c24]/70 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint">
                     <tr>
-                      <th className="px-4 py-2.5 font-medium">Source</th>
-                      <th className="px-4 py-2.5 font-medium">Location</th>
-                      <th className="px-4 py-2.5 font-medium">Confidence</th>
-                      <th className="px-4 py-2.5 font-medium">Status</th>
-                      <th className="px-4 py-2.5 font-medium">Incident</th>
-                      <th className="px-4 py-2.5 font-medium">Provenance</th>
-                      <th className="px-4 py-2.5 font-medium">Detected (UTC)</th>
+                      <th className="whitespace-nowrap px-4 py-2.5 font-medium">Source</th>
+                      <th className="whitespace-nowrap px-4 py-2.5 font-medium">Location</th>
+                      <th className="whitespace-nowrap px-4 py-2.5 font-medium">Confidence</th>
+                      <th className="whitespace-nowrap px-4 py-2.5 font-medium">Status</th>
+                      <th className="whitespace-nowrap px-4 py-2.5 font-medium">Incident</th>
+                      <th className="whitespace-nowrap px-4 py-2.5 font-medium">Provenance</th>
+                      <th className="whitespace-nowrap px-4 py-2.5 font-medium">Detected (UTC)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#253241] text-[#EDF2F7]">
+                  <tbody className="divide-y divide-line/45 text-ink">
                     {filteredDetections.map((det) => {
                       const incidentId = getAssociatedIncidentId(det);
                       const isSelected = selectedDetection?.id === det.id;
@@ -381,33 +398,35 @@ export function DetectionEventsPage() {
                         <tr
                           key={det.id}
                           onClick={() => setSelectedDetection(det)}
-                          className={`cursor-pointer transition-colors ${
-                            isSelected ? 'bg-[#17212D]' : 'hover:bg-[#17212D]/70'
+                          className={`cursor-pointer transition-colors duration-200 ${
+                            isSelected
+                              ? 'bg-gold/[0.08] shadow-[inset_2px_0_0_rgba(231,169,59,0.75)]'
+                              : 'hover:bg-white/[0.035]'
                           }`}
                         >
-                          <td className="px-4 py-2.5">
+                          <td className="px-4 py-3">
                             <StatusBadge value={det.source_type} tone="source" />
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-[#8998A9] tabular-nums">
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-ink-faint tabular-nums">
                             {det.latitude.toFixed(4)}, {det.longitude.toFixed(4)}
                           </td>
-                          <td className="px-4 py-2.5 font-mono tabular-nums">
+                          <td className="whitespace-nowrap px-4 py-3 font-mono tabular-nums">
                             {Math.round(det.confidence * 100)}%
                           </td>
-                          <td className="px-4 py-2.5">
+                          <td className="px-4 py-3">
                             <StatusBadge value={det.processing_status} tone="status" />
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-[#8998A9]">
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-ink-faint">
                             {incidentId ? incidentId.slice(0, 8) : 'Unlinked'}
                           </td>
-                          <td className="px-4 py-2.5">
+                          <td className="px-4 py-3">
                             {det.is_simulated ? (
                               <StatusBadge value="simulated" tone="simulated" />
                             ) : (
                               <StatusBadge value="observed" tone="neutral" />
                             )}
                           </td>
-                          <td className="px-4 py-2.5 font-mono text-[11px] text-[#8998A9] tabular-nums">
+                          <td className="whitespace-nowrap px-4 py-3 font-mono text-[11px] text-ink-faint tabular-nums">
                             {formatUtcTimestamp(det.detected_at)}
                           </td>
                         </tr>
@@ -421,27 +440,29 @@ export function DetectionEventsPage() {
         </div>
 
         {/* Detection Detail Panel */}
-        <div>
+        <div className="min-w-0">
           {selectedDetection ? (
-            <div className="rounded border border-[#253241] bg-[#141C26] p-4 text-xs">
-              <div className="mb-3 flex items-center justify-between border-b border-[#253241] pb-2.5">
-                <div className="flex items-center gap-2">
-                  <Radio className="h-4 w-4 text-[#65A8E8]" />
-                  <span className="font-display text-sm font-semibold text-[#EDF2F7]">
+            <div className="amber-panel p-4 text-xs">
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-line/60 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-orchid/30 bg-orchid/10 text-orchid">
+                    <Radio aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+                  </span>
+                  <span className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
                     Detection Event Detail
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedDetection(null)}
-                  className="text-[#8998A9] hover:text-[#EDF2F7]"
+                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line/60 bg-white/[0.03] text-ink-muted transition-[background-color,border-color,color,rotate] duration-300 hover:rotate-90 hover:border-sun/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
                   aria-label="Close detection detail"
                 >
-                  <X className="h-4 w-4" />
+                  <X aria-hidden="true" className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mb-3 flex flex-wrap gap-1.5">
+              <div className="mb-3.5 flex flex-wrap gap-1.5">
                 <StatusBadge value={selectedDetection.source_type} tone="source" />
                 <StatusBadge value={selectedDetection.processing_status} tone="status" />
                 {selectedDetection.is_simulated ? (
@@ -451,83 +472,67 @@ export function DetectionEventsPage() {
                 )}
               </div>
 
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[11px]">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[11px]">
                 <div className="col-span-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                    Detection ID
-                  </dt>
-                  <dd className="mt-0.5 truncate font-mono text-[#EDF2F7]">
-                    {selectedDetection.id}
-                  </dd>
+                  <dt className={DT_LABEL_CLASSES}>Detection ID</dt>
+                  <dd className="mt-0.5 truncate font-mono text-ink">{selectedDetection.id}</dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                    Location
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-[#EDF2F7] tabular-nums">
+                  <dt className={DT_LABEL_CLASSES}>Location</dt>
+                  <dd className="mt-0.5 font-mono text-ink tabular-nums">
                     {selectedDetection.latitude.toFixed(5)},{' '}
                     {selectedDetection.longitude.toFixed(5)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                    Confidence
-                  </dt>
-                  <dd className="mt-0.5 font-mono font-semibold text-[#E7A93B] tabular-nums">
+                  <dt className={DT_LABEL_CLASSES}>Confidence</dt>
+                  <dd className="mt-0.5 font-mono font-semibold text-sun tabular-nums">
                     {Math.round(selectedDetection.confidence * 100)}%
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                    Detected (UTC)
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-[#EDF2F7] tabular-nums">
+                  <dt className={DT_LABEL_CLASSES}>Detected (UTC)</dt>
+                  <dd className="mt-0.5 font-mono text-ink tabular-nums">
                     {formatUtcTimestamp(selectedDetection.detected_at)}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                    Received (UTC)
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-[#8998A9] tabular-nums">
+                  <dt className={DT_LABEL_CLASSES}>Received (UTC)</dt>
+                  <dd className="mt-0.5 font-mono text-ink-faint tabular-nums">
                     {formatUtcTimestamp(selectedDetection.received_at)}
                   </dd>
                 </div>
                 <div className="col-span-2">
-                  <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                    Associated Incident
-                  </dt>
-                  <dd className="mt-0.5 font-mono text-[#EDF2F7]">
+                  <dt className={DT_LABEL_CLASSES}>Associated Incident</dt>
+                  <dd className="mt-0.5 font-mono text-ink">
                     {getAssociatedIncidentId(selectedDetection) ?? 'Not linked (uncorrelated)'}
                   </dd>
                 </div>
               </dl>
 
-              <div className="mt-3 border-t border-[#253241] pt-2.5">
-                <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                  Evidence Payload
-                </div>
-                <pre className="max-h-36 overflow-auto rounded border border-[#253241] bg-[#090D13] p-2.5 font-mono text-[10px] text-[#EDF2F7]">
+              <div className="mt-3.5 border-t border-line/60 pt-3">
+                <div className={`mb-1.5 ${DT_LABEL_CLASSES}`}>Evidence Payload</div>
+                <pre className="max-h-36 overflow-auto rounded-xl border border-line/70 bg-[#100817] p-3 font-mono text-[10px] leading-relaxed text-ink">
                   {JSON.stringify(selectedDetection.evidence, null, 2)}
                 </pre>
               </div>
 
-              <div className="mt-3 border-t border-[#253241] pt-2.5">
-                <div className="mb-1 font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-                  Metadata
-                </div>
-                <pre className="max-h-36 overflow-auto rounded border border-[#253241] bg-[#090D13] p-2.5 font-mono text-[10px] text-[#8998A9]">
+              <div className="mt-3.5 border-t border-line/60 pt-3">
+                <div className={`mb-1.5 ${DT_LABEL_CLASSES}`}>Metadata</div>
+                <pre className="max-h-36 overflow-auto rounded-xl border border-line/70 bg-[#100817] p-3 font-mono text-[10px] leading-relaxed text-ink-muted">
                   {JSON.stringify(selectedDetection.metadata, null, 2)}
                 </pre>
               </div>
             </div>
           ) : (
-            <div className="rounded border border-[#253241] bg-[#141C26] p-4 text-xs text-[#8998A9]">
-              <div className="flex items-center gap-2 font-display text-sm font-semibold text-[#EDF2F7]">
-                <Radio className="h-4 w-4 text-[#65A8E8]" />
+            <div className="amber-panel p-4 text-xs text-ink-muted">
+              <div className="flex items-center gap-2.5 font-display text-[15px] font-semibold text-ink">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-orchid/30 bg-orchid/10 text-orchid">
+                  <Radio aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+                </span>
                 <span>Detection Event Inspector</span>
               </div>
-              <p className="mt-2 leading-relaxed">
+              <p className="mt-2.5 leading-relaxed">
                 Select any row in the Detection Event Stream to inspect its coordinates,
                 confidence, evidence payload, metadata, and incident correlation status.
               </p>

@@ -12,6 +12,16 @@ interface DashboardLayoutProps {
   children: ReactNode;
 }
 
+const PAGE_TITLES: Record<NavPage, string> = {
+  overview: 'Overview',
+  monitoring: 'Incident Monitoring & Geospatial Map',
+  satellite: 'Satellite Intelligence & FIRMS Ingestion',
+  detections: 'Detection Events',
+  alerts: 'Alerts & Response',
+  cv: 'Computer Vision Detection',
+  correlation: 'Satellite–Camera Evidence Correlation',
+};
+
 export function DashboardLayout({
   activePage,
   onNavigate,
@@ -24,7 +34,12 @@ export function DashboardLayout({
   const isHealthy = health?.status === 'ok';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#090D13] text-[#EDF2F7] lg:flex-row">
+    <div className="dashboard-shell relative flex min-h-screen flex-col text-ink lg:flex-row">
+      <div
+        aria-hidden="true"
+        className="dashboard-contours pointer-events-none fixed inset-0 z-0"
+      />
+
       <Sidebar
         activePage={activePage}
         onNavigate={onNavigate}
@@ -32,63 +47,70 @@ export function DashboardLayout({
         onRefresh={onRefresh}
         loading={loading}
       />
-      <main className="flex-1 overflow-y-auto">
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#253241] bg-[#090D13]/95 px-6 py-3">
-          <div className="flex flex-wrap items-baseline gap-3">
-            <h1 className="font-display text-base font-semibold tracking-tight text-[#EDF2F7]">
-              {activePage === 'overview'
-                ? 'Overview'
-                : activePage === 'monitoring'
-                  ? 'Incident Monitoring & Geospatial Map'
-                  : activePage === 'satellite'
-                    ? 'Satellite Intelligence & FIRMS Ingestion'
-                    : activePage === 'detections'
-                      ? 'Detection Events'
-                      : activePage === 'alerts'
-                        ? 'Alerts & Response'
-                        : activePage === 'cv'
-                          ? 'Computer Vision Detection'
-                          : 'Satellite–Camera Evidence Correlation'}
+
+      <main className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-line/60 bg-[#110817]/82 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-7 lg:py-3.5">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-coral/35 to-transparent"
+          />
+          <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-3">
+            <h1 className="font-display text-lg font-semibold leading-tight tracking-[-0.015em] text-ink sm:text-xl">
+              {PAGE_TITLES[activePage]}
             </h1>
-            <span className="text-xs text-[#8998A9]">
+            <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-faint sm:text-[10px]">
               India Wildfire & Thermal Intelligence
             </span>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded border px-2 py-0.5 font-mono text-[11px] ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] ${
                 isHealthy
-                  ? 'border-[#45C99A]/30 bg-[#0B2920] text-[#45C99A]'
-                  : 'border-[#EF6262]/30 bg-[#331216] text-[#EF6262]'
+                  ? 'border-mint/30 bg-mint/[0.08] text-mint'
+                  : 'border-crimson/30 bg-crimson/[0.08] text-crimson'
               }`}
             >
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isHealthy ? 'bg-[#45C99A]' : 'bg-[#EF6262]'
+                aria-hidden="true"
+                className={`dash-live-dot h-1.5 w-1.5 rounded-full ${
+                  isHealthy
+                    ? 'bg-mint shadow-[0_0_8px_rgba(118,215,190,0.85)]'
+                    : 'bg-crimson shadow-[0_0_8px_rgba(255,77,109,0.85)]'
                 }`}
               />
               DB: {isHealthy ? 'healthy' : 'offline'}
             </span>
-            <div className="rounded border border-[#E7A93B]/30 bg-[#2C200B] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[#F7D794]">
+            <div className="rounded-full border border-gold/30 bg-gold/[0.08] px-2.5 py-1 font-mono text-[10px] font-medium text-sun">
               Phase 1 · Satellite Intelligence
             </div>
           </div>
         </header>
 
-        <div className="space-y-4 p-5">
+        <div className="mx-auto w-full max-w-[1600px] flex-1 space-y-4 p-4 sm:p-5 lg:p-6 xl:p-7">
           {error && (
-            <div className="flex items-center justify-between rounded-md border border-[#EF6262]/40 bg-[#331216] px-4 py-2.5 text-xs text-[#FBCACA]">
-              <span>Backend connection error: {error}</span>
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-crimson/35 bg-[linear-gradient(135deg,rgba(255,77,109,0.14),rgba(255,107,94,0.05))] px-4 py-3 text-xs text-[#ffd9da] shadow-[0_18px_44px_-30px_rgba(255,77,109,0.6)]"
+            >
+              <span className="flex items-start gap-2">
+                <span
+                  aria-hidden="true"
+                  className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson shadow-[0_0_8px_rgba(255,77,109,0.85)]"
+                />
+                <span>Backend connection error: {error}</span>
+              </span>
               <button
                 type="button"
                 onClick={onRefresh}
-                className="rounded border border-[#EF6262]/40 px-2.5 py-1 font-medium hover:bg-[#EF6262]/20"
+                className="rounded-full border border-crimson/40 bg-white/[0.04] px-3 py-1 font-medium text-ink transition-[background-color,border-color,translate] duration-300 ease-out-expo hover:-translate-y-0.5 hover:border-crimson/70 hover:bg-crimson/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
               >
                 Retry
               </button>
             </div>
           )}
-          {children}
+          <div key={activePage} className="dashboard-page-enter space-y-4">
+            {children}
+          </div>
         </div>
       </main>
     </div>

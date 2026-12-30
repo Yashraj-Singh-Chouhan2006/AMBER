@@ -12,6 +12,9 @@ interface SatelliteObservationInspectorProps {
   onClose: () => void;
 }
 
+const DT_LABEL_CLASSES =
+  'font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-faint';
+
 export function SatelliteObservationInspector({
   observation,
   loading = false,
@@ -22,9 +25,9 @@ export function SatelliteObservationInspector({
 
   if (loading) {
     return (
-      <div className="space-y-3 rounded border border-[#253241] bg-[#141C26] p-4">
+      <div className="amber-panel space-y-3 p-4">
         <div className="flex items-center gap-2">
-          <Satellite className="h-4 w-4 text-[#E7A93B]" />
+          <Satellite aria-hidden="true" className="h-4 w-4 text-gold" />
           <SkeletonBlock className="h-4 w-44" />
         </div>
         <SkeletonBlock className="h-3 w-32" />
@@ -42,35 +45,37 @@ export function SatelliteObservationInspector({
     return (
       <div
         role="alert"
-        className="rounded border border-[#EF6262]/40 bg-[#331216] p-4 text-xs text-[#FBCACA]"
+        className="rounded-2xl border border-crimson/40 bg-crimson/[0.09] p-4 text-xs text-[#ffd0d5]"
       >
-        <div className="mb-1.5 flex items-center justify-between">
-          <div className="flex items-center gap-2 font-semibold text-[#EDF2F7]">
-            <AlertCircle className="h-4 w-4 text-[#EF6262]" />
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-semibold text-ink">
+            <AlertCircle aria-hidden="true" className="h-4 w-4 text-crimson" />
             <span>Failed to load observation details</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-[#FBCACA] hover:text-[#EDF2F7]"
+            className="flex h-7 w-7 items-center justify-center rounded-full text-[#ffd0d5] transition-colors hover:bg-white/[0.06] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
             aria-label="Dismiss error"
           >
-            <X className="h-4 w-4" />
+            <X aria-hidden="true" className="h-4 w-4" />
           </button>
         </div>
-        <p className="text-[#FBCACA]/90">{error}</p>
+        <p className="leading-5 text-[#ffd0d5]/90">{error}</p>
       </div>
     );
   }
 
   if (!observation) {
     return (
-      <div className="rounded border border-[#253241] bg-[#141C26] p-4 text-xs text-[#8998A9]">
-        <div className="flex items-center gap-2 font-display text-sm font-semibold text-[#EDF2F7]">
-          <Satellite className="h-4 w-4 text-[#E7A93B]" />
+      <div className="amber-panel p-4 text-xs">
+        <div className="flex items-center gap-2 font-display text-[15px] font-semibold text-ink">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-gold/25 bg-gold/10 text-gold">
+            <Satellite aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+          </span>
           <span>Satellite Observation Inspector</span>
         </div>
-        <p className="mt-2 leading-relaxed">
+        <p className="mt-2.5 leading-relaxed text-ink-muted">
           Click any NOAA-21 VIIRS marker on the map to inspect raw thermal measurements,
           brightness temperatures, FRP, categorical confidence, India boundary status, raw
           source record, and revision history.
@@ -80,25 +85,27 @@ export function SatelliteObservationInspector({
   }
 
   return (
-    <div className="rounded border border-[#253241] bg-[#141C26] p-4 text-xs">
-      <div className="mb-3 flex items-center justify-between border-b border-[#253241] pb-2.5">
-        <div className="flex items-center gap-2">
-          <Satellite className="h-4 w-4 text-[#E7A93B]" />
-          <span className="font-display text-sm font-semibold text-[#EDF2F7]">
+    <div className="amber-panel p-4 text-xs">
+      <div className="mb-3 flex items-center justify-between gap-2 border-b border-line/60 pb-3">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-gold/25 bg-gold/10 text-gold">
+            <Satellite aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
+          </span>
+          <span className="font-display text-[15px] font-semibold tracking-[-0.01em] text-ink">
             VIIRS Observation ({observation.satellite})
           </span>
         </div>
         <button
           type="button"
           onClick={onClose}
-          className="text-[#8998A9] hover:text-[#EDF2F7]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line/60 bg-white/[0.03] text-ink-muted transition-[background-color,border-color,color] duration-300 hover:border-sun/40 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
           aria-label="Close observation inspector"
         >
-          <X className="h-4 w-4" />
+          <X aria-hidden="true" className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      <div className="mb-3 flex flex-wrap gap-1.5">
+      <div className="mb-3.5 flex flex-wrap gap-1.5">
         <StatusBadge
           value={observation.within_india ? 'inside_india' : 'outside_india'}
           tone={observation.within_india ? 'status' : 'neutral'}
@@ -107,116 +114,102 @@ export function SatelliteObservationInspector({
         <StatusBadge value={observation.processing_status} tone="neutral" />
       </div>
 
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-[11px]">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-[11px]">
         <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Coordinates
-          </dt>
-          <dd className="mt-0.5 font-mono text-[#EDF2F7] tabular-nums">
+          <dt className={DT_LABEL_CLASSES}>Coordinates</dt>
+          <dd className="mt-0.5 font-mono text-ink tabular-nums">
             {observation.latitude.toFixed(5)}, {observation.longitude.toFixed(5)}
           </dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Acquired (UTC)
-          </dt>
-          <dd className="mt-0.5 font-mono text-[#EDF2F7] tabular-nums">
+          <dt className={DT_LABEL_CLASSES}>Acquired (UTC)</dt>
+          <dd className="mt-0.5 font-mono text-ink tabular-nums">
             {formatUtcTimestamp(observation.acquired_at)}
           </dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            FRP
-          </dt>
-          <dd className="mt-0.5 font-mono font-semibold text-[#E7A93B] tabular-nums">
+          <dt className={DT_LABEL_CLASSES}>FRP</dt>
+          <dd className="mt-0.5 font-mono font-semibold text-sun tabular-nums">
             {observation.frp.toFixed(2)} MW
           </dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Brightness (TI4 / TI5)
-          </dt>
-          <dd className="mt-0.5 font-mono text-[#EDF2F7] tabular-nums">
+          <dt className={DT_LABEL_CLASSES}>Brightness (TI4 / TI5)</dt>
+          <dd className="mt-0.5 font-mono text-ink tabular-nums">
             {observation.bright_ti4.toFixed(2)} K / {observation.bright_ti5.toFixed(2)} K
           </dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Day/Night & Pixel
-          </dt>
-          <dd className="mt-0.5 font-mono text-[#EDF2F7]">
+          <dt className={DT_LABEL_CLASSES}>Day/Night & Pixel</dt>
+          <dd className="mt-0.5 font-mono text-ink">
             {observation.daynight === 'D' ? 'Day' : 'Night'} · scan {observation.scan} / track{' '}
             {observation.track}
           </dd>
         </div>
         <div>
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Dataset Version
-          </dt>
-          <dd className="mt-0.5 font-mono text-[#EDF2F7]">{observation.version}</dd>
+          <dt className={DT_LABEL_CLASSES}>Dataset Version</dt>
+          <dd className="mt-0.5 font-mono text-ink">{observation.version}</dd>
         </div>
         <div className="col-span-2">
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Source File
-          </dt>
-          <dd className="mt-0.5 truncate font-mono text-[#EDF2F7]">{observation.source_file}</dd>
+          <dt className={DT_LABEL_CLASSES}>Source File</dt>
+          <dd className="mt-0.5 truncate font-mono text-ink">{observation.source_file}</dd>
         </div>
         <div className="col-span-2">
-          <dt className="font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
-            Observation Hash (SHA-256)
-          </dt>
-          <dd className="mt-0.5 truncate font-mono text-[#8998A9]">
+          <dt className={DT_LABEL_CLASSES}>Observation Hash (SHA-256)</dt>
+          <dd className="mt-0.5 truncate font-mono text-ink-faint">
             {observation.observation_hash}
           </dd>
         </div>
       </dl>
 
-      <div className="mt-3 border-t border-[#253241] pt-2.5">
+      <div className="mt-3.5 border-t border-line/60 pt-3">
         <button
           type="button"
           onClick={() => setShowRawRecord((prev) => !prev)}
-          className="flex w-full items-center justify-between text-left font-mono text-[11px] font-medium text-[#EDF2F7] hover:text-[#E7A93B]"
+          className="flex w-full items-center justify-between rounded-lg text-left font-mono text-[11px] font-medium text-ink-muted transition-colors hover:text-sun focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
         >
           <span>Raw FIRMS Record</span>
           {showRawRecord ? (
-            <ChevronDown className="h-3.5 w-3.5 text-[#8998A9]" />
+            <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 text-ink-faint" />
           ) : (
-            <ChevronRight className="h-3.5 w-3.5 text-[#8998A9]" />
+            <ChevronRight aria-hidden="true" className="h-3.5 w-3.5 text-ink-faint" />
           )}
         </button>
         {showRawRecord && (
-          <pre className="mt-2 max-h-44 overflow-auto rounded border border-[#253241] bg-[#090D13] p-2.5 font-mono text-[10px] leading-relaxed text-[#EDF2F7]">
+          <pre className="mt-2 max-h-44 overflow-auto rounded-xl border border-line/70 bg-[#100817] p-3 font-mono text-[10px] leading-relaxed text-ink-muted">
             {JSON.stringify(observation.raw_record, null, 2)}
           </pre>
         )}
       </div>
 
-      <div className="mt-3 border-t border-[#253241] pt-2.5">
-        <div className="mb-1.5 font-mono text-[10px] uppercase tracking-wider text-[#8998A9]">
+      <div className="mt-3.5 border-t border-line/60 pt-3">
+        <div className={`mb-1.5 ${DT_LABEL_CLASSES}`}>
           Revision History ({observation.revisions?.length ?? 0})
         </div>
         {observation.revisions && observation.revisions.length > 0 ? (
-          <ul className="space-y-1 text-[11px] text-[#8998A9]">
+          <ul className="space-y-1 text-[11px] text-ink-muted">
             {observation.revisions.map((rev) => (
               <li
                 key={rev.id}
-                className="flex items-center justify-between rounded border border-[#253241] bg-[#101720] px-2.5 py-1.5"
+                className="flex items-center justify-between gap-2 rounded-lg border border-line/60 bg-[#170c24]/70 px-2.5 py-1.5"
               >
-                <span className="font-mono text-[#EDF2F7]">
+                <span className="font-mono text-ink">
                   Rev {rev.revision_number} · {rev.version} ({rev.raw_confidence})
                 </span>
-                <span className="font-mono text-[#E7A93B]">{rev.frp.toFixed(2)} MW</span>
+                <span className="shrink-0 font-mono text-sun tabular-nums">
+                  {rev.frp.toFixed(2)} MW
+                </span>
               </li>
             ))}
           </ul>
         ) : (
-          <div className="font-mono text-[11px] text-[#8998A9]">
+          <div className="font-mono text-[11px] text-ink-faint">
             Initial ingestion (no subsequent revisions).
           </div>
         )}
       </div>
 
-      <div className="mt-3 rounded border border-[#E7A93B]/25 bg-[#2C200B]/60 p-2.5 text-[11px] text-[#F7D794]">
+      <div className="mt-3.5 rounded-xl border border-gold/25 bg-gold/[0.08] p-3 text-[11px] leading-5 text-sun">
         Scientific note: A raw VIIRS thermal anomaly indicates elevated radiance only; it does not
         confirm a wildfire or identify the burning source.
       </div>

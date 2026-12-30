@@ -35,24 +35,27 @@ export function SatelliteLimitNotice({
   return (
     <div
       data-testid="satellite-limit-notice"
-      className={`flex flex-wrap items-center justify-between gap-2 rounded border px-4 py-2 text-xs ${
+      className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs leading-5 ${
         isTruncated
-          ? 'border-[#E7A93B]/40 bg-[#2C200B] text-[#F7D794]'
-          : 'border-[#253241] bg-[#141C26] text-[#8998A9]'
+          ? 'border-gold/35 bg-gold/[0.08] text-sun'
+          : 'border-line/70 bg-[#170c24]/70 text-ink-muted'
       }`}
     >
-      <div className="flex items-center gap-2">
-        <Info className="h-3.5 w-3.5 shrink-0 text-[#E7A93B]" />
+      <div className="flex items-start gap-2">
+        <Info
+          aria-hidden="true"
+          className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${isTruncated ? 'text-gold' : 'text-ink-faint'}`}
+        />
         <span>
-          Displaying <strong className="font-mono text-[#EDF2F7]">{displayedCount}</strong> of{' '}
-          <strong className="font-mono text-[#EDF2F7]">
+          Displaying <strong className="font-mono text-ink">{displayedCount}</strong> of{' '}
+          <strong className="font-mono text-ink">
             {hasSubFilters ? `${matchingTotal} (${scopeLabel} total)` : matchingTotal}
           </strong>{' '}
           satellite observations ({scopeLabel}, max {effectiveLimit} per map view).
         </span>
       </div>
       {isTruncated && (
-        <span className="font-mono text-[11px] font-medium text-[#E7A93B]">
+        <span className="font-mono text-[10.5px] font-medium leading-4 text-gold">
           Results truncated at {effectiveLimit} records — narrow by date, confidence, or FRP to
           inspect remaining observations.
         </span>
