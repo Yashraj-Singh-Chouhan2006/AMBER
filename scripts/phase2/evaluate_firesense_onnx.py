@@ -12,7 +12,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import onnxruntime as ort
 
 logger = logging.getLogger("amber.evaluate_firesense_onnx")
 
@@ -81,6 +80,8 @@ def main() -> None:
     parser.add_argument("--threshold", type=float, default=0.25)
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = parser.parse_args()
+
+    import onnxruntime as ort
 
     session = ort.InferenceSession(args.onnx, providers=["CPUExecutionProvider"])
     input_name = session.get_inputs()[0].name
