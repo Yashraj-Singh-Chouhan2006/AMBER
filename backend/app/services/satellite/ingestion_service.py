@@ -397,14 +397,16 @@ def ingest_firms_live(
     db: Session,
     day_range: int = 1,
     date: Optional[str] = None,
+    source: Optional[str] = None,
     create_detection_events: bool = True,
     detection_india_only: bool = True,
     boundary_filter: Optional[IndiaBoundaryFilter] = None,
     http_client: Optional[httpx.Client] = None,
 ) -> IngestionRun:
-    """Fetch live NOAA-21 VIIRS observations from NASA FIRMS API and ingest idempotently."""
+    """Fetch live VIIRS observations from NASA FIRMS API and ingest idempotently."""
     settings = get_settings()
-    source_name = f"firms_api:{settings.firms_api_source}:{settings.firms_india_bbox}:days={day_range}" + (
+    selected_source = (source or settings.firms_api_source).strip()
+    source_name = f"firms_api:{selected_source}:{settings.firms_india_bbox}:days={day_range}" + (
         f":date={date}" if date else ""
     )
 
@@ -412,6 +414,7 @@ def ingest_firms_live(
         fetched = fetch_firms_area_csv(
             day_range=day_range,
             date=date,
+            source=selected_source,
             http_client=http_client,
         )
         try:
