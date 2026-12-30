@@ -152,6 +152,15 @@ export const amberApi = {
     }),
   getAlertAudit: (id: string) =>
     request<OperatorAuditLog[]>(`/alerts/${encodeURIComponent(id)}/audit`),
+  getCoordinateContext: (latitude: number, longitude: number) =>
+    request<{
+      latitude: number;
+      longitude: number;
+      within_india: boolean;
+      india_region: string;
+      nearest_reference_hub: { name: string; state: string; distance_km: number };
+      worldcover_tile: { filename: string; present_locally: boolean };
+    }>(`/evidence/context${buildQuery({ latitude, longitude })}`),
   getSatelliteFiles: () => request<string[]>('/satellite/files'),
   getSatelliteStats: () => request<SatelliteStats>('/satellite/stats'),
   getSatelliteObservations: (params?: SatelliteObservationQuery) =>

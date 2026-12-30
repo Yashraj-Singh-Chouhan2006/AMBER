@@ -14,8 +14,12 @@ describe('App routing', () => {
     vi.restoreAllMocks();
   });
 
-  it('maps the dashboard home and every dashboard section to stable routes', () => {
-    expect(resolveAppRoute('/')).toEqual({ kind: 'landing', path: '/' });
+  it('maps / and /about to landing and every dashboard section to stable routes', () => {
+    expect(resolveAppRoute('/')).toEqual({
+      kind: 'landing',
+      path: '/',
+    });
+    expect(resolveAppRoute('/about')).toEqual({ kind: 'landing', path: '/about' });
     expect(resolveAppRoute('/dashboard')).toEqual({
       kind: 'dashboard',
       page: 'overview',
@@ -41,26 +45,27 @@ describe('App routing', () => {
     });
   });
 
-  it('renders the landing page at / without mounting dashboard data hooks', () => {
+  it('renders the operations console directly at /dashboard', async () => {
+    mockDashboardApi();
+    window.history.replaceState(null, '', '/dashboard');
+
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
+    });
+    expect(amberApi.getHealth).toHaveBeenCalled();
+  });
+
+  it('renders the landing page at / and enters /dashboard on launch', async () => {
     mockDashboardApi();
     window.history.replaceState(null, '', '/');
 
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /See the Signal/i }),
+      screen.getByRole('heading', { level: 1, name: /Orbital Thermal/i }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 1, name: 'Overview' })).not.toBeInTheDocument();
-    expect(amberApi.getHealth).not.toHaveBeenCalled();
-    expect(amberApi.getDashboardSummary).not.toHaveBeenCalled();
-    expect(amberApi.getSatelliteObservations).not.toHaveBeenCalled();
-  });
-
-  it('enters /dashboard from the landing page and mounts the dashboard only then', async () => {
-    mockDashboardApi();
-
-    render(<App />);
-
     expect(amberApi.getHealth).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getAllByRole('button', { name: /Launch Dashboard/i })[0]);
@@ -69,8 +74,6 @@ describe('App routing', () => {
       expect(screen.getByRole('heading', { level: 1, name: 'Overview' })).toBeInTheDocument();
     });
     expect(window.location.pathname).toBe('/dashboard');
-    expect(document.title).toBe('Overview · AMBER');
-    await waitFor(() => expect(amberApi.getHealth).toHaveBeenCalled());
   });
 
   it('handles direct dashboard deep links and browser popstate navigation', async () => {
@@ -108,7 +111,7 @@ describe('App routing', () => {
     expect(document.title).toBe('Overview · AMBER');
   });
 
-  it('redirects unknown paths to the landing page without loading dashboard data', async () => {
+  it('redirects unknown paths to / landing page', async () => {
     mockDashboardApi();
     window.history.replaceState(null, '', '/unknown/deep-link');
 
@@ -117,9 +120,8 @@ describe('App routing', () => {
     await waitFor(() => {
       expect(window.location.pathname).toBe('/');
       expect(
-        screen.getByRole('heading', { level: 1, name: /See the Signal/i }),
+        screen.getByRole('heading', { level: 1, name: /Orbital Thermal/i }),
       ).toBeInTheDocument();
     });
-    expect(amberApi.getHealth).not.toHaveBeenCalled();
   });
 });

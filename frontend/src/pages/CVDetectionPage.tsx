@@ -200,7 +200,7 @@ export function CVDetectionPage({
         </span>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-line/60 bg-[#150b21]/70 p-1.5">
+      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-[#382B24] bg-[#181311]/90 p-1.5">
         <button
           type="button"
           onClick={() => setActiveView('inference')}
