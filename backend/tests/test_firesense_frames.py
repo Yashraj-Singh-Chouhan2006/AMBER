@@ -431,3 +431,16 @@ def test_max_total_frames_cap_across_videos(tmp_path: Path) -> None:
     )
     assert summary["total_extracted_frames"] == 4
     assert summary["frames_per_category"] == {"fire": 3, "smoke": 1}
+
+
+def test_decoder_timestamps_beyond_duration_use_fps() -> None:
+    mod = _load_extractor_module()
+    last = None
+    for idx, ms in [(0, 0), (60, 7800), (120, 16367), (180, 24733)]:
+        reader = SimpleNamespace(get_position_msec=lambda ms=ms: ms)
+        time_s, source, last = mod._resolve_frame_timestamp(
+            reader, src_idx=idx, fps=30, duration_s=6.067, last_decoder_ms=last
+        )
+        assert time_s == idx / 30
+        assert source == ("decoder_provided" if not idx else "calculated_from_fps")
+        assert last == 0

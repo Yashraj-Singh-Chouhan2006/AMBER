@@ -79,9 +79,11 @@ Optional flags:
 - Deterministic frame index: `floor(t_k * fps + 0.5)`, deduplicated and bounded to `[0, frame_count)`.
 - Short videos (`duration_s < interval_s`) always yield frame `0`.
 - Sequential decoding (`reader.read()`) avoids codec-dependent seek drift.
-- Each frame records both `requested_timestamp_s` and actual `timestamp_s`, with `timestamp_source` set to `"decoder_provided"` (when `CAP_PROP_POS_MSEC` is finite and monotonic) or `"calculated_from_fps"` (`source_frame_index / fps`).
+- Each frame records both `requested_timestamp_s` and actual `timestamp_s`, with `timestamp_source` set to `"decoder_provided"` (when `CAP_PROP_POS_MSEC` is finite, nonnegative, monotonic and within the clip duration plus `max(1 / fps, 0.05)` seconds) or `"calculated_from_fps"` (`source_frame_index / fps`).
 
 ---
+
+For the IV50 clip `smoke_testneg03.809`, OpenCV reported increasing times beyond the 6.067-second duration. Frames 60, 120 and 180 now use 2, 4 and 6 seconds at 30 FPS. Running extraction again with the same settings refreshes the manifests and reuses existing JPEGs. Run [C3 validation](FIRESENSE_EVALUATION_MANIFEST.md) after regeneration.
 
 ## 5. Unit Tests
 

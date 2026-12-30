@@ -101,7 +101,7 @@ def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _sha256_file(path: Path) -> str:
+def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
         while chunk := f.read(4 * 1024 * 1024):
@@ -182,7 +182,7 @@ def _polarity_subdir(polarity: str) -> str:
     return "unknown"
 
 
-def _format_rel_path(path: Path, repo_root: Path) -> str:
+def format_rel_path(path: Path, repo_root: Path) -> str:
     resolved = path.resolve()
     try:
         return resolved.relative_to(repo_root.resolve()).as_posix()
@@ -233,11 +233,17 @@ def _encode_jpeg(cv2_mod: Any, frame_bgr: np.ndarray, jpeg_quality: int) -> byte
     return buf.tobytes()
 
 
+def timestamp_tolerance_s(fps: float) -> float:
+    """Allow one frame of rounding error, with a 50 ms minimum."""
+    return max(1.0 / fps, 0.05)
+
+
 def _resolve_frame_timestamp(
     reader: Any,
     *,
     src_idx: int,
     fps: float,
+    duration_s: float,
     last_decoder_ms: float | None,
 ) -> tuple[float, str, float | None]:
     """Return (timestamp_s, timestamp_source, updated_last_decoder_ms)."""
@@ -248,7 +254,7 @@ def _resolve_frame_timestamp(
             (src_idx == 0 and pos_ms == 0.0)
             or (src_idx > 0 and pos_ms > 0.0 and (last_decoder_ms is None or pos_ms > last_decoder_ms))
         )
-        if valid_monotonic:
+        if valid_monotonic and pos_ms / 1000 <= duration_s + timestamp_tolerance_s(fps):
             return round(pos_ms / 1000.0, 3), "decoder_provided", pos_ms
     return round(calc_s, 3), "calculated_from_fps", last_decoder_ms
 
@@ -473,13 +479,14 @@ def _extract_single_video(
                     reader,
                     src_idx=frame_idx,
                     fps=fps,
+                    duration_s=float(row.get("duration_s") or manifest_frame_count / manifest_fps),
                     last_decoder_ms=last_decoder_ms,
                 )
                 calc_ms = int(round((frame_idx / fps) * 1000.0))
                 frame_id = f"{video_id}__f{frame_idx:06d}"
                 frame_filename = f"{frame_id}__t{calc_ms:06d}ms.jpg"
                 frame_path = video_out_dir / frame_filename
-                rel_frame_path = _format_rel_path(frame_path, REPO_ROOT)
+                rel_frame_path = format_rel_path(frame_path, REPO_ROOT)
 
                 height, width = int(frame_bgr.shape[0]), int(frame_bgr.shape[1])
 
@@ -572,7 +579,7 @@ def run_extraction(
     else:
         rows = all_rows
 
-    manifest_sha256 = _sha256_file(manifest_path)
+    manifest_sha256 = sha256_file(manifest_path)
     config = {
         "schema_version": SCHEMA_VERSION,
         "manifest_sha256": manifest_sha256,
@@ -636,8 +643,8 @@ def run_extraction(
             "schema_version": SCHEMA_VERSION,
             "dry_run": True,
             "generated_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-            "manifest_path": _format_rel_path(manifest_path, REPO_ROOT),
-            "output_dir": _format_rel_path(output_dir, REPO_ROOT),
+            "manifest_path": format_rel_path(manifest_path, REPO_ROOT),
+            "output_dir": format_rel_path(output_dir, REPO_ROOT),
             "annotation_level": "video_level_only",
             "params": config,
             "params_hash": params_hash,
@@ -729,10 +736,10 @@ def run_extraction(
         "schema_version": SCHEMA_VERSION,
         "dry_run": False,
         "generated_at_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
-        "manifest_path": _format_rel_path(manifest_path, REPO_ROOT),
-        "output_dir": _format_rel_path(output_dir, REPO_ROOT),
-        "frames_manifest_csv": _format_rel_path(manifest_csv, REPO_ROOT),
-        "frames_manifest_json": _format_rel_path(manifest_json, REPO_ROOT),
+        "manifest_path": format_rel_path(manifest_path, REPO_ROOT),
+        "output_dir": format_rel_path(output_dir, REPO_ROOT),
+        "frames_manifest_csv": format_rel_path(manifest_csv, REPO_ROOT),
+        "frames_manifest_json": format_rel_path(manifest_json, REPO_ROOT),
         "annotation_level": "video_level_only",
         "frame_label_available": False,
         "opencv_version": getattr(cv2, "__version__", None),
