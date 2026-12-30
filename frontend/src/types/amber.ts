@@ -23,8 +23,39 @@ export interface Incident {
   severity: SeverityLevel;
   confidence: number;
   incident_status: IncidentStatus;
+  description?: string | null;
+  created_by?: string | null;
+  investigation_notes?: string | null;
   supporting_evidence: Record<string, unknown>;
   is_simulated: boolean;
+}
+
+export interface IncidentEvidenceLinkCreate {
+  evidence_type: 'satellite_observation' | 'camera_detection' | 'evidence_correlation' | 'detection_event';
+  evidence_id: string;
+  notes?: string;
+}
+
+export interface IncidentEvidenceLink {
+  id: string;
+  incident_id: string;
+  evidence_type: string;
+  evidence_id: string;
+  linked_by: string | null;
+  notes: string | null;
+  created_at: string;
+}
+
+export interface OperatorAuditLog {
+  id: string;
+  entity_type: string;
+  entity_id: string;
+  action: string;
+  operator_id: string;
+  previous_state: Record<string, unknown>;
+  new_state: Record<string, unknown>;
+  notes: string | null;
+  created_at: string;
 }
 
 export interface IncidentCreatePayload {
@@ -35,8 +66,27 @@ export interface IncidentCreatePayload {
   severity: SeverityLevel;
   confidence: number;
   incident_status?: IncidentStatus;
+  description?: string;
+  investigation_notes?: string;
+  operator_id?: string;
+  evidence_links?: IncidentEvidenceLinkCreate[];
   supporting_evidence?: Record<string, unknown>;
   is_simulated: boolean;
+}
+
+export interface IncidentUpdatePayload {
+  incident_status?: IncidentStatus;
+  severity?: SeverityLevel;
+  verification_status?: VerificationStatus;
+  description?: string;
+  investigation_notes?: string;
+  operator_id?: string;
+}
+
+export interface IncidentDetail extends Incident {
+  evidence_links: IncidentEvidenceLink[];
+  audit_logs: OperatorAuditLog[];
+  alerts: AlertItem[];
 }
 
 export interface DetectionEvent {
@@ -58,9 +108,16 @@ export interface AlertItem {
   incident_id: string;
   alert_level: AlertLevel;
   message: string;
+  target_area?: string | null;
+  supporting_evidence?: Record<string, unknown>;
+  created_by?: string | null;
   approval_status: string;
   approved_by: string | null;
   approved_at: string | null;
+  rejected_by?: string | null;
+  rejected_at?: string | null;
+  rejection_reason?: string | null;
+  issued_at?: string | null;
   delivery_status: string;
   created_at: string;
 }
@@ -69,6 +126,17 @@ export interface AlertCreatePayload {
   incident_id: string;
   alert_level: AlertLevel;
   message: string;
+  target_area?: string;
+  supporting_evidence?: Record<string, unknown>;
+  operator_id?: string;
+}
+
+export type AlertAuthorizeAction = 'approve' | 'reject' | 'issue_internal';
+
+export interface AlertAuthorizePayload {
+  action: AlertAuthorizeAction;
+  operator_id?: string;
+  notes?: string;
 }
 
 export interface DashboardSummary {
@@ -323,4 +391,61 @@ export interface CorrelationRunResponse {
   existing_associations: number;
   safety_note: string;
   correlations: EvidenceCorrelation[];
+}
+
+export interface EvidenceInvestigateResponse {
+  satellite_observations: SatelliteObservation[];
+  camera_detections: CameraDetectionRecord[];
+  evidence_correlations: EvidenceCorrelation[];
+  counts: {
+    satellite_observations: number;
+    camera_detections: number;
+    evidence_correlations: number;
+  };
+  assessment_disclaimer: string;
+}
+
+export interface LiveSessionStartPayload {
+  camera_id: string;
+  camera_name: string;
+  camera_source_type: 'webcam' | 'rtsp';
+  latitude?: number;
+  longitude?: number;
+  sampling_fps: number;
+  persist_mode: 'detections_only' | 'all_frames';
+}
+
+export interface LiveSessionRead {
+  session_id: string;
+  camera_id: string;
+  camera_name: string;
+  camera_source_type: string;
+  latitude: number | null;
+  longitude: number | null;
+  sampling_fps: number;
+  persist_mode: string;
+  status: string;
+  started_at: string;
+  stopped_at: string | null;
+  frames_processed: number;
+  detections_persisted: number;
+  errors_count: number;
+  avg_latency_ms: number;
+  last_frame_at: string | null;
+  last_predicted_class: string;
+  last_error: string | null;
+}
+
+export interface LiveFrameInferResponse extends CVDetectResponse {
+  session_id: string | null;
+  camera_name: string | null;
+  camera_source_type: string;
+  persisted: boolean;
+  candidate_disclaimer: string;
+}
+
+export interface RTSPStatusResponse {
+  opencv_available: boolean;
+  active_streams: { stream_id: string; redacted_url: string; status: string }[];
+  note: string;
 }

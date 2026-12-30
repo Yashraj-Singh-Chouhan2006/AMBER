@@ -1,37 +1,57 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, X } from 'lucide-react';
-import type { IncidentCreatePayload, SeverityLevel } from '../types/amber';
+import type {
+  IncidentCreatePayload,
+  IncidentEvidenceLinkCreate,
+  SeverityLevel,
+} from '../types/amber';
 
 interface CreateIncidentModalProps {
   onCreate: (payload: IncidentCreatePayload) => Promise<void>;
+  initialEvidenceLinks?: IncidentEvidenceLinkCreate[];
+  buttonLabel?: string;
 }
 
-export function CreateIncidentModal({ onCreate }: CreateIncidentModalProps) {
+export function CreateIncidentModal({
+  onCreate,
+  initialEvidenceLinks = [],
+  buttonLabel = 'Log Incident',
+}: CreateIncidentModalProps) {
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [operatorId, setOperatorId] = useState('');
   const [latitude, setLatitude] = useState('22.7196');
   const [longitude, setLongitude] = useState('75.8577');
   const [severity, setSeverity] = useState<SeverityLevel>('medium');
   const [confidence, setConfidence] = useState('0.70');
-  const [isSimulated, setIsSimulated] = useState(true);
+  const [isSimulated, setIsSimulated] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setFormError(null);
+    if (initialEvidenceLinks.length > 0 && !operatorId.trim()) {
+      setFormError('Operator ID is required when linking evidence records.');
+      return;
+    }
     setSubmitting(true);
     try {
       await onCreate({
         title: title.trim(),
+        description: description.trim() || undefined,
+        operator_id: operatorId.trim() || undefined,
         latitude: Number(latitude),
         longitude: Number(longitude),
         severity,
         confidence: Number(confidence),
+        evidence_links: initialEvidenceLinks.length > 0 ? initialEvidenceLinks : undefined,
         is_simulated: isSimulated,
         supporting_evidence: { created_via: 'operator_dashboard' },
       });
       setTitle('');
+      setDescription('');
       setOpen(false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : 'Failed to create incident');
@@ -48,7 +68,7 @@ export function CreateIncidentModal({ onCreate }: CreateIncidentModalProps) {
         className="btn-sheen btn-solar inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-[translate,scale,box-shadow,filter] duration-300 ease-out-expo hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun"
       >
         <Plus aria-hidden="true" className="h-3.5 w-3.5" />
-        <span>Log Incident</span>
+        <span>{buttonLabel}</span>
       </button>
 
       {open && (
@@ -112,7 +132,42 @@ export function CreateIncidentModal({ onCreate }: CreateIncidentModalProps) {
                   minLength={3}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. [SIMULATED] Thermal cluster near Pithampur"
+                  placeholder="e.g. Thermal cluster near Pithampur"
+                  className="w-full"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
+                    Operator ID (Dev Mode)
+                  </label>
+                  <input
+                    value={operatorId}
+                    onChange={(e) => setOperatorId(e.target.value)}
+                    placeholder="e.g. op-sharma"
+                    className="w-full"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
+                    Evidence Links
+                  </label>
+                  <div className="rounded-xl border border-line/70 bg-[#170c24]/70 px-3 py-2 font-mono text-ink">
+                    {initialEvidenceLinks.length} selected
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.14em] text-ink-faint">
+                  Description / Assessment Notes
+                </label>
+                <textarea
+                  rows={2}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder="Optional operator assessment..."
                   className="w-full"
                 />
               </div>

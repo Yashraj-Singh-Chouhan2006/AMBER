@@ -19,6 +19,7 @@ export type NavPage =
   | 'detections'
   | 'alerts'
   | 'cv'
+  | 'live'
   | 'correlation';
 
 interface SidebarProps {
@@ -55,6 +56,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { id: 'alerts', label: 'Alerts & Response', icon: ShieldAlert },
       { id: 'cv', label: 'CV Detection', icon: Camera },
+      { id: 'live', label: 'Live Monitoring', icon: Radio },
       { id: 'correlation', label: 'Evidence Correlation', icon: GitMerge },
     ],
   },

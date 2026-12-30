@@ -19,11 +19,9 @@ from typing import Any, TextIO
 
 from app.services.geospatial.india_boundary import IndiaBoundaryFilter
 
-REQUIRED_FIRMS_COLUMNS = (
+REQUIRED_FIRMS_COMMON_COLUMNS = (
     "latitude",
     "longitude",
-    "bright_ti4",
-    "bright_ti5",
     "frp",
     "confidence",
     "acq_date",
@@ -34,6 +32,7 @@ REQUIRED_FIRMS_COLUMNS = (
     "track",
     "version",
 )
+REQUIRED_FIRMS_COLUMNS = REQUIRED_FIRMS_COMMON_COLUMNS + ("bright_ti4", "bright_ti5")
 
 VALID_CONFIDENCE_CATEGORIES = {"low", "nominal", "high"}
 CONFIDENCE_NORMALIZATION_MAP = {
@@ -145,12 +144,30 @@ def _parse_acq_datetime_utc(acq_date: str, acq_time: str) -> datetime:
     return dt.replace(tzinfo=timezone.utc)
 
 
+def _normalize_firms_confidence(raw_value: str) -> str:
+    """Normalize VIIRS categorical (l/n/h) or MODIS numeric (0..100) confidence."""
+    cleaned = (raw_value or "").strip().lower()
+    if cleaned in CONFIDENCE_NORMALIZATION_MAP:
+        return CONFIDENCE_NORMALIZATION_MAP[cleaned]
+    try:
+        numeric = float(cleaned)
+    except ValueError as exc:
+        raise ValueError(f"Invalid FIRMS confidence category: '{cleaned}'") from exc
+    if not math.isfinite(numeric) or not (0.0 <= numeric <= 100.0):
+        raise ValueError(f"Invalid FIRMS confidence category: '{cleaned}'")
+    if numeric < 30.0:
+        return "low"
+    if numeric < 80.0:
+        return "nominal"
+    return "high"
+
+
 def parse_firms_csv_stream(
     handle: TextIO,
     source_name: str,
     boundary_filter: IndiaBoundaryFilter,
 ) -> FirmsParseResult:
-    """Parse and validate a NASA FIRMS VIIRS CSV stream with provenance and India filtering."""
+    """Parse and validate a NASA FIRMS VIIRS or MODIS CSV stream."""
     result = FirmsParseResult(source_file=source_name)
 
     reader = csv.DictReader(handle)
@@ -158,8 +175,13 @@ def parse_firms_csv_stream(
         raise ValueError(f"FIRMS source '{source_name}' has no header row")
 
     normalized_headers = {col.strip().lower(): col for col in reader.fieldnames if col}
-    missing_cols = [col for col in REQUIRED_FIRMS_COLUMNS if col not in normalized_headers]
-    if missing_cols:
+    missing_common = [col for col in REQUIRED_FIRMS_COMMON_COLUMNS if col not in normalized_headers]
+    has_viirs_bands = "bright_ti4" in normalized_headers and "bright_ti5" in normalized_headers
+    has_modis_bands = "brightness" in normalized_headers and "bright_t31" in normalized_headers
+    if missing_common or not (has_viirs_bands or has_modis_bands):
+        missing_cols = list(missing_common)
+        if not has_viirs_bands and not has_modis_bands:
+            missing_cols.extend(["bright_ti4/brightness", "bright_ti5/bright_t31"])
         raise ValueError(
             f"FIRMS source '{source_name}' missing required columns: {missing_cols}"
         )
@@ -183,8 +205,12 @@ def parse_firms_csv_stream(
             if not (-180.0 <= longitude <= 180.0):
                 raise ValueError(f"Longitude out of range [-180, 180]: {longitude}")
 
-            bright_ti4 = _parse_float(row.get("bright_ti4", ""), "bright_ti4")
-            bright_ti5 = _parse_float(row.get("bright_ti5", ""), "bright_ti5")
+            if has_viirs_bands:
+                bright_ti4 = _parse_float(row.get("bright_ti4", ""), "bright_ti4")
+                bright_ti5 = _parse_float(row.get("bright_ti5", ""), "bright_ti5")
+            else:
+                bright_ti4 = _parse_float(row.get("brightness", ""), "brightness")
+                bright_ti5 = _parse_float(row.get("bright_t31", ""), "bright_t31")
             frp = _parse_float(row.get("frp", ""), "frp")
             if frp < 0.0:
                 raise ValueError(f"Negative FRP value: {frp}")
@@ -194,10 +220,7 @@ def parse_firms_csv_stream(
             if scan <= 0.0 or track <= 0.0:
                 raise ValueError(f"Invalid pixel scan/track dimensions: {scan}, {track}")
 
-            raw_confidence_input = (row.get("confidence") or "").strip().lower()
-            raw_confidence = CONFIDENCE_NORMALIZATION_MAP.get(raw_confidence_input)
-            if raw_confidence is None:
-                raise ValueError(f"Invalid FIRMS confidence category: '{raw_confidence_input}'")
+            raw_confidence = _normalize_firms_confidence(row.get("confidence") or "")
 
             daynight = (row.get("daynight") or "").upper()
             if daynight not in VALID_DAYNIGHT:

@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.database.session import get_db
 from app.schemas.satellite import (
+    FirmsConstellationIngestResponse,
     FirmsLiveIngestRequest,
     FirmsLiveIngestResponse,
     IngestionRunRead,
@@ -16,6 +17,7 @@ from app.schemas.satellite import (
     SatelliteObservationRead,
     SatelliteStatsRead,
 )
+from app.services.satellite.firms_client import SUPPORTED_FIRMS_VIIRS_SOURCES
 from app.services.satellite.ingestion_service import (
     get_satellite_observation_or_404,
     get_satellite_stats,
@@ -53,17 +55,19 @@ def ingest_live_firms(
     payload: FirmsLiveIngestRequest = FirmsLiveIngestRequest(),
     db: Session = Depends(get_db),
 ) -> FirmsLiveIngestResponse:
-    """Fetch and ingest live NOAA-21 VIIRS observations from NASA FIRMS API."""
+    """Fetch and ingest live VIIRS observations from NASA FIRMS API."""
     settings = get_settings()
+    selected_source = payload.source or settings.firms_api_source
     run = ingest_firms_live(
         db=db,
         day_range=payload.day_range,
         date=payload.date,
+        source=selected_source,
         create_detection_events=payload.create_detection_events,
         detection_india_only=payload.detection_india_only,
     )
     return FirmsLiveIngestResponse(
-        source=settings.firms_api_source,
+        source=selected_source,
         requested_day_range=payload.day_range,
         requested_date=payload.date,
         downloaded_count=run.total_rows,
@@ -77,6 +81,55 @@ def ingest_live_firms(
         ingestion_run_id=run.id,
         status=run.status,
         ingested_at=run.completed_at or run.started_at,
+    )
+
+
+@router.post(
+    "/ingest/firms/constellation",
+    response_model=FirmsConstellationIngestResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def ingest_live_firms_constellation(
+    payload: FirmsLiveIngestRequest = FirmsLiveIngestRequest(),
+    db: Session = Depends(get_db),
+) -> FirmsConstellationIngestResponse:
+    """Sequentially ingest NOAA-21, NOAA-20, and Suomi-NPP VIIRS NRT observations."""
+    runs: list[FirmsLiveIngestResponse] = []
+    for src in SUPPORTED_FIRMS_VIIRS_SOURCES:
+        run = ingest_firms_live(
+            db=db,
+            day_range=payload.day_range,
+            date=payload.date,
+            source=src,
+            create_detection_events=payload.create_detection_events,
+            detection_india_only=payload.detection_india_only,
+        )
+        runs.append(
+            FirmsLiveIngestResponse(
+                source=src,
+                requested_day_range=payload.day_range,
+                requested_date=payload.date,
+                downloaded_count=run.total_rows,
+                ingested_count=max(0, run.valid_rows - run.duplicate_rows),
+                duplicate_count=run.duplicate_rows,
+                updated_count=run.updated_rows,
+                rejected_count=run.malformed_rows,
+                india_count=run.india_rows,
+                outside_india_count=run.outside_india_rows,
+                created_detections=run.created_detections,
+                ingestion_run_id=run.id,
+                status=run.status,
+                ingested_at=run.completed_at or run.started_at,
+            )
+        )
+    return FirmsConstellationIngestResponse(
+        sources=list(SUPPORTED_FIRMS_VIIRS_SOURCES),
+        requested_day_range=payload.day_range,
+        total_downloaded=sum(r.downloaded_count for r in runs),
+        total_ingested=sum(r.ingested_count for r in runs),
+        total_duplicates=sum(r.duplicate_count for r in runs),
+        total_india=sum(r.india_count for r in runs),
+        runs=runs,
     )
 
 

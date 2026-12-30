@@ -19,6 +19,7 @@ const PAGE_TITLES: Record<NavPage, string> = {
   detections: 'Detection Events',
   alerts: 'Alerts & Response',
   cv: 'Computer Vision Detection',
+  live: 'Live Camera Monitoring',
   correlation: 'Satellite–Camera Evidence Correlation',
 };
 
@@ -47,7 +48,6 @@ export function DashboardLayout({
         onRefresh={onRefresh}
         loading={loading}
       />
-
       <main className="relative z-10 flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 border-b border-line/60 bg-[#110817]/82 px-4 py-3 backdrop-blur-xl sm:px-6 lg:px-7 lg:py-3.5">
           <span

@@ -60,6 +60,8 @@ export function SatelliteIntelligencePage({
   const [createDetectionEvents, setCreateDetectionEvents] = useState<boolean>(true);
   const [detectionIndiaOnly, setDetectionIndiaOnly] = useState<boolean>(true);
   const [ingesting, setIngesting] = useState<boolean>(false);
+  const [liveIngesting, setLiveIngesting] = useState<boolean>(false);
+  const [ingestFeedback, setIngestFeedback] = useState<string | null>(null);
   const [ingestError, setIngestError] = useState<string | null>(null);
   const [lastRun, setLastRun] = useState<IngestionRun | null>(null);
 
@@ -173,6 +175,25 @@ export function SatelliteIntelligencePage({
   const confLow = satelliteStats?.confidence_breakdown.low ?? 0;
   const confTotal = Math.max(1, confHigh + confNominal + confLow);
 
+  const handleLiveViirsFetch = async () => {
+    setLiveIngesting(true);
+    setIngestFeedback(null);
+    setIngestError(null);
+    try {
+      const res = await amberApi.ingestLiveFirmsConstellation(1);
+      setIngestFeedback(
+        `Live FIRMS (NOAA-21/20/SNPP/MODIS): downloaded ${res.total_downloaded}, ingested ${res.total_ingested} new (${res.total_india} India, ${res.total_duplicates} duplicates).`,
+      );
+      await onRefreshDashboard();
+    } catch (err) {
+      setIngestError(
+        err instanceof Error ? err.message : 'Live NASA FIRMS fetch failed.',
+      );
+    } finally {
+      setLiveIngesting(false);
+    }
+  };
+
   const kpiCards = [
     {
       label: 'Total VIIRS Observations',
@@ -233,11 +254,20 @@ export function SatelliteIntelligencePage({
             <Satellite aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={1.9} />
           </span>
           <span>
-            <strong className="font-semibold text-ink">Scientific Provenance:</strong> NOAA-21
-            VIIRS records represent satellite-observed thermal anomalies (elevated infrared
-            radiance), not confirmed wildfires. Simulated incidents are excluded from this view.
+            <strong className="font-semibold text-ink">Scientific Provenance:</strong> VIIRS
+            (NOAA-21, NOAA-20, Suomi-NPP) &amp; MODIS records represent satellite-observed thermal
+            anomalies (elevated infrared radiance), not confirmed wildfires. Simulated incidents are
+            excluded from this view.
           </span>
         </div>
+        <button
+          type="button"
+          disabled={liveIngesting}
+          onClick={() => void handleLiveViirsFetch()}
+          className="btn-sheen btn-solar inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-[11px] font-semibold transition-[translate,scale,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50"
+        >
+          {liveIngesting ? 'Fetching Live FIRMS...' : 'Fetch Live FIRMS (VIIRS + MODIS)'}
+        </button>
       </div>
 
       {(partialErrors.satelliteStats || partialErrors.satelliteObservations) && (
@@ -250,6 +280,12 @@ export function SatelliteIntelligencePage({
           }
           onRetry={() => void onRefreshDashboard()}
         />
+      )}
+
+      {ingestFeedback && (
+        <div className="rounded border border-[#2DD4BF]/40 bg-[#0D2E2A] px-4 py-2 text-xs text-[#99F6E4]">
+          {ingestFeedback}
+        </div>
       )}
 
       {/* 1. Satellite Statistics KPIs */}

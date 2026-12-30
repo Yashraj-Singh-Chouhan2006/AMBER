@@ -9,6 +9,7 @@ export const DASHBOARD_ROUTE_BY_PAGE: Record<NavPage, string> = {
   detections: '/dashboard/detections',
   alerts: '/dashboard/alerts',
   cv: '/dashboard/cv',
+  live: '/dashboard/live',
   correlation: '/dashboard/correlation',
 };
 
@@ -19,6 +20,7 @@ const NAV_PAGE_BY_DASHBOARD_PATH: Record<string, NavPage> = {
   '/dashboard/detections': 'detections',
   '/dashboard/alerts': 'alerts',
   '/dashboard/cv': 'cv',
+  '/dashboard/live': 'live',
   '/dashboard/correlation': 'correlation',
 };
 
@@ -29,6 +31,7 @@ const NAV_PAGE_TITLES: Record<NavPage, string> = {
   detections: 'Detection Events',
   alerts: 'Alerts & Response',
   cv: 'Computer Vision Detection',
+  live: 'Live Camera Monitoring',
   correlation: 'Satellite–Camera Evidence Correlation',
 };
 

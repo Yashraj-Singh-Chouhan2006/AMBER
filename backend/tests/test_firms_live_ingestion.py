@@ -240,3 +240,58 @@ def test_firms_confidence_code_normalization_and_raw_preservation() -> None:
     assert [rej.row_number for rej in parsed.rejections] == [8, 9]
     assert "Invalid FIRMS confidence category: 'x'" in parsed.rejections[0].reason
     assert "Invalid FIRMS confidence category: ''" in parsed.rejections[1].reason
+
+
+def test_live_firms_constellation_ingests_all_three_viirs_sources(
+    client, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(firms_client, "get_settings", lambda: _mock_settings())
+    monkeypatch.setattr(ingestion_service, "get_settings", lambda: _mock_settings())
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        url = str(request.url)
+        if "MODIS_NRT" in url:
+            csv_text = (
+                "latitude,longitude,brightness,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,frp,daynight\n"
+                "22.5726,88.3639,338.4,1.0,1.0,2026-12-30,0830,Terra,MODIS,85,6.1NRT,291.2,21.0,D\n"
+            )
+            return httpx.Response(status_code=200, text=csv_text, request=request)
+        if "VIIRS_NOAA20_NRT" in url:
+            sat = "N20"
+            t = "0820"
+        elif "VIIRS_SNPP_NRT" in url:
+            sat = "N"
+            t = "0825"
+        else:
+            sat = "N21"
+            t = "0815"
+        csv_text = (
+            "latitude,longitude,bright_ti4,bright_ti5,scan,track,acq_date,acq_time,satellite,instrument,confidence,version,bright_t31,frp,daynight\n"
+            f"22.5726,88.3639,345.2,292.1,0.4,0.4,2026-12-30,{t},{sat},VIIRS,n,2.0NRT,0,14.5,D\n"
+        )
+        return httpx.Response(status_code=200, text=csv_text, request=request)
+
+    mock_clients = [
+        httpx.Client(transport=httpx.MockTransport(handler)),
+        httpx.Client(transport=httpx.MockTransport(handler)),
+        httpx.Client(transport=httpx.MockTransport(handler)),
+        httpx.Client(transport=httpx.MockTransport(handler)),
+    ]
+    with patch(
+        "app.services.satellite.firms_client.httpx.Client",
+        side_effect=mock_clients,
+    ):
+        resp = client.post("/api/v1/satellite/ingest/firms/constellation", json={"day_range": 1})
+
+    assert resp.status_code == 201
+    data = resp.json()
+    assert data["sources"] == [
+        "VIIRS_NOAA21_NRT",
+        "VIIRS_NOAA20_NRT",
+        "VIIRS_SNPP_NRT",
+        "MODIS_NRT",
+    ]
+    assert data["total_downloaded"] == 4
+    assert data["total_ingested"] == 4
+    assert data["total_india"] == 4
+

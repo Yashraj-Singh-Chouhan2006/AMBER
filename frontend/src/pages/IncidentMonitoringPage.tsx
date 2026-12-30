@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Filter, RotateCcw } from 'lucide-react';
 import { CreateIncidentModal } from '../components/CreateIncidentModal';
+import { IncidentInvestigationPanel } from '../components/IncidentInvestigationPanel';
 import { IncidentMap } from '../components/IncidentMap';
 import { IncidentTable } from '../components/IncidentTable';
 import { ErrorBanner } from '../components/Primitives';
@@ -338,6 +339,13 @@ export function IncidentMonitoringPage({
         incidents={filteredIncidents}
         selectedIncidentId={selectedIncidentId}
         onSelectIncident={(inc) => setSelectedIncidentId(inc.id)}
+      />
+
+      <IncidentInvestigationPanel
+        selectedIncidentId={selectedIncidentId}
+        withinIndia={satelliteFilters.withinIndia}
+        onCreateIncident={onCreateIncident}
+        onRefreshDashboard={onRetry}
       />
     </div>
   );

@@ -1,10 +1,12 @@
 """Pydantic schemas for Satellite Intelligence API contracts."""
 
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.schemas.common import UtcDateTime
+
+FirmsViirsSource = Literal["VIIRS_NOAA21_NRT", "VIIRS_NOAA20_NRT", "VIIRS_SNPP_NRT", "MODIS_NRT"]
 
 
 class SatelliteIngestRequest(BaseModel):
@@ -16,8 +18,19 @@ class SatelliteIngestRequest(BaseModel):
 class FirmsLiveIngestRequest(BaseModel):
     day_range: int = Field(default=1, ge=1, le=5)
     date: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
+    source: Optional[FirmsViirsSource] = None
     create_detection_events: bool = True
     detection_india_only: bool = True
+
+
+class FirmsConstellationIngestResponse(BaseModel):
+    sources: list[str]
+    requested_day_range: int
+    total_downloaded: int
+    total_ingested: int
+    total_duplicates: int
+    total_india: int
+    runs: list["FirmsLiveIngestResponse"]
 
 
 class FirmsLiveIngestResponse(BaseModel):

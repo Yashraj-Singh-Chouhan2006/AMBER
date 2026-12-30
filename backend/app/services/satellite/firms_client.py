@@ -21,6 +21,12 @@ logging.getLogger("httpcore").setLevel(logging.WARNING)
 
 MAX_FIRMS_DAY_RANGE = 5
 MIN_FIRMS_DAY_RANGE = 1
+SUPPORTED_FIRMS_VIIRS_SOURCES = (
+    "VIIRS_NOAA21_NRT",
+    "VIIRS_NOAA20_NRT",
+    "VIIRS_SNPP_NRT",
+    "MODIS_NRT",
+)
 
 
 @dataclass(frozen=True)
@@ -60,6 +66,7 @@ def build_firms_area_url(
 def fetch_firms_area_csv(
     day_range: int = 1,
     date: Optional[str] = None,
+    source: Optional[str] = None,
     http_client: Optional[httpx.Client] = None,
 ) -> FirmsFetchResult:
     """Fetch India-area VIIRS CSV observations from NASA FIRMS without exposing MAP_KEY."""
@@ -79,15 +86,21 @@ def fetch_firms_area_csv(
             status_code=503,
         )
 
-    source = settings.firms_api_source
+    selected_source = (source or settings.firms_api_source).strip()
+    if selected_source not in SUPPORTED_FIRMS_VIIRS_SOURCES:
+        raise AMBERException(
+            message=f"Unsupported FIRMS VIIRS source '{selected_source}'.",
+            code="INVALID_FIRMS_SOURCE",
+            status_code=422,
+        )
     area_bbox = settings.firms_india_bbox
-    source_label = f"firms_api:{source}:{area_bbox}:days={day_range}" + (
+    source_label = f"firms_api:{selected_source}:{area_bbox}:days={day_range}" + (
         f":date={date}" if date else ""
     )
     url = build_firms_area_url(
         base_url=settings.firms_api_base_url,
         map_key=map_key,
-        source=source,
+        source=selected_source,
         area_bbox=area_bbox,
         day_range=day_range,
         date=date,
@@ -155,7 +168,7 @@ def fetch_firms_area_csv(
 
     logger.info("Fetched NASA FIRMS CSV (%s, bytes=%d)", source_label, len(body))
     return FirmsFetchResult(
-        source=source,
+        source=selected_source,
         area_bbox=area_bbox,
         day_range=day_range,
         requested_date=date,

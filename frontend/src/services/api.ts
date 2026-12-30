@@ -1,4 +1,5 @@
 import type {
+  AlertAuthorizePayload,
   AlertCreatePayload,
   AlertItem,
   CameraDetectionRecord,
@@ -11,10 +12,20 @@ import type {
   DetectionEvent,
   EvidenceCorrelation,
   EvidenceCorrelationDetail,
+  EvidenceInvestigateResponse,
   HealthStatus,
   Incident,
   IncidentCreatePayload,
+  IncidentDetail,
+  IncidentEvidenceLink,
+  IncidentEvidenceLinkCreate,
+  IncidentUpdatePayload,
   IngestionRun,
+  LiveFrameInferResponse,
+  LiveSessionRead,
+  LiveSessionStartPayload,
+  OperatorAuditLog,
+  RTSPStatusResponse,
   SatelliteIngestPayload,
   SatelliteObservation,
   SatelliteObservationDetail,
@@ -89,20 +100,58 @@ export const amberApi = {
     offset?: number;
   }) => request<Incident[]>(`/incidents${buildQuery(params)}`),
   getIncidentById: (id: string) => request<Incident>(`/incidents/${encodeURIComponent(id)}`),
-  createIncident: (payload: IncidentCreatePayload) =>
+  getIncidentDetail: (id: string) =>
+    request<IncidentDetail>(`/incidents/${encodeURIComponent(id)}/detail`),
+  createIncident: (payload: IncidentCreatePayload, operatorId?: string) =>
     request<Incident>('/incidents', {
       method: 'POST',
+      headers: operatorId ? { 'X-Operator-Id': operatorId } : undefined,
       body: JSON.stringify(payload),
     }),
+  updateIncident: (id: string, payload: IncidentUpdatePayload, operatorId: string) =>
+    request<Incident>(`/incidents/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      headers: { 'X-Operator-Id': operatorId },
+      body: JSON.stringify(payload),
+    }),
+  linkIncidentEvidence: (
+    id: string,
+    payload: IncidentEvidenceLinkCreate,
+    operatorId: string,
+  ) =>
+    request<IncidentEvidenceLink>(`/incidents/${encodeURIComponent(id)}/evidence`, {
+      method: 'POST',
+      headers: { 'X-Operator-Id': operatorId },
+      body: JSON.stringify(payload),
+    }),
+  getIncidentAudit: (id: string) =>
+    request<OperatorAuditLog[]>(`/incidents/${encodeURIComponent(id)}/audit`),
+  investigateEvidence: (params?: {
+    start_date?: string;
+    end_date?: string;
+    within_india?: boolean;
+    confidence?: string;
+    predicted_class?: string;
+    limit?: number;
+  }) => request<EvidenceInvestigateResponse>(`/evidence/investigate${buildQuery(params)}`),
   getDetections: (params?: { source_type?: string; limit?: number; offset?: number }) =>
     request<DetectionEvent[]>(`/detections${buildQuery(params)}`),
   getAlerts: (params?: { limit?: number; offset?: number }) =>
     request<AlertItem[]>(`/alerts${buildQuery(params)}`),
-  createAlert: (payload: AlertCreatePayload) =>
+  createAlert: (payload: AlertCreatePayload, operatorId?: string) =>
     request<AlertItem>('/alerts', {
       method: 'POST',
+      headers: operatorId ? { 'X-Operator-Id': operatorId } : undefined,
       body: JSON.stringify(payload),
     }),
+  authorizeAlert: (id: string, payload: AlertAuthorizePayload, operatorId: string) =>
+    request<AlertItem>(`/alerts/${encodeURIComponent(id)}/authorize`, {
+      method: 'POST',
+      headers: { 'X-Operator-Id': operatorId },
+      body: JSON.stringify(payload),
+    }),
+  getAlertAudit: (id: string) =>
+    request<OperatorAuditLog[]>(`/alerts/${encodeURIComponent(id)}/audit`),
   getSatelliteFiles: () => request<string[]>('/satellite/files'),
   getSatelliteStats: () => request<SatelliteStats>('/satellite/stats'),
   getSatelliteObservations: (params?: SatelliteObservationQuery) =>
@@ -117,6 +166,17 @@ export const amberApi = {
     request<IngestionRun>('/satellite/ingest', {
       method: 'POST',
       body: JSON.stringify(payload),
+    }),
+  ingestLiveFirmsConstellation: (dayRange = 1) =>
+    request<{
+      sources: string[];
+      total_downloaded: number;
+      total_ingested: number;
+      total_duplicates: number;
+      total_india: number;
+    }>('/satellite/ingest/firms/constellation', {
+      method: 'POST',
+      body: JSON.stringify({ day_range: dayRange }),
     }),
   getCvHealth: () => request<CVHealthStatus>('/cv/health'),
   getCvModels: () => request<CVModelInfo[]>('/cv/models'),
@@ -205,5 +265,35 @@ export const amberApi = {
       throw new Error(message);
     }
     return (await response.json()) as CVImageInferenceResponse;
+  },
+  startLiveSession: (payload: LiveSessionStartPayload) =>
+    request<LiveSessionRead>('/cv/live/sessions/start', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  stopLiveSession: (sessionId: string) =>
+    request<LiveSessionRead>(`/cv/live/sessions/${encodeURIComponent(sessionId)}/stop`, {
+      method: 'POST',
+    }),
+  listLiveSessions: () => request<LiveSessionRead[]>('/cv/live/sessions'),
+  getRtspStatus: () => request<RTSPStatusResponse>('/cv/rtsp/status'),
+  inferLiveFrame: async (formData: FormData): Promise<LiveFrameInferResponse> => {
+    const response = await fetch(`${API_BASE}/cv/live/frame`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) {
+      let message = `HTTP ${response.status}`;
+      try {
+        const body = await response.json();
+        if (body?.error?.message) {
+          message = body.error.message;
+        }
+      } catch {
+        // Ignore parse error
+      }
+      throw new Error(message);
+    }
+    return (await response.json()) as LiveFrameInferResponse;
   },
 };
