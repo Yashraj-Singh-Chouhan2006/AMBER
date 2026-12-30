@@ -2,6 +2,7 @@ import { Satellite } from 'lucide-react';
 import { AlertPanel } from '../components/AlertPanel';
 import { IncidentMap } from '../components/IncidentMap';
 import { IncidentTable } from '../components/IncidentTable';
+import { IoTTelemetry } from '../components/IoTTelemetry';
 import { ErrorBanner, SkeletonBlock, SummaryCardsSkeleton } from '../components/Primitives';
 import { SatelliteLimitNotice } from '../components/SatelliteLimitNotice';
 import { SatelliteObservationInspector } from '../components/SatelliteObservationInspector';
@@ -89,6 +90,7 @@ export function OverviewPage({
       )}
 
       <SummaryCards summary={summary} />
+      {import.meta.env.DEV && import.meta.env.MODE === 'iot' && <IoTTelemetry />}
 
       {satelliteStats && (
         <div className="amber-panel amber-panel-interactive flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3.5 text-xs">
