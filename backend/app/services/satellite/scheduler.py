@@ -6,6 +6,7 @@ from typing import Optional
 
 from app.core.config import get_settings
 from app.database.session import SessionLocal
+from app.services.satellite.firms_client import SUPPORTED_FIRMS_VIIRS_SOURCES
 from app.services.satellite.ingestion_service import ingest_firms_live
 
 logger = logging.getLogger("amber.services.satellite.scheduler")
@@ -29,9 +30,12 @@ class FirmsScheduler:
                 return None
 
             def _sync_ingest() -> str:
+                last_run_id = ""
                 with SessionLocal() as db:
-                    run = ingest_firms_live(db=db, day_range=1)
-                    return run.id
+                    for src in SUPPORTED_FIRMS_VIIRS_SOURCES:
+                        run = ingest_firms_live(db=db, day_range=1, source=src)
+                        last_run_id = run.id
+                return last_run_id
 
             try:
                 return await asyncio.to_thread(_sync_ingest)

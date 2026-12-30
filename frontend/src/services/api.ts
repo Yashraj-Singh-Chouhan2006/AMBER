@@ -167,6 +167,17 @@ export const amberApi = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  ingestLiveFirmsConstellation: (dayRange = 1) =>
+    request<{
+      sources: string[];
+      total_downloaded: number;
+      total_ingested: number;
+      total_duplicates: number;
+      total_india: number;
+    }>('/satellite/ingest/firms/constellation', {
+      method: 'POST',
+      body: JSON.stringify({ day_range: dayRange }),
+    }),
   getCvHealth: () => request<CVHealthStatus>('/cv/health'),
   getCvModels: () => request<CVModelInfo[]>('/cv/models'),
   getCvDetections: (params?: {
