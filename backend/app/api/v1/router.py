@@ -4,6 +4,7 @@ from fastapi import APIRouter
 
 from app.api.v1 import (
     alerts,
+    auth,
     correlation,
     cv,
     dashboard,
@@ -16,6 +17,7 @@ from app.api.v1 import (
 
 api_v1_router = APIRouter(prefix="/api/v1")
 api_v1_router.include_router(health.router)
+api_v1_router.include_router(auth.router)
 api_v1_router.include_router(incidents.router)
 api_v1_router.include_router(detections.router)
 api_v1_router.include_router(alerts.router)

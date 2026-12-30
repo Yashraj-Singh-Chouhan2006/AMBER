@@ -10,5 +10,8 @@ shapely>=2.0.0
 python-multipart>=0.0.12
 pillow>=10.0.0
 onnxruntime>=1.19.0
+opencv-python-headless>=4.10.0
 pytest>=8.3.4
 httpx>=0.28.1
+# Optional PostgreSQL driver for non-SQLite DATABASE_URL:
+# psycopg[binary]>=3.2.0

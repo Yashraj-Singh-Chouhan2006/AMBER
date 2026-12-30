@@ -26,8 +26,8 @@ def init_db() -> None:
     import app.models.domain  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
-    if settings.resolved_database_url.startswith("sqlite"):
-        with engine.begin() as conn:
+    with engine.begin() as conn:
+        if settings.resolved_database_url.startswith("sqlite"):
             # Backward-compatible Phase 4 column additions for existing SQLite databases
             _ensure_sqlite_columns(
                 conn,
@@ -51,24 +51,24 @@ def init_db() -> None:
                     "issued_at": "DATETIME",
                 },
             )
-            conn.execute(
-                text(
-                    "CREATE INDEX IF NOT EXISTS ix_sat_obs_india_acq_frp "
-                    "ON satellite_observations (within_india, acquired_at DESC, frp DESC)"
-                )
+        conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_sat_obs_india_acq_frp "
+                "ON satellite_observations (within_india, acquired_at DESC, frp DESC)"
             )
-            conn.execute(
-                text(
-                    "CREATE INDEX IF NOT EXISTS ix_sat_obs_acq_frp "
-                    "ON satellite_observations (acquired_at DESC, frp DESC)"
-                )
+        )
+        conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_sat_obs_acq_frp "
+                "ON satellite_observations (acquired_at DESC, frp DESC)"
             )
-            conn.execute(
-                text(
-                    "CREATE INDEX IF NOT EXISTS ix_sat_obs_conf_acq_frp "
-                    "ON satellite_observations (raw_confidence, acquired_at DESC, frp DESC)"
-                )
+        )
+        conn.execute(
+            text(
+                "CREATE INDEX IF NOT EXISTS ix_sat_obs_conf_acq_frp "
+                "ON satellite_observations (raw_confidence, acquired_at DESC, frp DESC)"
             )
+        )
 
 
 def _ensure_sqlite_columns(conn, table_name: str, columns: dict[str, str]) -> None:

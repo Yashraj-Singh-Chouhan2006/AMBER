@@ -1,15 +1,25 @@
 """Unified Evidence Investigation API endpoint (Phase 4)."""
 
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
 from app.schemas.evidence import EvidenceInvestigateResponse
+from app.services.geospatial.context import get_geospatial_context
 from app.services.intelligence.evidence import investigate_evidence
 
 router = APIRouter(prefix="/evidence", tags=["Evidence Investigation"])
+
+
+@router.get("/context")
+def get_coordinate_context(
+    latitude: float = Query(..., ge=-90.0, le=90.0),
+    longitude: float = Query(..., ge=-180.0, le=180.0),
+) -> dict[str, Any]:
+    """Return India boundary status, macro-region, nearest hub, and WorldCover tile metadata."""
+    return get_geospatial_context(latitude=latitude, longitude=longitude)
 
 
 @router.get("/investigate", response_model=EvidenceInvestigateResponse)

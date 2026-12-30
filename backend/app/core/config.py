@@ -33,6 +33,11 @@ class Settings(BaseSettings):
     firms_poll_interval_minutes: int = 0
     max_live_frame_bytes: int = 4 * 1024 * 1024
 
+    # Operator authentication (JWT HS256; dev-mode X-Operator-Id allowed only when amber_require_auth=False)
+    amber_auth_secret: Optional[str] = Field(default=None, repr=False)
+    amber_require_auth: bool = False
+    amber_token_ttl_minutes: int = 480
+
     model_config = SettingsConfigDict(
         env_file=str(Path(__file__).resolve().parents[3] / ".env"),
         env_file_encoding="utf-8",
