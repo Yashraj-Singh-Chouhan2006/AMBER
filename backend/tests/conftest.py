@@ -11,11 +11,13 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.database.session import Base, get_db
 from app.main import app
+from app.services.satellite.scheduler import firms_scheduler
 
 
 @pytest.fixture()
-def client() -> Generator[TestClient, None, None]:
+def client(monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]:
     """Yield a FastAPI TestClient backed by a fresh temporary SQLite file."""
+    monkeypatch.setattr(firms_scheduler, "start", lambda _interval: None)
     with tempfile.TemporaryDirectory() as tmp_dir:
         db_path = Path(tmp_dir) / "test_amber.db"
         engine = create_engine(
