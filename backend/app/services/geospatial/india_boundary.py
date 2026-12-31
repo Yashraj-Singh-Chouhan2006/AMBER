@@ -64,6 +64,11 @@ class IndiaBoundaryFilter:
         return bool(self._prepared.covers(point))
 
 
+BUNDLED_INDIA_BOUNDARY_PATH = (
+    Path(__file__).resolve().parents[2] / "data" / "india_boundary.geojson"
+)
+
+
 @lru_cache(maxsize=4)
 def get_india_boundary_filter(boundary_path_str: str | None = None) -> IndiaBoundaryFilter:
     """Load and cache the IndiaBoundaryFilter for the configured GeoJSON path."""
@@ -73,4 +78,11 @@ def get_india_boundary_filter(boundary_path_str: str | None = None) -> IndiaBoun
         if boundary_path_str
         else settings.resolve_path(settings.india_boundary_path)
     )
+    if not resolved.exists() and boundary_path_str is None and BUNDLED_INDIA_BOUNDARY_PATH.exists():
+        logger.warning(
+            "Configured India boundary not found at %s; falling back to bundled %s",
+            resolved,
+            BUNDLED_INDIA_BOUNDARY_PATH.name,
+        )
+        resolved = BUNDLED_INDIA_BOUNDARY_PATH
     return IndiaBoundaryFilter(resolved)
