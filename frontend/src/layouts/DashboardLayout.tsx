@@ -134,30 +134,25 @@ export function DashboardLayout({
       />
 
       <main className="relative z-10 flex min-w-0 flex-1 flex-col">
-        {/* Editorial Page Title Strip */}
-        <header className="border-b border-[#EDE3DA]/12 bg-[#121110]/45 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-[1680px] flex-wrap items-end justify-between gap-4 px-5 py-4 lg:px-8">
-            <div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#C5794B]">
-                India Wildfire &amp; Thermal Intelligence
-              </span>
-              <h1 className="font-display mt-1 text-2xl font-semibold uppercase leading-tight tracking-[-0.01em] text-[#EDE3DA] sm:text-[1.75rem]">
-                {PAGE_TITLES[activePage]}
-              </h1>
-            </div>
-
-            <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#847469]">
-              <span className="border border-[#5D3827] bg-[#1F1815]/90 px-3 py-1 text-[#C5794B]">
-                Phase 1 · Satellite Intelligence
-              </span>
-            </div>
-          </div>
-        </header>
-
         <div
           ref={contentRef}
-          className="mx-auto w-full max-w-[1680px] flex-1 space-y-5 p-5 lg:p-8"
+          className="mx-auto w-full max-w-[1680px] flex-1 space-y-4 px-4 py-4 lg:px-6 lg:py-5"
         >
+          {/* Compact Inline Page Title Row */}
+          <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#EDE3DA]/12 pb-3">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1 className="font-display text-xl font-semibold uppercase leading-tight tracking-[-0.01em] text-[#EDE3DA] sm:text-2xl">
+                {PAGE_TITLES[activePage]}
+              </h1>
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5794B]">
+                India Wildfire &amp; Thermal Intelligence
+              </span>
+            </div>
+
+            <span className="border border-[#5D3827] bg-[#1F1815]/90 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C5794B]">
+              Phase 1 · Satellite Intelligence
+            </span>
+          </header>
           {error && (
             <div
               role="alert"

@@ -1,3 +1,4 @@
+import { Activity, AlertTriangle, Bell, Radio } from 'lucide-react';
 import type { DashboardSummary } from '../types/amber';
 
 interface SummaryCardsProps {
@@ -9,64 +10,67 @@ export function SummaryCards({ summary }: SummaryCardsProps) {
     ? (summary.severity_breakdown.high ?? 0) + (summary.severity_breakdown.critical ?? 0)
     : 0;
 
-  const items = [
+  const cards = [
     {
-      index: '01',
       label: 'Active Incidents',
       value: summary ? summary.active_incidents.toLocaleString() : '—',
       subtext: summary
-        ? `${summary.total_incidents.toLocaleString()} total · ${summary.simulated_incidents} simulated`
-        : 'Data unavailable',
+        ? `${summary.total_incidents.toLocaleString()} total (${summary.simulated_incidents} simulated)`
+        : 'Unavailable',
+      icon: AlertTriangle,
+      accent: 'text-[#C5794B]',
     },
     {
-      index: '02',
       label: 'Detection Activity',
       value: summary ? summary.total_detections.toLocaleString() : '—',
       subtext: summary
-        ? `VIIRS ${(summary.source_breakdown.firms_viirs ?? 0).toLocaleString()} · CV ${summary.source_breakdown.cv_camera ?? 0} · IoT ${summary.source_breakdown.iot_sensor ?? 0}`
-        : 'Data unavailable',
+        ? `${(summary.source_breakdown.firms_viirs ?? 0).toLocaleString()} satellite · ${summary.source_breakdown.cv_camera ?? 0} camera`
+        : 'Unavailable',
+      icon: Radio,
+      accent: 'text-[#E29B6F]',
     },
     {
-      index: '03',
       label: 'Pending Alerts',
       value: summary ? summary.pending_alerts.toLocaleString() : '—',
       subtext: summary
-        ? `${summary.total_alerts.toLocaleString()} total · Operator review`
-        : 'Data unavailable',
+        ? `${summary.total_alerts.toLocaleString()} total awaiting review`
+        : 'Unavailable',
+      icon: Bell,
+      accent: 'text-[#F59E0B]',
     },
     {
-      index: '04',
       label: 'High / Critical',
       value: summary ? highCritical.toLocaleString() : '—',
       subtext: summary
-        ? `${summary.severity_breakdown.critical ?? 0} Crit · ${summary.severity_breakdown.high ?? 0} High`
-        : 'Data unavailable',
+        ? `${summary.severity_breakdown.critical ?? 0} critical · ${summary.severity_breakdown.high ?? 0} high`
+        : 'Unavailable',
+      icon: Activity,
+      accent: 'text-crimson',
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 divide-y divide-[#EDE3DA]/12 border border-[#EDE3DA]/14 bg-[#121110]/85 backdrop-blur-md sm:grid-cols-2 sm:divide-y-0 xl:grid-cols-4 xl:divide-x">
-      {items.map((item) => (
-        <div
-          key={item.label}
-          className="group relative flex items-start gap-4 px-5 py-4 transition-colors hover:bg-[#1F1815]/75"
-        >
-          <span className="font-display text-3xl font-light leading-none text-[#C5794B] tabular-nums">
-            {item.index}
-          </span>
-          <div className="min-w-0 flex-1 border-l border-[#EDE3DA]/20 pl-4">
-            <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#847469]">
-              {item.label}
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      {cards.map((card) => {
+        const Icon = card.icon;
+        return (
+          <div
+            key={card.label}
+            className="amber-panel amber-panel-interactive flex flex-col justify-between p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#B8A99D]">{card.label}</span>
+              <Icon aria-hidden="true" className={`h-4 w-4 ${card.accent}`} />
             </div>
-            <div className="font-display mt-1.5 text-2xl font-semibold leading-none tracking-[-0.02em] text-[#EDE3DA] tabular-nums">
-              {item.value}
+            <div className="font-display mt-2.5 text-2xl font-semibold tracking-[-0.02em] text-[#EDE3DA] tabular-nums">
+              {card.value}
             </div>
-            <div className="mt-1.5 font-mono text-[10.5px] leading-4 text-[#B8A99D] tabular-nums">
-              {item.subtext}
+            <div className="mt-1 text-xs text-[#847469] tabular-nums">
+              {card.subtext}
             </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

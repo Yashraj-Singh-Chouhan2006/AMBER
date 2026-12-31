@@ -58,19 +58,28 @@ export function Sidebar({
   const isHealthy = health?.status === 'ok';
 
   return (
-    <aside className="sticky top-0 z-40 w-full border-b border-[#EDE3DA]/12 bg-[#121110]/90 backdrop-blur-xl">
-      {/* Primary Top Command Bar */}
-      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-4 px-5 py-3 lg:px-8">
-        <div className="flex items-center gap-4">
-          <BrandMark />
-          <span className="hidden border-l border-[#EDE3DA]/15 pl-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#847469] sm:inline-block">
-            IN-OPS · WGS 84
-          </span>
+    <aside className="sticky top-0 z-40 w-full border-b border-[#EDE3DA]/12 bg-[#121110]/92 backdrop-blur-xl">
+      {/* Compact Primary Command Bar */}
+      <div className="mx-auto flex max-w-[1680px] flex-wrap items-center justify-between gap-3 px-4 py-2 lg:px-6">
+        <div className="flex items-center gap-3">
+          <a
+            href="/"
+            title="Return to AMBER Overview"
+            className="transition-opacity hover:opacity-85"
+          >
+            <BrandMark />
+          </a>
+          <a
+            href="/"
+            className="hidden border-l border-[#EDE3DA]/15 pl-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#847469] transition-colors hover:text-[#C5794B] sm:inline-block"
+          >
+            ← Overview
+          </a>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <span
-            className={`inline-flex items-center gap-2 border px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] ${
+            className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] ${
               isHealthy
                 ? 'border-mint/30 bg-mint/[0.06] text-mint'
                 : 'border-crimson/35 bg-crimson/[0.08] text-crimson'
@@ -89,11 +98,11 @@ export function Sidebar({
             type="button"
             onClick={onRefresh}
             disabled={loading}
-            className="group inline-flex items-center gap-2 rounded-full border border-[#EDE3DA]/25 bg-[#1F1815]/90 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#EDE3DA] transition hover:border-[#C5794B] hover:bg-[#C5794B] hover:text-[#121110] disabled:cursor-not-allowed disabled:opacity-50"
+            className="group inline-flex items-center gap-1.5 rounded-full border border-[#EDE3DA]/25 bg-[#1F1815]/90 px-3.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#EDE3DA] transition hover:border-[#C5794B] hover:bg-[#C5794B] hover:text-[#121110] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RefreshCw
               aria-hidden="true"
-              className={`h-3.5 w-3.5 transition-transform duration-500 ${
+              className={`h-3 w-3 transition-transform duration-500 ${
                 loading ? 'animate-spin' : 'group-hover:rotate-90'
               }`}
             />
@@ -102,12 +111,12 @@ export function Sidebar({
         </div>
       </div>
 
-      {/* Architectural Numbered Module Rail (01 - 08) */}
+      {/* Slim Architectural Module Rail (01 - 08) */}
       <nav
         aria-label="Dashboard sections"
         className="dashboard-nav-rail border-t border-[#EDE3DA]/10 bg-[#121110]/70"
       >
-        <div className="mx-auto flex max-w-[1680px] items-center gap-1 overflow-x-auto px-5 py-1.5 lg:px-8">
+        <div className="mx-auto flex max-w-[1680px] items-center gap-0.5 overflow-x-auto px-4 py-1 lg:px-6">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activePage === item.id;
@@ -118,7 +127,7 @@ export function Sidebar({
                 type="button"
                 onClick={() => onNavigate(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`group relative flex shrink-0 items-center gap-2 whitespace-nowrap border px-3 py-1.5 text-left font-mono text-[11px] uppercase tracking-[0.1em] transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
+                className={`group relative flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-2.5 py-1 text-left font-mono text-[10.5px] uppercase tracking-[0.08em] transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sun ${
                   isActive
                     ? 'border-[#C5794B]/45 bg-[#1F1815] text-[#EDE3DA]'
                     : 'border-transparent text-[#847469] hover:border-[#EDE3DA]/15 hover:text-[#EDE3DA]'
@@ -132,7 +141,7 @@ export function Sidebar({
                 )}
                 <span
                   aria-hidden="true"
-                  className={`text-[10px] ${
+                  className={`text-[9.5px] ${
                     isActive ? 'text-[#C5794B]' : 'text-[#5D3827] group-hover:text-[#C5794B]'
                   }`}
                 >
@@ -140,7 +149,7 @@ export function Sidebar({
                 </span>
                 <Icon
                   aria-hidden="true"
-                  className={`h-3.5 w-3.5 shrink-0 ${
+                  className={`h-3 w-3 shrink-0 ${
                     isActive ? 'text-[#C5794B]' : 'text-[#847469] group-hover:text-[#C5794B]'
                   }`}
                 />

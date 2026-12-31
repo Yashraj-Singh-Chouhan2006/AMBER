@@ -110,7 +110,7 @@ export function OverviewPage({
             satelliteObservations={satelliteObservations}
             selectedObservationId={selectedObservation?.id ?? null}
             onSelectObservation={(id) => void onSelectObservation(id)}
-            heightClass="h-[580px]"
+            heightClass="h-[490px]"
           />
 
           {/* Compact Pass & Thermal Telemetry Bar */}
