@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Satellite } from 'lucide-react';
 import { AlertPanel } from '../components/AlertPanel';
 import { IncidentMap } from '../components/IncidentMap';
 import { IncidentTable } from '../components/IncidentTable';
@@ -37,8 +37,6 @@ interface OverviewPageProps {
   onRetry: () => void;
 }
 
-type SideTab = 'alerts' | 'inspector' | 'iot';
-
 export function OverviewPage({
   summary,
   incidents,
@@ -56,37 +54,40 @@ export function OverviewPage({
   onSelectObservation,
   onRetry,
 }: OverviewPageProps) {
-  const [sideTab, setSideTab] = useState<SideTab>('alerts');
-
-  // Automatically bring the Observation Inspector into view when a marker is clicked
-  useEffect(() => {
-    if (selectedObservation || detailLoading || detailError) {
-      setSideTab('inspector');
-    }
-  }, [selectedObservation, detailLoading, detailError]);
-
   const isInitialLoading = loading && !summary && incidents.length === 0;
 
   if (isInitialLoading) {
     return (
       <div className="space-y-4">
         <SummaryCardsSkeleton />
-        <SkeletonBlock className="h-11 w-full rounded-xl" />
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-          <SkeletonBlock className="h-[520px] rounded-xl xl:col-span-8" />
-          <SkeletonBlock className="h-[520px] rounded-xl xl:col-span-4" />
+        <SkeletonBlock className="h-11 w-full rounded" />
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+          <SkeletonBlock className="h-[440px] rounded xl:col-span-2" />
+          <SkeletonBlock className="h-[440px] rounded" />
         </div>
-        <SkeletonBlock className="h-56 w-full rounded-xl" />
+        <SkeletonBlock className="h-56 w-full rounded" />
       </div>
     );
   }
+
+  const indiaShare =
+    satelliteStats && satelliteStats.total_observations > 0
+      ? Math.round((satelliteStats.india_observations / satelliteStats.total_observations) * 100)
+      : 0;
 
   const partialFailures = Object.entries(partialErrors)
     .filter(([, msg]) => Boolean(msg))
     .map(([key]) => key);
 
+  const dayCount = satelliteObservations.filter((o) => o.daynight === 'D').length;
+  const nightCount = satelliteObservations.filter((o) => o.daynight === 'N').length;
+  const windowMaxFrp = satelliteObservations.reduce(
+    (max, o) => (o.frp > max ? o.frp : max),
+    0,
+  );
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {partialFailures.length > 0 && (
         <ErrorBanner
           title="Partial Telemetry Degraded"
@@ -95,11 +96,12 @@ export function OverviewPage({
         />
       )}
 
-      {/* 4 Clean KPI Cards */}
+      {/* Compact Operations Telemetry Strip */}
       <SummaryCards summary={summary} />
+      {import.meta.env.DEV && import.meta.env.MODE === 'iot' && <IoTTelemetry />}
 
-      {/* Main Spatial Workspace + Tabbed Side Panel */}
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+      {/* Full-Height Spatial Command Workspace */}
+      <div className="grid grid-cols-1 gap-3 xl:grid-cols-12">
         <div className="space-y-3 xl:col-span-8">
           <IncidentMap
             incidents={incidents}
@@ -108,8 +110,48 @@ export function OverviewPage({
             satelliteObservations={satelliteObservations}
             selectedObservationId={selectedObservation?.id ?? null}
             onSelectObservation={(id) => void onSelectObservation(id)}
-            heightClass="h-[520px]"
+            heightClass="h-[490px]"
           />
+
+          {/* Compact Pass & Thermal Telemetry Bar */}
+          {satelliteStats && (
+            <div className="amber-panel flex flex-wrap items-center justify-between gap-x-5 gap-y-2 px-3.5 py-2.5 font-mono text-[11px] tabular-nums">
+              <div className="flex items-center gap-2">
+                <Satellite aria-hidden="true" className="h-3.5 w-3.5 text-gold" />
+                <span className="text-ink-faint">Corpus</span>
+                <span className="font-semibold text-ink">
+                  {satelliteStats.total_observations.toLocaleString()}
+                </span>
+                <span className="text-mint">
+                  IN {satelliteStats.india_observations.toLocaleString()} ({indiaShare}%)
+                </span>
+                <span className="text-ink-faint">
+                  · EXT {satelliteStats.outside_india_observations.toLocaleString()}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <span>
+                  <span className="text-ink-faint">Window Day/Night </span>
+                  <span className="text-ink">
+                    {dayCount}D / {nightCount}N
+                  </span>
+                </span>
+                <span>
+                  <span className="text-ink-faint">Window Peak FRP </span>
+                  <span className="text-coral">{windowMaxFrp.toFixed(1)} MW</span>
+                </span>
+                <span>
+                  <span className="text-ink-faint">Corpus Max FRP </span>
+                  <span className="text-sun">
+                    {satelliteStats.max_frp_mw !== null
+                      ? `${satelliteStats.max_frp_mw.toFixed(1)} MW`
+                      : '—'}
+                  </span>
+                </span>
+              </div>
+            </div>
+          )}
 
           <SatelliteLimitNotice
             displayedCount={satelliteObservations.length}
@@ -118,69 +160,18 @@ export function OverviewPage({
           />
         </div>
 
-        {/* Clean Tabbed Side Drawer: Alerts | Observation Inspector | IoT Feed */}
         <div className="space-y-3 xl:col-span-4">
-          <div
-            role="tablist"
-            aria-label="Overview side panel"
-            className="grid grid-cols-3 gap-1 rounded-xl border border-[#EDE3DA]/10 bg-[#161210] p-1 text-xs"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sideTab === 'alerts'}
-              onClick={() => setSideTab('alerts')}
-              className={`rounded-lg px-2.5 py-1.5 font-medium transition ${
-                sideTab === 'alerts'
-                  ? 'bg-[#C5794B]/20 text-[#EDE3DA]'
-                  : 'text-[#847469] hover:text-[#EDE3DA]'
-              }`}
-            >
-              Alerts ({alerts.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sideTab === 'inspector'}
-              onClick={() => setSideTab('inspector')}
-              className={`rounded-lg px-2.5 py-1.5 font-medium transition ${
-                sideTab === 'inspector'
-                  ? 'bg-[#C5794B]/20 text-[#EDE3DA]'
-                  : 'text-[#847469] hover:text-[#EDE3DA]'
-              }`}
-            >
-              Inspector
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sideTab === 'iot'}
-              onClick={() => setSideTab('iot')}
-              className={`rounded-lg px-2.5 py-1.5 font-medium transition ${
-                sideTab === 'iot'
-                  ? 'bg-[#C5794B]/20 text-[#EDE3DA]'
-                  : 'text-[#847469] hover:text-[#EDE3DA]'
-              }`}
-            >
-              IoT Feed
-            </button>
-          </div>
-
-          {sideTab === 'alerts' && <AlertPanel alerts={alerts} />}
-          {sideTab === 'inspector' && (
-            <SatelliteObservationInspector
-              observation={selectedObservation}
-              loading={detailLoading}
-              error={detailError}
-              onClose={() => void onSelectObservation(null)}
-            />
-          )}
-          {sideTab === 'iot' && <IoTTelemetry />}
+          <SatelliteObservationInspector
+            observation={selectedObservation}
+            loading={detailLoading}
+            error={detailError}
+            onClose={() => void onSelectObservation(null)}
+          />
+          <AlertPanel alerts={alerts} />
         </div>
       </div>
 
-      {/* Scannable Recent Incidents */}
-      <IncidentTable incidents={incidents.slice(0, 6)} />
+      <IncidentTable incidents={incidents.slice(0, 10)} />
     </div>
   );
 }

@@ -23,17 +23,6 @@ const PAGE_TITLES: Record<NavPage, string> = {
   correlation: 'Satellite–Camera Evidence Correlation',
 };
 
-const PAGE_SUBTITLES: Record<NavPage, string> = {
-  overview: 'Live situational map, priority alerts, and recent fire activity across India.',
-  monitoring: 'Inspect map markers, filter satellite passes, and manage verified incidents.',
-  satellite: 'NASA FIRMS VIIRS & MODIS thermal observations, analytics, and ingestion runs.',
-  detections: 'Unified stream of candidate satellite, camera, and sensor detection events.',
-  alerts: 'Review pending alerts and authorize response notifications.',
-  cv: 'Upload imagery to run YOLO11s ONNX fire and smoke detection.',
-  live: 'Stream live webcam or RTSP frames for continuous fire and smoke inference.',
-  correlation: 'Link nearby satellite hotspots with camera detections across time.',
-};
-
 export function DashboardLayout({
   activePage,
   onNavigate,
@@ -45,9 +34,8 @@ export function DashboardLayout({
 }: DashboardLayoutProps) {
   const backdropRef = useRef<HTMLImageElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
-  const isHealthy = health?.status === 'ok';
 
-  // Subtle scroll-linked parallax on the backdrop when page is scrollable
+  // Subtle scroll-linked parallax on the smoldering forest backdrop (only when scrollable)
   useEffect(() => {
     const reduced =
       typeof window !== 'undefined' &&
@@ -63,11 +51,12 @@ export function DashboardLayout({
         document.documentElement.scrollHeight - window.innerHeight,
       );
       if (maxScroll <= 8) {
-        backdropRef.current.style.transform = 'scale(1.04) translate3d(0, 0, 0)';
+        backdropRef.current.style.transform = 'scale(1.06) translate3d(0, 0, 0)';
         return;
       }
       const progress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-      backdropRef.current.style.transform = `scale(1.04) translate3d(0, ${-(progress * 28).toFixed(1)}px, 0)`;
+      const shiftY = -(progress * 36);
+      backdropRef.current.style.transform = `scale(1.06) translate3d(0, ${shiftY.toFixed(1)}px, 0)`;
     };
 
     const onScroll = () => {
@@ -84,7 +73,7 @@ export function DashboardLayout({
     };
   }, [activePage]);
 
-  // Smooth scroll-reveal for below-the-fold panels
+  // Scroll-triggered reveal for below-the-fold panels (falls back to visible if IntersectionObserver unavailable)
   useEffect(() => {
     const root = contentRef.current;
     if (!root) return;
@@ -119,8 +108,8 @@ export function DashboardLayout({
   }, [activePage]);
 
   return (
-    <div className="dashboard-shell relative flex min-h-screen flex-col text-ink lg:flex-row">
-      {/* Subtle Atmospheric Backdrop */}
+    <div className="dashboard-shell relative flex min-h-screen flex-col text-ink">
+      {/* Subtle Smoldering Forest Atmospheric Backdrop with Scroll Parallax */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
@@ -129,10 +118,11 @@ export function DashboardLayout({
           ref={backdropRef}
           src="/images/amber-s2-plate.jpg"
           alt=""
-          className="h-full w-full object-cover opacity-[0.08] transition-transform duration-150 ease-out"
-          style={{ transform: 'scale(1.04) translate3d(0, 0, 0)' }}
+          className="h-full w-full object-cover opacity-[0.18] saturate-110 transition-transform duration-150 ease-out"
+          style={{ transform: 'scale(1.06) translate3d(0, 0, 0)' }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#110F0E]/80 via-[#110F0E]/75 to-[#110F0E]/96" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_50%_15%,rgba(197,121,75,0.12),transparent_65%)]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#121110]/75 via-[#121110]/65 to-[#121110]/94" />
       </div>
 
       <Sidebar
@@ -144,59 +134,41 @@ export function DashboardLayout({
       />
 
       <main className="relative z-10 flex min-w-0 flex-1 flex-col">
-        {/* Single Clean Top Header */}
-        <header className="sticky top-0 z-30 border-b border-[#EDE3DA]/10 bg-[#110F0E]/85 px-5 py-3.5 backdrop-blur-xl lg:px-8">
-          <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 className="font-display text-lg font-semibold tracking-[-0.01em] text-[#EDE3DA] sm:text-xl">
-                {PAGE_TITLES[activePage]}
-              </h1>
-              <p className="mt-0.5 text-xs text-[#847469]">
-                {PAGE_SUBTITLES[activePage]}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5 text-xs">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[10px] ${
-                  isHealthy
-                    ? 'border-mint/25 bg-mint/10 text-mint'
-                    : 'border-crimson/25 bg-crimson/10 text-crimson'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`h-1.5 w-1.5 rounded-full ${isHealthy ? 'bg-mint' : 'bg-crimson'}`}
-                />
-                DB: {isHealthy ? 'healthy' : 'offline'}
-              </span>
-              <span className="rounded-full border border-[#C5794B]/30 bg-[#C5794B]/10 px-2.5 py-1 font-mono text-[10px] text-[#E29B6F]">
-                Phase 1 · Satellite Intelligence
-              </span>
-            </div>
-          </div>
-        </header>
-
         <div
           ref={contentRef}
-          className="mx-auto w-full max-w-[1520px] flex-1 space-y-5 p-5 lg:p-8"
+          className="mx-auto w-full max-w-[1680px] flex-1 space-y-4 px-4 py-4 lg:px-6 lg:py-5"
         >
+          {/* Compact Inline Page Title Row */}
+          <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[#EDE3DA]/12 pb-3">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1 className="font-display text-xl font-semibold uppercase leading-tight tracking-[-0.01em] text-[#EDE3DA] sm:text-2xl">
+                {PAGE_TITLES[activePage]}
+              </h1>
+              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C5794B]">
+                India Wildfire &amp; Thermal Intelligence
+              </span>
+            </div>
+
+            <span className="border border-[#5D3827] bg-[#1F1815]/90 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#C5794B]">
+              Phase 1 · Satellite Intelligence
+            </span>
+          </header>
           {error && (
             <div
               role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-crimson/35 bg-[#1F1212]/90 px-4 py-3 text-xs text-[#ffd9da]"
+              className="flex flex-wrap items-center justify-between gap-3 border border-crimson/40 bg-[#1F1212]/90 px-4 py-3 text-xs text-[#ffd9da]"
             >
-              <span className="flex items-center gap-2">
+              <span className="flex items-start gap-2">
                 <span
                   aria-hidden="true"
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-crimson"
+                  className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-crimson"
                 />
                 <span>Backend connection error: {error}</span>
               </span>
               <button
                 type="button"
                 onClick={onRefresh}
-                className="rounded-lg border border-crimson/40 bg-[#121110] px-3 py-1 text-xs font-medium text-ink transition hover:border-crimson/80"
+                className="border border-crimson/40 bg-[#121110] px-3 py-1 font-mono text-[11px] uppercase tracking-[0.12em] text-ink transition hover:border-crimson/80"
               >
                 Retry
               </button>
