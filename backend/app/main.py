@@ -1,7 +1,9 @@
 """FastAPI application entrypoint for AMBER."""
 
 from contextlib import asynccontextmanager
+import asyncio
 import logging
+import os
 from typing import AsyncIterator
 
 from fastapi import FastAPI
@@ -25,7 +27,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     logger.info("Initializing AMBER backend (%s)", settings.environment)
     init_db()
     firms_scheduler.start(settings.firms_poll_interval_minutes)
+    bootstrap_task: asyncio.Task | None = None
+    if settings.environment.lower() == "production" and not os.environ.get("PYTEST_CURRENT_TEST"):
+        bootstrap_task = asyncio.create_task(firms_scheduler.bootstrap_if_empty())
     yield
+    if bootstrap_task is not None and not bootstrap_task.done():
+        bootstrap_task.cancel()
     await firms_scheduler.stop()
     logger.info("Shutting down AMBER backend")
 

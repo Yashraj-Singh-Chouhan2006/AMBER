@@ -8,11 +8,11 @@ Boundary Source:
 """
 
 from functools import lru_cache
+import json
 import logging
 from pathlib import Path
 
-import geopandas as gpd
-from shapely.geometry import Point
+from shapely.geometry import Point, shape
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 from shapely.prepared import PreparedGeometry, prep
@@ -20,6 +20,23 @@ from shapely.prepared import PreparedGeometry, prep
 from app.core.config import get_settings
 
 logger = logging.getLogger("amber.services.geospatial.india_boundary")
+
+
+def _load_india_geometries_from_geojson(boundary_path: Path) -> list[BaseGeometry]:
+    """Load India geometries directly via stdlib json + Shapely to avoid GeoPandas RAM overhead."""
+    payload = json.loads(boundary_path.read_text(encoding="utf-8"))
+    geometries: list[BaseGeometry] = []
+    for feature in payload.get("features", []):
+        props = feature.get("properties") or {}
+        if (
+            props.get("ADMIN") == "India"
+            or props.get("ISO_A3") == "IND"
+            or props.get("ADM0_A3") == "IND"
+        ):
+            geom = feature.get("geometry")
+            if geom:
+                geometries.append(shape(geom))
+    return geometries
 
 
 class IndiaBoundaryFilter:
@@ -31,23 +48,33 @@ class IndiaBoundaryFilter:
                 f"Verified India boundary dataset not found at: {boundary_path}"
             )
 
-        gdf = gpd.read_file(boundary_path)
-        if gdf.crs is None:
-            gdf = gdf.set_crs("EPSG:4326")
+        if boundary_path.suffix.lower() in {".geojson", ".json"}:
+            geometries = _load_india_geometries_from_geojson(boundary_path)
+            if not geometries:
+                raise ValueError(
+                    f"No India polygon feature found in boundary file: {boundary_path}"
+                )
         else:
-            gdf = gdf.to_crs("EPSG:4326")
+            import geopandas as gpd
 
-        india_rows = gdf[
-            (gdf.get("ADMIN") == "India")
-            | (gdf.get("ISO_A3") == "IND")
-            | (gdf.get("ADM0_A3") == "IND")
-        ]
-        if india_rows.empty:
-            raise ValueError(
-                f"No India polygon feature found in boundary file: {boundary_path}"
-            )
+            gdf = gpd.read_file(boundary_path)
+            if gdf.crs is None:
+                gdf = gdf.set_crs("EPSG:4326")
+            else:
+                gdf = gdf.to_crs("EPSG:4326")
 
-        self._geometry: BaseGeometry = unary_union(india_rows.geometry.tolist())
+            india_rows = gdf[
+                (gdf.get("ADMIN") == "India")
+                | (gdf.get("ISO_A3") == "IND")
+                | (gdf.get("ADM0_A3") == "IND")
+            ]
+            if india_rows.empty:
+                raise ValueError(
+                    f"No India polygon feature found in boundary file: {boundary_path}"
+                )
+            geometries = india_rows.geometry.tolist()
+
+        self._geometry: BaseGeometry = unary_union(geometries)
         self._prepared: PreparedGeometry = prep(self._geometry)
         self.boundary_path = boundary_path
         self.crs = "EPSG:4326"

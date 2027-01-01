@@ -239,7 +239,9 @@ def _ingest_firms_source(
             )
             now_ts = utc_now()
             if should_create_detection:
+                det_id = new_uuid()
                 det = DetectionEvent(
+                    id=det_id,
                     source_type="firms_viirs",
                     latitude=obs.latitude,
                     longitude=obs.longitude,
@@ -268,11 +270,12 @@ def _ingest_firms_source(
                     is_simulated=False,
                 )
                 db.add(det)
-                db.flush()
-                detection_event_id = det.id
+                detection_event_id = det_id
                 created_detections += 1
 
+            sat_obs_id = new_uuid()
             sat_obs = SatelliteObservation(
+                id=sat_obs_id,
                 observation_hash=obs.observation_hash,
                 ingestion_run_id=run.id,
                 detection_event_id=detection_event_id,
@@ -295,11 +298,10 @@ def _ingest_firms_source(
                 ingested_at=now_ts,
             )
             db.add(sat_obs)
-            db.flush()
 
             db.add(
                 SatelliteObservationRevision(
-                    observation_id=sat_obs.id,
+                    observation_id=sat_obs_id,
                     ingestion_run_id=run.id,
                     revision_number=1,
                     version=obs.version,
@@ -313,6 +315,8 @@ def _ingest_firms_source(
                 )
             )
             existing_map[obs.observation_hash] = sat_obs
+
+        db.flush()
 
         run.total_rows = parsed.total_rows
         run.valid_rows = parsed.valid_rows

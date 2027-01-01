@@ -61,6 +61,7 @@ export function SatelliteIntelligencePage({
   const [detectionIndiaOnly, setDetectionIndiaOnly] = useState<boolean>(true);
   const [ingesting, setIngesting] = useState<boolean>(false);
   const [liveIngesting, setLiveIngesting] = useState<boolean>(false);
+  const [liveDayRange, setLiveDayRange] = useState<number>(2);
   const [ingestFeedback, setIngestFeedback] = useState<string | null>(null);
   const [ingestError, setIngestError] = useState<string | null>(null);
   const [lastRun, setLastRun] = useState<IngestionRun | null>(null);
@@ -180,7 +181,7 @@ export function SatelliteIntelligencePage({
     setIngestFeedback(null);
     setIngestError(null);
     try {
-      const res = await amberApi.ingestLiveFirmsConstellation(1);
+      const res = await amberApi.ingestLiveFirmsConstellation(liveDayRange);
       setIngestFeedback(
         `Live FIRMS (NOAA-21/20/SNPP/MODIS): downloaded ${res.total_downloaded}, ingested ${res.total_ingested} new (${res.total_india} India, ${res.total_duplicates} duplicates).`,
       );
@@ -260,14 +261,28 @@ export function SatelliteIntelligencePage({
             excluded from this view.
           </span>
         </div>
-        <button
-          type="button"
-          disabled={liveIngesting}
-          onClick={() => void handleLiveViirsFetch()}
-          className="btn-sheen btn-solar inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-[11px] font-semibold transition-[translate,scale,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50"
-        >
-          {liveIngesting ? 'Fetching Live FIRMS...' : 'Fetch Live FIRMS (VIIRS + MODIS)'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Live FIRMS lookback window"
+            value={liveDayRange}
+            onChange={(e) => setLiveDayRange(Number(e.target.value))}
+            disabled={liveIngesting}
+            className="font-mono text-[11px]"
+          >
+            <option value={1}>Last 24h (1d)</option>
+            <option value={2}>Last 48h (2d)</option>
+            <option value={3}>Last 72h (3d)</option>
+            <option value={5}>Last 5d</option>
+          </select>
+          <button
+            type="button"
+            disabled={liveIngesting}
+            onClick={() => void handleLiveViirsFetch()}
+            className="btn-sheen btn-solar inline-flex cursor-pointer items-center rounded-full border px-3 py-1 text-[11px] font-semibold transition-[translate,scale,box-shadow] duration-300 ease-out-expo hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50"
+          >
+            {liveIngesting ? 'Fetching Live FIRMS...' : 'Fetch Live FIRMS (VIIRS + MODIS)'}
+          </button>
+        </div>
       </div>
 
       {(partialErrors.satelliteStats || partialErrors.satelliteObservations) && (
