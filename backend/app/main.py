@@ -13,7 +13,8 @@ from app.api.v1.router import api_v1_router
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
-from app.database.session import init_db
+from app.database.session import SessionLocal, init_db
+from app.services.demo_seed import seed_demo_data_if_empty
 from app.services.satellite.scheduler import firms_scheduler
 
 settings = get_settings()
@@ -26,10 +27,12 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     """Initialize database schema on startup."""
     logger.info("Initializing AMBER backend (%s)", settings.environment)
     init_db()
-    firms_scheduler.start(settings.firms_poll_interval_minutes)
     bootstrap_task: asyncio.Task | None = None
     if settings.environment.lower() == "production" and not os.environ.get("PYTEST_CURRENT_TEST"):
+        with SessionLocal() as db:
+            seed_demo_data_if_empty(db)
         bootstrap_task = asyncio.create_task(firms_scheduler.bootstrap_if_empty())
+    firms_scheduler.start(settings.firms_poll_interval_minutes)
     yield
     if bootstrap_task is not None and not bootstrap_task.done():
         bootstrap_task.cancel()
